@@ -1998,10 +1998,10 @@ InitializeNewObject:			; X = Object slot
 	RTL							;$008F34	|
 
 InitializeObjectScript:			;-----------| Initialize script for object. X = Object slot, A = Script address, Y = Script bank
-	STZ.W Obj_ScriptSleepTimer,X;$008F35	|
-	STA.W Obj_ScriptProgramCounter,X;$008F38	|
+	STZ.W Obj_ScriptTimer,X;$008F35	|
+	STA.W Obj_ScriptAddress,X;$008F38	|
 	TYA							;$008F3B	|
-	STA.W Obj_ScriptProgramBank,X	;$008F3C	|
+	STA.W Obj_ScriptBank,X	;$008F3C	|
 	TYA							;$008F3F	|
 	LDY.W Obj_Table61BC,X		;$008F40	|
 	XBA							;$008F43	|
@@ -2143,7 +2143,7 @@ CODE_FL_00900F:					;			|
 	STA $6018					;$00901A	|
 	LDA.W Obj_Table61BC,X		;$00901D	|
 	STA $601E					;$009020	|
-	JSR CODE_FL_009091			;$009023	|
+	JSR RunObjectScript			;$009023	|
 	LDX $601A					;$009026	|
 	BMI CODE_FL_00904F			;$009029	|
 	LDA $6018					;$00902B	|
@@ -2154,7 +2154,7 @@ CODE_FL_00902F:					;			|
 	STA $6018					;$009034	|
 	LDA #$FFFF					;$009037	|
 	STA.W Obj_Table613C,X		;$00903A	|
-	JSR CODE_FL_009091			;$00903D	|
+	JSR RunObjectScript			;$00903D	|
 	LDX $6018					;$009040	|
 	BPL CODE_FL_00902F			;$009043	|
 	STX $601A					;$009045	|
@@ -2192,7 +2192,7 @@ CODE_FL_009081:					;			|
 	BPL CODE_FL_009081			;$00908E	|
 	RTL							;$009090	|
 
-CODE_FL_009091:
+RunObjectScript:
 	LDA #$2000					;$009091	|
 	BIT.W Obj_Table62BC,X		;$009094	|
 	BPL CODE_FL_00909C			;$009097	|
@@ -2200,7 +2200,7 @@ CODE_FL_009091:
 CODE_FL_00909C:					;			|
 	BVS CODE_FL_009110			;$00909C	|
 	BNE CODE_FL_0090E7			;$00909E	|
-	BIT.W Obj_ScriptProgramBank,X	;$0090A0	|
+	BIT.W Obj_ScriptBank,X	;$0090A0	|
 	BMI CODE_FL_0090E2			;$0090A3	|
 	BVS CODE_FL_0090BB			;$0090A5	|
 	BEQ CODE_FL_0090B5			;$0090A7	|
@@ -2213,11 +2213,11 @@ CODE_FL_0090B5:
 	BRA CODE_FL_0090E2			;$0090B9	|
 
 CODE_FL_0090BB:
-	DEC.W Obj_ScriptSleepTimer,X;$0090BB	|
+	DEC.W Obj_ScriptTimer,X;$0090BB	|
 	BPL CODE_FL_0090E2			;$0090BE	|
-	LDA.W Obj_ScriptProgramCounter,X;$0090C0	|
+	LDA.W Obj_ScriptAddress,X;$0090C0	|
 	STA $6028					;$0090C3	|
-	LDA.W Obj_ScriptProgramBank,X	;$0090C6	|
+	LDA.W Obj_ScriptBank,X	;$0090C6	|
 	STA $602A					;$0090C9	|
 	AND #$2000					;$0090CC	|
 	BEQ CODE_FL_0090DD			;$0090CF	|
@@ -2238,7 +2238,7 @@ CODE_FL_0090E7:					;			|
 	STA $602A					;$0090EE	|
 	LDA.W Obj_TickCallbackAddr,X	;$0090F1	|
 	STA $6028					;$0090F4	|
-	LDA.W Obj_ScriptProgramBank,X	;$0090F7	|
+	LDA.W Obj_ScriptBank,X	;$0090F7	|
 	AND #$2000					;$0090FA	|
 	BEQ CODE_FL_00910B			;$0090FD	|
 	%LoadLongToAX(CODE_FL_009126)
@@ -2505,8 +2505,8 @@ MoveCurrentScriptToSCPU:
 	LDX $39						;$00926E	|
 	LDA #$2000					;$009270	|
 	TSB $3F						;$009273	|
-	ORA.W Obj_ScriptProgramBank,X	;$009275	|
-	STA.W Obj_ScriptProgramBank,X	;$009278	|
+	ORA.W Obj_ScriptBank,X	;$009275	|
+	STA.W Obj_ScriptBank,X	;$009278	|
 	PLX							;$00927B	|
 	PLA							;$00927C	|
 	RTL							;$00927D	|
@@ -2518,7 +2518,7 @@ MoveCurrentScriptToSA1:
 	LDA $3F						;$009282	|
 	AND #$DFFF					;$009284	|
 	STA $3F						;$009287	|
-	STA.W Obj_ScriptProgramBank,X	;$009289	|
+	STA.W Obj_ScriptBank,X	;$009289	|
 	PLX							;$00928C	|
 	PLA							;$00928D	|
 	RTL							;$00928E	|
@@ -2526,26 +2526,26 @@ MoveCurrentScriptToSA1:
 
 AS_Interpret:
 	LDY.B $39					;$00928F	|
-	LDA.W Obj_ScriptProgramCounter,Y;$009291	|
+	LDA.W Obj_ScriptAddress,Y;$009291	|
 	STA.B AS_PC					;$009294	|
-	LDA.W Obj_ScriptProgramBank,Y	;$009296	|
+	LDA.W Obj_ScriptBank,Y	;$009296	|
 	STA.B $3F					;$009299	|
 	LDA.W $721A,Y				;$00929B	|
 	STA.B $3B					;$00929E	|
-	LDA.W Obj_ScriptSleepTimer,Y	;$0092A0	|
+	LDA.W Obj_ScriptTimer,Y	;$0092A0	|
 	BNE .StopLoop				;$0092A3	|
   .RunLoop:						;			|
 	JSR AS_RunInstruction		;$0092A5	|
 	LDY.B $39					;$0092A8	|
-	LDA.W Obj_ScriptSleepTimer,Y	;$0092AA	| Continue to run ActionScript until the object's ScriptSleepTimer reaches 0x0000
+	LDA.W Obj_ScriptTimer,Y	;$0092AA	| Continue to run ActionScript until the object's ScriptSleepTimer reaches 0x0000
 	BEQ .RunLoop				;$0092AD	|
   .StopLoop:
 	DEC A						;$0092AF	|
-	STA.W Obj_ScriptSleepTimer,Y	;$0092B0	|
+	STA.W Obj_ScriptTimer,Y	;$0092B0	|
 	LDA.B AS_PC					;$0092B3	|
-	STA.W Obj_ScriptProgramCounter,Y;$0092B5	|
+	STA.W Obj_ScriptAddress,Y;$0092B5	|
 	LDA.B $3F					;$0092B8	|
-	STA.W Obj_ScriptProgramBank,Y	;$0092BA	|
+	STA.W Obj_ScriptBank,Y	;$0092BA	|
 	LDA.B $3B					;$0092BD	|
 	STA.W $721A,Y				;$0092BF	|
 	RTL							;$0092C2	|
@@ -2562,7 +2562,7 @@ AS_RunInstruction:
 CODE_FL_0092D2:
 	TAX							;$0092D2	|
 	AND.W #$000F				;$0092D3	|
-	STA.W Obj_ScriptSleepTimer,Y	;$0092D6	|
+	STA.W Obj_ScriptTimer,Y	;$0092D6	|
 	TXA							;$0092D9	|
 	AND.W #$00F0				;$0092DA	|
 	LSR A						;$0092DD	|
@@ -2614,16 +2614,16 @@ AS_OpPointers:					;$0092E4	| Pointers to all of the ActionScript routines. Simi
 	dw AS_SetYPos				; 27
 	dw AS_AddXPos				; 28
 	dw AS_AddYPos				; 29
-	dw AS_Unk2A					; 2A
-	dw AS_Unk2B					; 2B
-	dw AS_Unk2C					; 2C
-	dw AS_Unk2D					; 2D
-	dw AS_Unk2E					; 2E
-	dw AS_Unk2F					; 2F
-	dw AS_Unk30					; 30
-	dw AS_Unk31					; 31
+	dw AS_SetLayerXOffset 		; 2A
+	dw AS_SetLayerYOffset		; 2B
+	dw AS_AddLayerXOffset		; 2C
+	dw AS_AddLayerYOffset		; 2D
+	dw AS_ResetBackgroundScroll	; 2E
+	dw AS_SetBackrgroundXScroll	; 2F
+	dw AS_SetBackrgroundYScroll	; 30
+	dw AS_AddBackrgroundXScroll	; 31
 AS_OpWaitPointers:					;````
-	dw AS_Unk32					; 32 / 0x
+	dw AS_AddBackrgroundYScroll	; 32 / 0x
 	dw AS_SetZLayer				; 33 / 1x
 	dw AS_Unk34					; 34 / 2x
 	dw AS_SetPoseImm16			; 35 / 3x
@@ -2656,44 +2656,44 @@ CODE_FL_009379:					;			|
 
 
 SetScriptPointer:				; Set script pointer for object in slot Y. Y = Object slot, A = Script address, X = Script bank
-	STA.W Obj_ScriptProgramCounter,Y	;$00937A	|
+	STA.W Obj_ScriptAddress,Y	;$00937A	|
 	TXA							;$00937D	|
 	SEP #$20					;$00937E	|
-	STA.W Obj_ScriptProgramBank,Y	;$009380	|
+	STA.W Obj_ScriptBank,Y	;$009380	|
 	REP #$20					;$009383	|
 	TYA							;$009385	|
 	ASL A						;$009386	|
 	ASL A						;$009387	|
 	STA $721A,Y					;$009388	|
 	LDA #$0000					;$00938B	|
-	STA.W Obj_ScriptSleepTimer,Y	;$00938E	|
+	STA.W Obj_ScriptTimer,Y	;$00938E	|
 	RTL							;$009391	|
 
 
 
 AS_AltInterpret:
 	LDY $39						;$009392	|
-	LDA.W Obj_ScriptProgramCounter,Y	;$009394	|
+	LDA.W Obj_ScriptAddress,Y	;$009394	|
 	STA.B AS_PC					;$009397	|
-	LDA.W Obj_ScriptProgramBank,Y	;$009399	|
+	LDA.W Obj_ScriptBank,Y	;$009399	|
 	STA $3F						;$00939C	|
 	LDA $721A,Y					;$00939E	|
 	STA $3B						;$0093A1	|
-	LDA.W Obj_ScriptSleepTimer,Y	;$0093A3	|
+	LDA.W Obj_ScriptTimer,Y	;$0093A3	|
 	BNE CODE_FL_0093B2			;$0093A6	|
 CODE_FL_0093A8:					;			|
 	JSR AS_AltRunInstruction	;$0093A8	|
 	LDY $39						;$0093AB	|
-	LDA.W Obj_ScriptSleepTimer,Y	;$0093AD	|
+	LDA.W Obj_ScriptTimer,Y	;$0093AD	|
 	BEQ CODE_FL_0093A8			;$0093B0	|
 CODE_FL_0093B2:					;			|
 	DEC A						;$0093B2	|
-	STA.W Obj_ScriptSleepTimer,Y	;$0093B3	|
+	STA.W Obj_ScriptTimer,Y	;$0093B3	|
 	LDA.B AS_PC					;$0093B6	|
-	STA.W Obj_ScriptProgramCounter,Y	;$0093B8	|
+	STA.W Obj_ScriptAddress,Y	;$0093B8	|
 CODE_FL_0093B9:					;			|
 	LDA $3F						;$0093BB	|
-	STA.W Obj_ScriptProgramBank,Y	;$0093BD	|
+	STA.W Obj_ScriptBank,Y	;$0093BD	|
 	LDA $3B						;$0093C0	|
 	STA $721A,Y					;$0093C2	|
 	RTL							;$0093C5	|
@@ -2708,7 +2708,7 @@ AS_AltRunInstruction:
 	INC.B AS_PC					;$0093CF	|
 	LDA.B [AS_PC]				;$0093D1	|
 	AND #$00FF					;$0093D3	|
-	STA.W Obj_ScriptSleepTimer,Y	;$0093D6	|
+	STA.W Obj_ScriptTimer,Y	;$0093D6	|
 	PLA							;$0093D9	|
 CODE_FL_0093DA:					;			|
 	ASL A						;$0093DA	|
@@ -2779,7 +2779,7 @@ AS_AltOpPointers:				;$0093E1	| Alternate pointer table to ActionScript routines
 
 AS_End:							;-----------| ActionScript instruction 00
 	TYX							;$009453	|
-	INC.W Obj_ScriptSleepTimer,X	;$009454	|
+	INC.W Obj_ScriptTimer,X	;$009454	|
 	LDA #$A6EC					;$009457	|
 	STA.W Obj_TickLoopCallback,X	;$00945A	|
 	JSR RemoveTickCallback		;$00945D	|
@@ -2787,7 +2787,7 @@ AS_End:							;-----------| ActionScript instruction 00
 
 AS_Halt:						;-----------| ActionScript instruction 01
 	TYX							;$009463	|
-	INC.W Obj_ScriptSleepTimer,X	;$009464	|
+	INC.W Obj_ScriptTimer,X	;$009464	|
 	LDA #$8000					;$009467	|
 	TSB $3F						;$00946A	|
 	RTS							;$00946C	|
@@ -2796,7 +2796,7 @@ AS_WaitImm:						;-----------| ActionScript instruction 02
 	INC.B AS_PC					;$00946D	|
 	LDA.B [AS_PC]				;$00946F	|
 	AND #$00FF					;$009471	|
-	STA.W Obj_ScriptSleepTimer,Y	;$009474	|
+	STA.W Obj_ScriptTimer,Y	;$009474	|
 	INC.B AS_PC					;$009477	|
 	RTS							;$009479	|
 
@@ -3250,7 +3250,7 @@ AS_WaitReg:						;-----------| ActionScript instruction 22
 	LDA.l ObjectVariablePointers,X	;$009723	|
 	STA $14						;$009727	|
 	LDA ($14),Y					;$009729	|
-	STA.W Obj_ScriptSleepTimer,Y					;$00972B	|
+	STA.W Obj_ScriptTimer,Y					;$00972B	|
 	INC.B AS_PC					;$00972E	|
 	RTS							;$009730	|
 
@@ -3307,7 +3307,7 @@ AS_AddYPos:						;-----------| ActionScript instruction 29
 	INC.B AS_PC					;$009789	|
 	RTS							;$00978B	|
 
-AS_Unk2A:						;-----------| ActionScript instruction 2A
+AS_SetLayerXOffset:			;-----------| ActionScript instruction 2A
 	INC.B AS_PC					;$00978C	|
 	LDA.B [AS_PC]				;$00978E	|
 	AND #$00FF					;$009790	|
@@ -3321,7 +3321,7 @@ AS_Unk2A:						;-----------| ActionScript instruction 2A
 	INC.B AS_PC					;$0097A1	|
 	RTS							;$0097A3	|
 
-AS_Unk2B:						;-----------| ActionScript instruction 2B
+AS_SetLayerYOffset:						;-----------| ActionScript instruction 2B
 	INC.B AS_PC					;$0097A4	|
 	LDA.B [AS_PC]				;$0097A6	|
 	AND #$00FF					;$0097A8	|
@@ -3335,7 +3335,7 @@ AS_Unk2B:						;-----------| ActionScript instruction 2B
 	INC.B AS_PC					;$0097B9	|
 	RTS							;$0097BB	|
 
-AS_Unk2C:						;-----------| ActionScript instruction 2C
+AS_AddLayerXOffset:						;-----------| ActionScript instruction 2C
 	INC.B AS_PC					;$0097BC	|
 	LDA.B [AS_PC]				;$0097BE	|
 	AND #$00FF					;$0097C0	|
@@ -3350,7 +3350,7 @@ AS_Unk2C:						;-----------| ActionScript instruction 2C
 	INC.B AS_PC					;$0097D2	|
 	RTS							;$0097D4	|
 
-AS_Unk2D:						;-----------| ActionScript instruction 2D
+AS_AddLayerYOffset:						;-----------| ActionScript instruction 2D
 	INC.B AS_PC					;$0097D5	|
 	LDA.B [AS_PC]				;$0097D7	|
 	AND #$00FF					;$0097D9	|
@@ -3365,7 +3365,7 @@ AS_Unk2D:						;-----------| ActionScript instruction 2D
 	INC.B AS_PC					;$0097EB	|
 	RTS							;$0097ED	|
 
-AS_Unk2E:						;-----------| ActionScript instruction 2E
+AS_ResetBackgroundScroll:						;-----------| ActionScript instruction 2E
 	INC.B AS_PC					;$0097EE	|
 	LDA.B [AS_PC]				;$0097F0	|
 	AND #$00FF					;$0097F2	|
@@ -3378,7 +3378,7 @@ AS_Unk2E:						;-----------| ActionScript instruction 2E
 	INC.B AS_PC					;$009803	|
 	RTS							;$009805	|
 
-AS_Unk2F:						;-----------| ActionScript instruction 2F
+AS_SetBackrgroundXScroll:						;-----------| ActionScript instruction 2F
 	INC.B AS_PC					;$009806	|
 	LDA.B [AS_PC]				;$009808	|
 	AND #$00FF					;$00980A	|
@@ -3401,7 +3401,7 @@ CODE_FL_009824:					;			|
 	INC.B AS_PC					;$00982A	|
 	RTS							;$00982C	|
 
-AS_Unk30:						;-----------| ActionScript instruction 30
+AS_SetBackrgroundYScroll:						;-----------| ActionScript instruction 30
 	INC.B AS_PC					;$00982D	|
 	LDA.B [AS_PC]				;$00982F	|
 	AND #$00FF					;$009831	|
@@ -3424,7 +3424,7 @@ CODE_FL_00984B:					;			|
 	INC.B AS_PC					;$009851	|
 	RTS							;$009853	|
 
-AS_Unk31:						;-----------| ActionScript instruction 31
+AS_AddBackrgroundXScroll:						;-----------| ActionScript instruction 31
 	INC.B AS_PC					;$009854	|
 	LDA.B [AS_PC]				;$009856	|
 	AND #$00FF					;$009858	|
@@ -3450,7 +3450,7 @@ CODE_FL_009876:					;			|
 	INC.B AS_PC					;$00987F	|
 	RTS							;$009881	|
 
-AS_Unk32:						;-----------| ActionScript instruction 32
+AS_AddBackrgroundYScroll:						;-----------| ActionScript instruction 32
 	INC.B AS_PC					;$009882	|
 	LDA.B [AS_PC]				;$009884	|
 	AND #$00FF					;$009886	|
@@ -4991,7 +4991,7 @@ CODE_FL_00A2AC:					;-----------|
 	STA.B AS_PC						;$00A2BE	|
 	LDX $39						;$00A2C0	|
 	LDA #$0001					;$00A2C2	|
-	STA.W Obj_ScriptSleepTimer,X					;$00A2C5	|
+	STA.W Obj_ScriptTimer,X					;$00A2C5	|
 CODE_FL_00A2C8:					;			|
 	RTL							;$00A2C8	|
 
@@ -5269,15 +5269,15 @@ CODE_FL_00A47B:					;-----------|
 	JML RemoveTickCallback_L			;$00A499	|
 
 CODE_FL_00A49D:					;-----------|
-	STA.W Obj_ScriptProgramCounter,Y	;$00A49D	|
+	STA.W Obj_ScriptAddress,Y	;$00A49D	|
 	STX $28						;$00A4A0	|
-	LDA.W Obj_ScriptProgramBank,Y	;$00A4A2	|
+	LDA.W Obj_ScriptBank,Y	;$00A4A2	|
 	AND #$3F00					;$00A4A5	|
 	ORA #$0000					;$00A4A8	|
 	ORA $28						;$00A4AB	|
-	STA.W Obj_ScriptProgramBank,Y	;$00A4AD	|
+	STA.W Obj_ScriptBank,Y	;$00A4AD	|
 	TYX							;$00A4B0	|
-	STZ.W Obj_ScriptSleepTimer,X	;$00A4B1	|
+	STZ.W Obj_ScriptTimer,X	;$00A4B1	|
 	JML RemoveTickCallback_L	;$00A4B4	|
 
 CODE_FL_00A4B8:					;-----------|
@@ -8089,7 +8089,7 @@ DATA_00B84D:
 	dl CODE_FL_00A2AC
 	dl CODE_FL_00A2C9
 
-AS_Script_Pointers:				; Pointer table for all AS scripts in the game, though most are just ASM. 4th byte is a flag that is the same usage as RAM address.W Obj_ScriptProgramBank.
+AS_Script_Pointers:				; Pointer table for all AS scripts in the game, though most are just ASM. 4th byte is a flag that is the same usage as RAM address.W Obj_ScriptBank.
 	; It could be nice to develop a macro or other process to auto-populate this list when building ActionScripts instead of it being static in the code. Something to consider.
 	dl AS_Script_0000 : db $02	; 00
 	dl $028000 : db $04			; 01
@@ -12586,13 +12586,13 @@ CODE_FL_00E17F:					;			|
 	LDX $39						;$00E17F	|
 CODE_FL_00E181:					;			|
 	DEC A						;$00E181	|
-	STA.W Obj_ScriptSleepTimer,X					;$00E182	|
+	STA.W Obj_ScriptTimer,X					;$00E182	|
 	PLA							;$00E185	|
 	INC A						;$00E186	|
-	STA.W Obj_ScriptProgramCounter,X					;$00E187	|
+	STA.W Obj_ScriptAddress,X					;$00E187	|
 	SEP #$20					;$00E18A	|
 	PLA							;$00E18C	|
-	STA.W Obj_ScriptProgramBank,X					;$00E18D	|
+	STA.W Obj_ScriptBank,X					;$00E18D	|
 	REP #$20					;$00E190	|
 	RTL							;$00E192	|
 
@@ -13633,13 +13633,13 @@ CODE_FL_00E80C:
 	RTL							;$00E80E	|
 
 CODE_FL_00E80F:
-	STA.W Obj_ScriptProgramCounter,Y					;$00E80F	|
+	STA.W Obj_ScriptAddress,Y					;$00E80F	|
 	TXA							;$00E812	|
 	SEP #$20					;$00E813	|
-	STA.W Obj_ScriptProgramBank,Y					;$00E815	|
+	STA.W Obj_ScriptBank,Y					;$00E815	|
 	REP #$20					;$00E818	|
 	TYX							;$00E81A	|
-	STZ.W Obj_ScriptSleepTimer,X					;$00E81B	|
+	STZ.W Obj_ScriptTimer,X					;$00E81B	|
 	RTL							;$00E81E	|
 
 CODE_FL_00E81F:

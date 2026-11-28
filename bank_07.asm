@@ -74,9 +74,9 @@ AS_InitializeFileSelect:
         dw CODE_8789C5
     %AS_ASMCall(CODE_078E59, $00)
     %AS_OnTickCallback(CODE_079103)     ; Responsible for scrolling the file UI element in
-    %AS_UNK30($00, $F800)
+    %AS_SetBackrgroundYScroll($00, $F800)
     %AS_Wait($1D)
-    %AS_UNK30($00, $0000)
+    %AS_SetBackrgroundYScroll($00, $0000)
     %AS_StopMovement()
     %AS_PresetCall($03, $00)            ; ASMCALL $009C94: Set background mode
         db $09
@@ -206,7 +206,7 @@ AS_07895F:
         db $A0
         dw $0080
     %AS_StopMovement()
-    %AS_UNK2B($00, $00E8)
+    %AS_SetLayerYOffset($00, $00E8)
     %AS_SetPositionX($007C)
     %AS_SetPositionY($0056)
     %AS_ASMCall(CODE_078E46, $00)       ; Set $7F8800 to zero
@@ -692,7 +692,7 @@ CODE_878F21:
     JSL.L CODE_FL_078FEF          ;$078F2B |
     LDY.B $39                     ;$078F2F |
     LDA.W #$00B4                  ;$078F31 |
-    STA.W Obj_ScriptSleepTimer,Y  ;$078F34 |
+    STA.W Obj_ScriptTimer,Y  ;$078F34 |
     RTL                           ;$078F37 |
 
 CODE_878F38:
@@ -778,9 +778,9 @@ CODE_FL_078FB2:
     PLA                           ;$078FC7 |
     BCS CODE_878FE1               ;$078FC8 |
     LDY.B $39                     ;$078FCA |
-    STA.W Obj_ScriptProgramCounter,X;$078FCC |
+    STA.W Obj_ScriptAddress,X;$078FCC |
     LDA.W #$4007                  ;$078FCF |
-    STA.W Obj_ScriptProgramBank,X ;$078FD2 |
+    STA.W Obj_ScriptBank,X ;$078FD2 |
     LDA.W Obj_XPosition,Y         ;$078FD5 |
     STA.W Obj_XPosition,X         ;$078FD8 |
     LDA.W Obj_YPosition,Y         ;$078FDB |
@@ -2734,9 +2734,9 @@ CODE_87DE4D:
     AND.W #$C0C0                  ;$07DE5D |
     BEQ CODE_87DE6C               ;$07DE60 |
     LDA.W #$D9E8                  ;$07DE62 |
-    STA.W Obj_ScriptProgramCounter,Y;$07DE65 |
+    STA.W Obj_ScriptAddress,Y;$07DE65 |
     TYX                           ;$07DE68 |
-    STZ.W Obj_ScriptSleepTimer,X  ;$07DE69 |
+    STZ.W Obj_ScriptTimer,X  ;$07DE69 |
 
 CODE_87DE6C:
     RTL                           ;$07DE6C |
@@ -3886,9 +3886,9 @@ CODE_07E809:
     AND.W #$D0C0                  ;$07E80C |
     BEQ CODE_07E81B               ;$07E80F |
     LDA.W #$E7CC                  ;$07E811 |
-    STA.W Obj_ScriptProgramCounter,Y;$07E814 |
+    STA.W Obj_ScriptAddress,Y;$07E814 |
     TYX                           ;$07E817 |
-    STZ.W Obj_ScriptSleepTimer,X  ;$07E818 |
+    STZ.W Obj_ScriptTimer,X  ;$07E818 |
 
 CODE_07E81B:
     RTL                           ;$07E81B |
@@ -4235,9 +4235,9 @@ CODE_07EBCD:
     AND.W #$D0C0                  ;$07EBD0 |
     BEQ CODE_07EBDF               ;$07EBD3 |
     LDA.W #$EB93                  ;$07EBD5 |
-    STA.W Obj_ScriptProgramCounter,Y;$07EBD8 |
+    STA.W Obj_ScriptAddress,Y;$07EBD8 |
     TYX                           ;$07EBDB |
-    STZ.W Obj_ScriptSleepTimer,X  ;$07EBDC |
+    STZ.W Obj_ScriptTimer,X  ;$07EBDC |
 
 CODE_07EBDF:
     RTL                           ;$07EBDF |

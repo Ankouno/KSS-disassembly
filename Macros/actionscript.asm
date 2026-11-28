@@ -220,46 +220,46 @@ macro AS_AddPositionY(imm16)
     dw <imm16>
 endmacro 
 
-macro AS_UNK2A(imm8, imm16)
+macro AS_SetLayerXOffset(imm8, imm16)
     db $2A, <imm8>
     dw <imm16>
 endmacro
 
-macro AS_UNK2B(imm8, imm16)
+macro AS_SetLayerYOffset(imm8, imm16)
     db $2B, <imm8>
     dw <imm16>
 endmacro
 
-macro AS_UNK2C(imm8, imm16)
+macro AS_AddLayerXOffset(imm8, imm16)
     db $2C, <imm8>
     dw <imm16>
 endmacro
 
-macro AS_UNK2D(imm8, imm16)
+macro AS_AddLayerYOffset(imm8, imm16)
     db $2D, <imm8>
     dw <imm16>
 endmacro
 
-macro AS_UNK2E(imm8)
+macro AS_ResetBackgroundScroll(imm8)
     db $2D, <imm8>
 endmacro
 
-macro AS_UNK2F(imm8, imm16)
+macro AS_SetBackrgroundXScroll(imm8, imm16)
     db $2F, <imm8>
     dw <imm16>
 endmacro
 
-macro AS_UNK30(imm8, imm16)
+macro AS_SetBackrgroundYScroll(imm8, imm16)
     db $30, <imm8>
     dw <imm16>
 endmacro
 
-macro AS_UNK31(imm8, imm16)
+macro AS_AddBackrgroundXScroll(imm8, imm16)
     db $31, <imm8>
     dw <imm16>
 endmacro
 
-macro AS_UNK32(imm8, imm16)
+macro AS_AddBackrgroundYScroll(imm8, imm16)
     db $32, <imm8>
     dw <imm16>
 endmacro

@@ -1580,12 +1580,12 @@ Obj_DrawCallback: skip !Max_Obj_Count*2
 Obj_TickLoopCallback: skip !Max_Obj_Count*2
 
 ; === $006724 ===
-; Script sleep timer
-Obj_ScriptSleepTimer: skip !Max_Obj_Count*2
+; Script program timer
+Obj_ScriptTimer: skip !Max_Obj_Count*2
 
 ; === $00679E ===
-; Script program counter
-Obj_ScriptProgramCounter: skip !Max_Obj_Count*2
+; Script program address
+Obj_ScriptAddress: skip !Max_Obj_Count*2
 
 ; === $006818 ===
 ; Script program bank
@@ -1593,7 +1593,7 @@ Obj_ScriptProgramCounter: skip !Max_Obj_Count*2
 ; - 80: skip a bunch of processing
 ; - 40: "Script" is actually "native ASM" (directly calls routines to wait/yield, etc)
 ; - 20: ActionScript/ASM runs on the S-CPU
-Obj_ScriptProgramBank: skip !Max_Obj_Count*2
+Obj_ScriptBank: skip !Max_Obj_Count*2
 
 ; === $006892 ===
 ; Mirror of the Object X Position list which starts at $006986
