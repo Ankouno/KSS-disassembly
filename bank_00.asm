@@ -2619,11 +2619,11 @@ AS_OpPointers:					;$0092E4	| Pointers to all of the ActionScript routines. Simi
 	dw AS_AddLayerXOffset		; 2C
 	dw AS_AddLayerYOffset		; 2D
 	dw AS_ResetBackgroundScroll	; 2E
-	dw AS_SetBackrgroundXScroll	; 2F
-	dw AS_SetBackrgroundYScroll	; 30
-	dw AS_AddBackrgroundXScroll	; 31
+	dw AS_SetBackgroundXScroll	; 2F
+	dw AS_SetBackgroundYScroll	; 30
+	dw AS_AddBackgroundXScroll	; 31
 AS_OpWaitPointers:					;````
-	dw AS_AddBackrgroundYScroll	; 32 / 0x
+	dw AS_AddBackgroundYScroll	; 32 / 0x
 	dw AS_SetZLayer				; 33 / 1x
 	dw AS_Unk34					; 34 / 2x
 	dw AS_SetPoseImm16			; 35 / 3x
@@ -3378,7 +3378,7 @@ AS_ResetBackgroundScroll:						;-----------| ActionScript instruction 2E
 	INC.B AS_PC					;$009803	|
 	RTS							;$009805	|
 
-AS_SetBackrgroundXScroll:						;-----------| ActionScript instruction 2F
+AS_SetBackgroundXScroll:						;-----------| ActionScript instruction 2F
 	INC.B AS_PC					;$009806	|
 	LDA.B [AS_PC]				;$009808	|
 	AND #$00FF					;$00980A	|
@@ -3401,7 +3401,7 @@ CODE_FL_009824:					;			|
 	INC.B AS_PC					;$00982A	|
 	RTS							;$00982C	|
 
-AS_SetBackrgroundYScroll:						;-----------| ActionScript instruction 30
+AS_SetBackgroundYScroll:						;-----------| ActionScript instruction 30
 	INC.B AS_PC					;$00982D	|
 	LDA.B [AS_PC]				;$00982F	|
 	AND #$00FF					;$009831	|
@@ -3424,7 +3424,7 @@ CODE_FL_00984B:					;			|
 	INC.B AS_PC					;$009851	|
 	RTS							;$009853	|
 
-AS_AddBackrgroundXScroll:						;-----------| ActionScript instruction 31
+AS_AddBackgroundXScroll:						;-----------| ActionScript instruction 31
 	INC.B AS_PC					;$009854	|
 	LDA.B [AS_PC]				;$009856	|
 	AND #$00FF					;$009858	|
@@ -3450,7 +3450,7 @@ CODE_FL_009876:					;			|
 	INC.B AS_PC					;$00987F	|
 	RTS							;$009881	|
 
-AS_AddBackrgroundYScroll:						;-----------| ActionScript instruction 32
+AS_AddBackgroundYScroll:						;-----------| ActionScript instruction 32
 	INC.B AS_PC					;$009882	|
 	LDA.B [AS_PC]				;$009884	|
 	AND #$00FF					;$009886	|

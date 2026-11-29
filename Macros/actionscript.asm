@@ -244,22 +244,22 @@ macro AS_ResetBackgroundScroll(imm8)
     db $2D, <imm8>
 endmacro
 
-macro AS_SetBackrgroundXScroll(imm8, imm16)
+macro AS_SetBackgroundXScroll(imm8, imm16)
     db $2F, <imm8>
     dw <imm16>
 endmacro
 
-macro AS_SetBackrgroundYScroll(imm8, imm16)
+macro AS_SetBackgroundYScroll(imm8, imm16)
     db $30, <imm8>
     dw <imm16>
 endmacro
 
-macro AS_AddBackrgroundXScroll(imm8, imm16)
+macro AS_AddBackgroundXScroll(imm8, imm16)
     db $31, <imm8>
     dw <imm16>
 endmacro
 
-macro AS_AddBackrgroundYScroll(imm8, imm16)
+macro AS_AddBackgroundYScroll(imm8, imm16)
     db $32, <imm8>
     dw <imm16>
 endmacro

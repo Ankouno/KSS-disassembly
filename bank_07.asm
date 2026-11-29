@@ -74,9 +74,9 @@ AS_InitializeFileSelect:
         dw CODE_8789C5
     %AS_ASMCall(CODE_078E59, $00)
     %AS_OnTickCallback(CODE_079103)     ; Responsible for scrolling the file UI element in
-    %AS_SetBackrgroundYScroll($00, $F800)
+    %AS_SetBackgroundYScroll($00, $F800)
     %AS_Wait($1D)
-    %AS_SetBackrgroundYScroll($00, $0000)
+    %AS_SetBackgroundYScroll($00, $0000)
     %AS_StopMovement()
     %AS_PresetCall($03, $00)            ; ASMCALL $009C94: Set background mode
         db $09
