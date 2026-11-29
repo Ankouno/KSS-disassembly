@@ -1381,12 +1381,12 @@ Current_RNG: skip 2
 SA1_Scratch_AXY: skip 10
 
 ; Unidentified
-skip 57
+skip $37D0-$3745
 
-; === $003780 ===
+; === $0037D0 ===
 ; SA-1 program stack
 ; Allocated space may be larger or smaller than currently specified; ends at $37FF
-SA1_Stack: skip 128
+SA1_Stack: skip 48
 
 
 ; --== Save RAM ==--

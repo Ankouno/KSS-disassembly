@@ -81,6 +81,7 @@ Reset_SNES:						;-----------| SNES RESET vector; game boots to here.
 	PEA HW_NMITIMEN				;$008092	|\ Change DP to $42xx.
 	PLD							;$008095	|/
 	LDA #$FF					;$008096	|\ Initialize programmable I/O port to #$FF.
+CODE_008098:
 	STA $01						;$008098	|/
 	STZ $02						;$00809A	|\ 
 	STZ $03						;$00809C	||
@@ -5733,6 +5734,7 @@ CODE_FL_00A802:					;-----------|
 	ADC $6986,Y					;$00A810	|
 	STA $6986,Y					;$00A813	|
 	RTS							;$00A816	|
+CODE_FL_00A817:
 	JSR UpdateObjectSpeed		;$00A817	|
 	RTL							;$00A81A	|
 
@@ -5994,6 +5996,7 @@ CODE_FL_00A9FC:					;-----------|
 CODE_FL_00A9FF:					;			|
 	LDA.W Obj_Table623C,X		;$00A9FF	|
 	BMI CODE_FL_00AA1E			;$00AA02	|
+CODE_00AA04:
 	LDY.W Obj_SpriteMapBank,X	;$00AA04	|
 	BMI CODE_FL_00AA1E			;$00AA07	|
 	LDA.W Obj_Pose,X			;$00AA09	|
@@ -8092,13 +8095,13 @@ DATA_00B84D:
 AS_Script_Pointers:				; Pointer table for all AS scripts in the game, though most are just ASM. 4th byte is a flag that is the same usage as RAM address.W Obj_ScriptBank.
 	; It could be nice to develop a macro or other process to auto-populate this list when building ActionScripts instead of it being static in the code. Something to consider.
 	dl AS_Script_0000 : db $02	; 00
-	dl $028000 : db $04			; 01
-	dl $0480FD : db $06			; 02
-	dl $048000 : db $06			; 03
-	dl $0480E6 : db $06			; 04
-	dl $06807E : db $08			; 05
-	dl $03806B : db $48			; 06
-	dl $06B4D9 : db $4C			; 07
+	dl DATA8_028000 : db $04	; 01
+	dl DATA8_0480FD : db $06	; 02
+	dl DATA8_048000 : db $06	; 03
+	dl DATA8_0480E6 : db $06	; 04
+	dl DATA8_06807E : db $08	; 05
+	dl CODE_03806B : db $48		; 06
+	dl CODE_06B4D9 : db $4C		; 07
 	dl $D0246A : db $6A			; 08
 	dl $D00000 : db $4C			; 09
 	dl $D0035F : db $4E			; 0A
@@ -8111,7 +8114,7 @@ AS_Script_Pointers:				; Pointer table for all AS scripts in the game, though mo
 	dl $CABDB7 : db $0E			; 11
 	dl $C9F1DD : db $0E			; 12
 	dl $D1EDC0 : db $0E			; 13
-	dl $07E069 : db $4E			; 14
+	dl CODE_07E069 : db $4E		; 14
 	dl $D1AA2F : db $0E			; 15
 	dl $D1B9A2 : db $4E			; 16
 	dl $CF9629 : db $0E			; 17
@@ -8120,107 +8123,108 @@ AS_Script_Pointers:				; Pointer table for all AS scripts in the game, though mo
 	dl $CAD17B : db $0E			; 1A
 	dl $CFAA2A : db $0E			; 1B
 	dl $CEE93D : db $6E			; 1C
-	dl $05E74D : db $42			; 1D
-	dl $02A04E : db $42			; 1E
-	dl $05B379 : db $4E			; 1F
-	dl $05B4EF : db $4E			; 20
-	dl $05B57A : db $4E			; 21
-	dl $05B5EE : db $4E			; 22
-	dl $05B61C : db $4E			; 23
-	dl $05B62B : db $50			; 24
-	dl $05B675 : db $50			; 25
-	dl $05B6B8 : db $50			; 26
-	dl $05B73B : db $50			; 27
-	dl $05B76E : db $50			; 28
-	dl $05B7B5 : db $50			; 29
-	dl $05B838 : db $50			; 2A
-	dl $05B8A6 : db $50			; 2B
-	dl $05BA43 : db $50			; 2C
-	dl $05BA5E : db $50			; 2D
-	dl $05BAFA : db $50			; 2E
-	dl $05BB2E : db $50			; 2F
-	dl $05BB5B : db $50			; 30
-	dl $05BC1A : db $50			; 31
-	dl $05BC4C : db $50			; 32
-	dl $05BCC1 : db $50			; 33
-	dl $05BCFB : db $50			; 34
-	dl $05BDCA : db $50			; 35
-	dl $05BE61 : db $50			; 36
-	dl $05BEA5 : db $50			; 37
-	dl $05BF1A : db $50			; 38
-	dl $05BF5F : db $50			; 39
-	dl $05BFD5 : db $50			; 3A
-	dl $05C067 : db $50			; 3B
-	dl $05C0AF : db $50			; 3C
-	dl $05C0DA : db $50			; 3D
-	dl $05C11D : db $50			; 3E
-	dl $05C395 : db $50			; 3F
-	dl $05C3F5 : db $50			; 40
-	dl $05C45F : db $50			; 41
-	dl $05C4DC : db $50			; 42
+	dl CODE_05E74D : db $42		; 1D
+	dl CODE_02A04E : db $42		; 1E
+	dl CODE_05B379 : db $4E		; 1F
+	dl DATA16_05B4EF : db $4E	; 20
+	dl CODE_05B57A : db $4E		; 21
+	dl CODE_05B5EE : db $4E		; 22
+	dl CODE_05B61C : db $4E		; 23
+	dl CODE_05B62B : db $50		; 24
+	dl CODE_05B675 : db $50		; 25
+	dl CODE_05B6B8 : db $50		; 26
+	dl CODE_05B73B : db $50		; 27
+	dl CODE_05B76E : db $50		; 28
+	dl CODE_05B7B5 : db $50		; 29
+	dl CODE_05B838 : db $50		; 2A
+	dl CODE_05B8A6 : db $50		; 2B
+	dl CODE_05BA43 : db $50		; 2C
+	dl CODE_05BA5E : db $50		; 2D
+	dl CODE_05BAFA : db $50		; 2E
+	dl CODE_05BB2E : db $50		; 2F
+	dl CODE_05BB5B : db $50		; 30
+	dl CODE_05BC1A : db $50		; 31
+	dl CODE_05BC4C : db $50		; 32
+	dl CODE_05BCC1 : db $50		; 33
+	dl CODE_05BCFB : db $50		; 34
+	dl CODE_05BDCA : db $50		; 35
+	dl CODE_05BE61 : db $50		; 36
+	dl DATA16_05BEA5 : db $50	; 37
+	dl CODE_05BF1A : db $50		; 38
+	dl CODE_05BF5F : db $50		; 39
+	dl CODE_05BFD5 : db $50		; 3A
+	dl CODE_05C067 : db $50		; 3B
+	dl CODE_05C0AF : db $50		; 3C
+	dl CODE_05C0DA : db $50		; 3D
+	dl CODE_05C11D : db $50		; 3E
+	dl CODE_05C395 : db $50		; 3F
+	dl CODE_05C3F5 : db $50		; 40
+	dl CODE_05C45F : db $50		; 41
+	dl CODE_05C4DC : db $50		; 42
 	dl $CF7B89 : db $50			; 43
-	dl $05CCD9 : db $50			; 44
-	dl $05CD4D : db $4E			; 45
-	dl $05CDA3 : db $4E			; 46
-	dl $05CDEF : db $4E			; 47
-	dl $05D5F7 : db $50			; 48
-	dl $05D624 : db $50			; 49
-	dl $05D698 : db $50			; 4A
-	dl $05D754 : db $50			; 4B
-	dl $05D7DF : db $50			; 4C
-	dl $05D886 : db $50			; 4D
-	dl $05D8C1 : db $50			; 4E
-	dl $05D8E7 : db $4E			; 4F
-	dl $05DB26 : db $50			; 50
-	dl $05DB5F : db $50			; 51
-	dl $05DBA3 : db $50			; 52
-	dl $05DC49 : db $50			; 53
-	dl $05DCC8 : db $50			; 54
-	dl $05DDE0 : db $50			; 55
-	dl $05DEB0 : db $50			; 56
-	dl $05DF85 : db $50			; 57
-	dl $05E002 : db $50			; 58
-	dl $05E05B : db $50			; 59
-	dl $05E08F : db $50			; 5A
-	dl $05E0B5 : db $50			; 5B
-	dl $05E401 : db $50			; 5C
-	dl $05E4BA : db $50			; 5D
+	dl CODE_05CCD9 : db $50		; 44
+	dl CODE_05CD4D : db $4E		; 45
+	dl CODE_05CDA3 : db $4E		; 46
+	dl CODE_05CDEF : db $4E		; 47
+	dl CODE_05D5F7 : db $50		; 48
+	dl CODE_05D624 : db $50		; 49
+	dl CODE_05D698 : db $50		; 4A
+	dl CODE_05D754 : db $50		; 4B
+	dl CODE_05D7DF : db $50		; 4C
+	dl CODE_05D886 : db $50		; 4D
+	dl CODE_05D8C1 : db $50		; 4E
+	dl CODE_05D8E7 : db $4E		; 4F
+	dl CODE_05DB26 : db $50		; 50
+	dl CODE_05DB5F : db $50		; 51
+	dl CODE_05DBA3 : db $50		; 52
+	dl CODE_05DC49 : db $50		; 53
+	dl CODE_05DCC8 : db $50		; 54
+	dl CODE_05DDE0 : db $50		; 55
+	dl CODE_05DEB0 : db $50		; 56
+  .index57:
+	dl CODE_05DF85 : db $50		; 57
+	dl CODE_05E002 : db $50		; 58
+	dl CODE_05E05B : db $50		; 59
+	dl CODE_05E08F : db $50		; 5A
+	dl CODE_05E0B5 : db $50		; 5B
+	dl CODE_05E401 : db $50		; 5C
+	dl CODE_05E4BA : db $50		; 5D
 	dl $D10000 : db $50			; 5E
 	dl $D10063 : db $50			; 5F
-	dl $05E57D : db $50			; 60
-	dl $05E129 : db $50			; 61
-	dl $05E0EC : db $50			; 62
-	dl $05E166 : db $50			; 63
-	dl $05E178 : db $50			; 64
-	dl $05E1B2 : db $50			; 65
-	dl $05E233 : db $50			; 66
-	dl $05E2B7 : db $50			; 67
-	dl $05E335 : db $50			; 68
-	dl $05E36F : db $50			; 69
-	dl $05E3B9 : db $50			; 6A
+	dl CODE_05E57D : db $50		; 60
+	dl CODE_05E129 : db $50		; 61
+	dl CODE_05E0EC : db $50		; 62
+	dl CODE_05E166 : db $50		; 63
+	dl CODE_05E178 : db $50		; 64
+	dl CODE_05E1B2 : db $50		; 65
+	dl CODE_05E233 : db $50		; 66
+	dl CODE_05E2B7 : db $50		; 67
+	dl CODE_05E335 : db $50		; 68
+	dl CODE_05E36F : db $50		; 69
+	dl CODE_05E3B9 : db $50		; 6A
 	dl $D10E45 : db $50			; 6B
 	dl $D12297 : db $50			; 6C
-	dl $05B1C5 : db $46			; 6D
-	dl $05B2D6 : db $46			; 6E
-	dl $05C731 : db $50			; 6F
-	dl $05B183 : db $50			; 70
-	dl $05DE52 : db $50			; 71
-	dl $05C528 : db $50			; 72
-	dl $05BBBE : db $50			; 73
-	dl $05C683 : db $50			; 74
-	dl $05C78D : db $50			; 75
-	dl $05C853 : db $50			; 76
-	dl $05C8B1 : db $46			; 77
-	dl $05C95E : db $46			; 78
-	dl $05D258 : db $4E			; 79
-	dl $05D36B : db $4E			; 7A
-	dl $05D431 : db $4E			; 7B
-	dl $05AF60 : db $50			; 7C
+	dl CODE_05B1C5 : db $46		; 6D
+	dl CODE_05B2D6 : db $46		; 6E
+	dl CODE_05C731 : db $50		; 6F
+	dl CODE_05B183 : db $50		; 70
+	dl CODE_05DE52 : db $50		; 71
+	dl CODE_05C528 : db $50		; 72
+	dl CODE_05BBBE : db $50		; 73
+	dl CODE_05C683 : db $50		; 74
+	dl CODE_05C78D : db $50		; 75
+	dl CODE_05C853 : db $50		; 76
+	dl CODE_05C8B1 : db $46		; 77
+	dl CODE_05C95E : db $46		; 78
+	dl CODE_05D258 : db $4E		; 79
+	dl CODE_05D36B : db $4E		; 7A
+	dl CODE_05D431 : db $4E		; 7B
+	dl CODE_05AF60 : db $50		; 7C
 	dl $068289 : db $50			; 7D
-	dl $05AE67 : db $50			; 7E
-	dl $05AF08 : db $50			; 7F
-	dl $05B05B : db $50			; 80
-	dl $05B154 : db $50			; 81
+	dl CODE_05AE67 : db $50		; 7E
+	dl CODE_05AF08 : db $50		; 7F
+	dl CODE_05B05B : db $50		; 80
+	dl CODE_05B154 : db $50		; 81
 	dl $D10E71 : db $50			; 82
 	dl $D10EC4 : db $50			; 83
 	dl $D10EFF : db $50			; 84
@@ -8299,7 +8303,7 @@ AS_Script_Pointers:				; Pointer table for all AS scripts in the game, though mo
 	dl $D51D35 : db $50			; CD
 	dl $D51D7A : db $50			; CE
 	dl $D526AA : db $50			; CF
-	dl $05DA4C : db $50			; D0
+	dl CODE_05DA4C : db $50		; D0
 	dl $D123EC : db $50			; D1
 	dl $D12434 : db $50			; D2
 	dl $D124B8 : db $50			; D3
@@ -10256,6 +10260,7 @@ CODE_FL_00CE67:					;			|
 	JML SA1_ExecuteSNES			;$00CE74	|
 CODE_FL_00CE78:
 	JSR AS_ReadByte				;$00CE78	|
+CODE_FL_00CE7B:
 	SEP #$30					;$00CE7B	|
 	CLC							;$00CE7D	|
 	TAX							;$00CE7E	|
@@ -10530,6 +10535,7 @@ CODE_FL_00D0A3:					;			|
 	PEA $0000					;$00D0A4	|\ Change DB to $00.
 	PLD							;$00D0A7	|/
 	TAY							;$00D0A8	|\ 
+CODE_00D0A9:
 	STA.B $9D					;$00D0A9	||
 	ASL A						;$00D0AB	|| Multiply pointer by 3.
 	ADC.B $9D					;$00D0AC	||
@@ -10847,6 +10853,8 @@ CODE_FL_00D317:
 	REP #$30					;$00D322	|
 	RTL							;$00D324	|
 	JSR AS_ReadByte				;$00D325	|
+
+CODE_FL_00D328:
 	STA $49						;$00D328	|
 	LDA #$D334					;$00D32A	|
 	LDX #$0000					;$00D32D	|
