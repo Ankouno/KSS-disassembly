@@ -126,7 +126,15 @@ SPC_ReadAddress: skip 3
 ; $0099 : similar as above but with the SFX transfer?
 
 ; Unidentified
-skip $A7-$98
+skip $9D-$98
+
+; === $7E009D ===
+; 1 byte
+; This value is used as an offset to load values from $ECB177,X (sfx index) and $ECB21C,X (bank index) 
+SFX_ID: skip 1
+
+; Unidentified
+skip $A7-$9E
 
 ; === $7E00A7 ===
 ; 2 bytes
