@@ -1,0 +1,8 @@
+; temp - adding here until more banks are added
+ExecuteGamePause = $CF98A9
+DATA8_E12E30 = $E12E30
+DATA8_EA15E9 = $EA15E9
+PTR16_CDE526 = $CDE526
+CODE_CA5FE6 = $CA5FE6
+DATA8_36F6BE = $36F6BE
+DATA8_87E087 = $87E087
