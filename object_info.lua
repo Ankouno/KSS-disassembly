@@ -3,37 +3,40 @@ Keypress = false
 
 ObjCategories = {}
 ObjCategories[1] = { "kirby", 0x02, 0x04 }
-ObjCategories[2] = { "enemies", 0x18, 0x40 }
-ObjCategories[3] = { "bosses", 0x18, 0x40 }
-ObjCategories[4] = { "enemy projectiles", 0x18, 0x40 }
-ObjCategories[5] = { "ui?", 0x10, 0x30 }
-ObjCategories[6] = { "decorative particles", 0x40, 0x7A }
+ObjCategories[2] = { "helper", 0x04, 0x06 } --double check this
+ObjCategories[3] = { "helper item", 0x06, 0x08 } --double check this
+ObjCategories[4] = { "kirby projectiles", 0x06, 0x0D } --double check this
+ObjCategories[5] = { "enemies", 0x18, 0x40 }
+ObjCategories[6] = { "bosses", 0x18, 0x40 }
+ObjCategories[7] = { "enemy projectiles", 0x18, 0x40 }
+ObjCategories[8] = { "ui?", 0x10, 0x30 }
+ObjCategories[9] = { "decorative particles", 0x40, 0x7A }
 
 VAR0Values = {}
 VAR0Values[1] = { "waddle dee", 0x01 }
 VAR0Values[2] = { "waddle doo", 0x02 }
 VAR0Values[3] = { "sir kibbles", 0x03 }
---VAR0Values[4] --0x04
---VAR0Values[5] --0x05
-VAR0Values[6] = { "mushroom", 0x06 }
+VAR0Values[4] = { "noddy", 0x04 }
+VAR0Values[5] = { "bomber", 0x05 }
+VAR0Values[6] = { "cappy", 0x06 }
 VAR0Values[7] = { "waddle dee (arena)", 0x07 }
---VAR0Values[8] --0x08
---VAR0Values[9] --0x09
-VAR0Values[10] = { "purple fly", 0x0A }
---VAR0Values[11] --0x0B
---VAR0Values[12] --0x0C
---VAR0Values[13] --0x0D
---VAR0Values[14] --0x0E
---VAR0Values[15] --0x0F
---VAR0Values[16] --0x10
---VAR0Values[17] --0x11
+VAR0Values[8] = { "gator", 0x08 }
+VAR0Values[9] = { "bio spark", 0x09 }
+VAR0Values[10] = { "bronto burt", 0x0A }
+VAR0Values[11] = { "capsule j", 0x0B }
+VAR0Values[12] = { "burnin' leo", 0x0C }
+VAR0Values[13] = { "gordo", 0x0D }
+VAR0Values[14] = { "gim", 0x0E }
+VAR0Values[15] = { "wheelie", 0x0F }
+VAR0Values[16] = { "jungle bomb", 0x10 }
+VAR0Values[17] = { "lovely", 0x11 }
 VAR0Values[18] = { "knuckle joe", 0x12 }
 VAR0Values[19] = { "poppy bros jr.", 0x13 }
 VAR0Values[20] = { "grizzo", 0x14 }
---VAR0Values[21] --0x15
---VAR0Values[22] --0x16
---VAR0Values[23] --0x17
---VAR0Values[24] --0x18
+VAR0Values[21] = { "shotzo", 0x15 }
+VAR0Values[22] = { "broom hatter", 0x16 }
+VAR0Values[23] = { "kabu", 0x17 }
+VAR0Values[24] = { "scarfy", 0x18 }
 --VAR0Values[25] --0x19
 VAR0Values[26] = { "twizzy", 0x1A }
 VAR0Values[27] = { "tookey", 0x1B }
@@ -60,11 +63,11 @@ VAR0Values[47] = { "laser ball", 0x2F }
 VAR0Values[48] = { "bounder", 0x30 }
 VAR0Values[49] = { "hanging waddle dee", 0x31 }
 VAR0Values[50] = { "hanging waddle doo", 0x32 }
-VAR0Values[51] = { "umbrella", 0x33 }
-VAR0Values[52] = { "umbrella waddle dee", 0x34 }
-VAR0Values[53] = { "umbrella waddle doo", 0x35 }
-VAR0Values[54] = { "umbrella shotzo", 0x32 }
-VAR0Values[55] = { "cocunut", 0x37 }
+VAR0Values[51] = { "parasol", 0x33 }
+VAR0Values[52] = { "parasol waddle dee", 0x34 }
+VAR0Values[53] = { "parasol waddle doo", 0x35 }
+VAR0Values[54] = { "parasol shotzo", 0x32 }
+VAR0Values[55] = { "coconut", 0x37 }
 VAR0Values[56] = { "pata (blue nova disk)", 0x38 }
 VAR0Values[57] = { "poppy bros jr. (bomb)", 0x39 }
 --VAR0Values[58] --0x3A
@@ -127,7 +130,7 @@ VAR0Values[114] = { "star door frame", 0x72 }
 VAR0Values[115] = { "clear star", 0x73 }
 --VAR0Values[116] --0x74
 VAR0Values[117] = { "warp star", 0x75 }
-VAR0Values[118] = { "warp star (appearance)?", 0x76 }
+VAR0Values[118] = { "warp star (arrival)", 0x76 }
 VAR0Values[119] = { "autoscroll trigger", 0x77 }
 VAR0Values[120] = { "minecart", 0x78 }
 VAR0Values[121] = { "warp cannon", 0x79 }
@@ -153,9 +156,9 @@ VAR0Values[140] = { "food 2 (falling)", 0x8C }
 VAR0Values[141] = { "food 3 (falling)", 0x8D }
 --VAR0Values[142] --0x8E
 --VAR0Values[143] --0x8F
-VAR0Values[144] = { "copy source 1", 0x90 }
-VAR0Values[145] = { "copy source 2", 0x91 }
-VAR0Values[146] = { "random copy source??", 0x92 }
+VAR0Values[144] = { "copy essence 1", 0x90 }
+VAR0Values[145] = { "copy essence 2", 0x91 }
+VAR0Values[146] = { "random copy essence??", 0x92 }
 --VAR0Values[147] --0x93
 VAR0Values[148] = { "copy essence deluxe 1", 0x94 }
 VAR0Values[149] = { "copy essence deluxe 2", 0x95 }
@@ -163,8 +166,8 @@ VAR0Values[149] = { "copy essence deluxe 2", 0x95 }
 --VAR0Values[151] --0x97
 --VAR0Values[152] --0x98
 VAR0Values[153] = { "fuse switch", 0x99 }
-VAR0Values[154] = { "fuse (destroy)", 0x9A }
-VAR0Values[155] = { "fuse (shutter)", 0x9B }
+VAR0Values[154] = { "switch (destroy)", 0x9A }
+VAR0Values[155] = { "switch (open)", 0x9B }
 --VAR0Values[156] --0x9C
 VAR0Values[157] = { "switch (sprite summon)", 0x9D }
 VAR0Values[158] = { "switch (?)", 0x9E }
@@ -173,15 +176,15 @@ VAR0Values[160] = { "goal cannnon", 0xA0 }
 --VAR0Values[161] --0xA1
 --VAR0Values[162] --0xA2
 VAR0Values[163] = { "green greens cutscene", 0xA3 }
-VAR0Values[164] = { "float islands cutscene?", 0xA4 }
-VAR0Values[165] = { "bubbly clouds cutscene?", 0xA5 }
-VAR0Values[166] = { "mt. dedede cutscene?", 0xA6 }
+VAR0Values[164] = { "float islands cutscene", 0xA4 }
+VAR0Values[165] = { "bubbly clouds cutscene", 0xA5 }
+VAR0Values[166] = { "mt. dedede cutscene", 0xA6 }
 --VAR0Values[167] --0xA7
 VAR0Values[168] = { "warp star (milky way wishes map?)", 0xA8 }
 --VAR0Values[169] --0xA9
 VAR0Values[170] = { "spawn from cannon", 0xAA }
 VAR0Values[171] = { "miniboss spawner", 0xAB }
-VAR0Values[172] = { "waddle dee spawner", 0xAC }
+VAR0Values[172] = { "waddle dee/knights spawner", 0xAC }
 --VAR0Values[173] --0xAD
 --VAR0Values[174] --0xAE
 --VAR0Values[175] --0xAF
