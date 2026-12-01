@@ -36,7 +36,7 @@ VAR0Values[20] = { "grizzo", 0x14 }
 VAR0Values[21] = { "shotzo", 0x15 }
 VAR0Values[22] = { "broom hatter", 0x16 }
 VAR0Values[23] = { "kabu", 0x17 }
-VAR0Values[24] = { "scarfy", 0x18 }
+VAR0Values[24] = { "scarfy", 0x18 } --31: sit still
 --VAR0Values[25] --0x19
 VAR0Values[26] = { "twizzy", 0x1A }
 VAR0Values[27] = { "tookey", 0x1B }
@@ -126,7 +126,7 @@ VAR0Values[110] = { "waddle doo (tutorial)", 0x6E }
 --VAR0Values[111] --0x6F
 --VAR0Values[112] --0x70
 --VAR0Values[113] --0x71
-VAR0Values[114] = { "star door frame", 0x72 }
+VAR0Values[114] = { "star door frame", 0x72 } --00: regular frame, 10: save room frame
 VAR0Values[115] = { "clear star", 0x73 }
 --VAR0Values[116] --0x74
 VAR0Values[117] = { "warp star", 0x75 }
@@ -156,9 +156,9 @@ VAR0Values[140] = { "food 2 (falling)", 0x8C }
 VAR0Values[141] = { "food 3 (falling)", 0x8D }
 --VAR0Values[142] --0x8E
 --VAR0Values[143] --0x8F
-VAR0Values[144] = { "copy essence 1", 0x90 }
-VAR0Values[145] = { "copy essence 2", 0x91 }
-VAR0Values[146] = { "random copy essence??", 0x92 }
+VAR0Values[144] = { "copy source 1", 0x90 }
+VAR0Values[145] = { "copy source 2", 0x91 }
+VAR0Values[146] = { "random source essence", 0x92 }
 --VAR0Values[147] --0x93
 VAR0Values[148] = { "copy essence deluxe 1", 0x94 }
 VAR0Values[149] = { "copy essence deluxe 2", 0x95 }
@@ -297,16 +297,26 @@ function printInfo()
 	VAR0 = emu.read( 0x006D56 + ByteObj_Slot + 0x01, Memory )
 	
 	ObjMatch = false 
-	for key,value in pairs(VAR0Values) do
-		if VAR0 == value[2] then
-			ObjMatch = true
-			VAR0 = string.upper(value[1])
-			break 
+	if ByteObj_Slot >= 0x18 and ByteObj_Slot < 0x40 then
+		for key,value in pairs(VAR0Values) do
+			if VAR0 == value[2] then
+				ObjMatch = true
+				VAR0 = string.upper(value[1])
+				break 
+			end
 		end
-	end	
+	end
 	
 	if not ObjMatch then
 		VAR0 = string.format("%02X",  VAR0)
+	end
+	
+	VAR1 = emu.read( 0x006DD0 + (ByteObj_Slot+0x01), Memory )
+	
+	if VAR1 == 0xC0 then
+		VAR1 = "Left"
+	elseif VAR1 == 0x40 then
+		VAR1 = "Right"
 	end
 	
 	Memory = emu.memType.sa1Memory
@@ -314,22 +324,23 @@ function printInfo()
 	ObjProperties[1] = { "Cat", CurrentCat }
 	ObjProperties[2] = { "Slot", string.format("%02X", Obj_Slot ) }
 	ObjProperties[3] = { "Type", VAR0 }
-	ObjProperties[4] = { "X", emu.read16( 0x006986 + ByteObj_Slot, Memory ) }
-	ObjProperties[5] = { "Y", emu.read16( 0x006A00 + ByteObj_Slot, Memory ) }
-	ObjProperties[6] = { "XSpeed", emu.read16( 0x006B6E + ByteObj_Slot, Memory, true ) }
-	ObjProperties[7] = { "YSpeed", emu.read16( 0x006BE8 + ByteObj_Slot, Memory, true ) }
-	ObjProperties[8] = { "TickLoop", string.format("%04X", emu.read16( 0x0066AA + ByteObj_Slot, Memory ) ) }
-	ObjProperties[9] = { "Script", string.format("%04X", emu.read16( 0x006818 + ByteObj_Slot, Memory ) ) .. string.format("%04X", emu.read16( 0x00679E + ByteObj_Slot, Memory ) )}
-	ObjProperties[10] = { "ScriptTimer", string.format("%02X", emu.read16( 0x006724 + ByteObj_Slot, Memory ) ) }
-	ObjProperties[11] = { "Facing", string.format("%02X", emu.read( 0x006DD0 + (ByteObj_Slot+0x01), Memory ) ) }
-	ObjProperties[12] = { "VAR2", string.format("%02X", emu.read16( 0x006E4A + ByteObj_Slot, Memory ) ) }
-	ObjProperties[13] = { "VAR3", string.format("%02X", emu.read16( 0x006EC4 + ByteObj_Slot, Memory ) ) }
-	ObjProperties[14] = { "VAR4", string.format("%02X", emu.read16( 0x006F3E + ByteObj_Slot, Memory ) ) }
-	ObjProperties[15] = { "VAR5", string.format("%02X", emu.read16( 0x006FB8 + ByteObj_Slot, Memory ) ) }
-	ObjProperties[16] = { "VAR6", string.format("%02X", emu.read16( 0x007032 + ByteObj_Slot, Memory ) ) }
-	ObjProperties[17] = { "VAR7", string.format("%02X", emu.read16( 0x0070AC + ByteObj_Slot, Memory ) ) }
-	ObjProperties[18] = { "VAR8", string.format("%02X", emu.read16( 0x007126 + ByteObj_Slot, Memory ) ) }
-	ObjProperties[19] = { "VAR9", string.format("%02X", emu.read16( 0x0071A0 + ByteObj_Slot, Memory ) ) }
+	ObjProperties[4] = { "Param", string.format("%02X", emu.read( 0x006D56 + ByteObj_Slot, Memory ) ) }
+	ObjProperties[5] = { "X", emu.read16( 0x006986 + ByteObj_Slot, Memory ) }
+	ObjProperties[6] = { "Y", emu.read16( 0x006A00 + ByteObj_Slot, Memory ) }
+	ObjProperties[7] = { "XSpeed", emu.read16( 0x006B6E + ByteObj_Slot, Memory, true ) }
+	ObjProperties[8] = { "YSpeed", emu.read16( 0x006BE8 + ByteObj_Slot, Memory, true ) }
+	ObjProperties[9] = { "TickLoop", string.format("%04X", emu.read16( 0x0066AA + ByteObj_Slot, Memory ) ) }
+	ObjProperties[10] = { "Script", string.format("%04X", emu.read16( 0x006818 + ByteObj_Slot, Memory ) ) .. string.format("%04X", emu.read16( 0x00679E + ByteObj_Slot, Memory ) )}
+	ObjProperties[11] = { "ScriptTimer", string.format("%02X", emu.read16( 0x006724 + ByteObj_Slot, Memory ) ) }
+	ObjProperties[12] = { "Facing", VAR1 }
+	ObjProperties[13] = { "VAR2", string.format("%02X", emu.read16( 0x006E4A + ByteObj_Slot, Memory ) ) }
+	ObjProperties[14] = { "VAR3", string.format("%02X", emu.read16( 0x006EC4 + ByteObj_Slot, Memory ) ) }
+	ObjProperties[15] = { "VAR4", string.format("%02X", emu.read16( 0x006F3E + ByteObj_Slot, Memory ) ) }
+	ObjProperties[16] = { "VAR5", string.format("%02X", emu.read16( 0x006FB8 + ByteObj_Slot, Memory ) ) }
+	ObjProperties[17] = { "VAR6", string.format("%02X", emu.read16( 0x007032 + ByteObj_Slot, Memory ) ) }
+	ObjProperties[18] = { "VAR7", string.format("%02X", emu.read16( 0x0070AC + ByteObj_Slot, Memory ) ) }
+	ObjProperties[19] = { "VAR8", string.format("%02X", emu.read16( 0x007126 + ByteObj_Slot, Memory ) ) }
+	ObjProperties[20] = { "VAR9", string.format("%02X", emu.read16( 0x0071A0 + ByteObj_Slot, Memory ) ) }
 	
 	Obj_String = ""
 
