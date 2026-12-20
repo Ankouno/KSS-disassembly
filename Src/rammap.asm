@@ -1962,10 +1962,10 @@ ReloadRoom: skip 2
 ; === $007394 ===
 ; 2 bytes
 ; A byte that is set to indicate if a warp will take you to a special area
-; 01 - Dyna Blade map (regardless of subgame)
-; 02 - Game Over
-; 03 - Dyna/MWW Goal
-; 04 - Clear Subgame
+!Warp_DynaMap   = $01   ; Dyna Blade map (regardless of subgame)
+!Warp_GameOver  = $02   ; Game Over screen
+!Warp_LevelGoal = $03   ; Dyna/MWW Goal
+!Warp_GameClear = $04   ; Clear Subgame
 WarpType: skip 2
 
 ; === $007396 ===
@@ -2030,7 +2030,7 @@ RoMK_TimerEnable: skip 2
 ; === $0073A6 ===
 ; 2 bytes
 ; Flag for something to do with initializing Kirby or the game state?
-skip 2
+Maybe_InitKirby: skip 2
 
 ; 744B 2b state when you are intangible to items/cant fully pause the game
 ; 744D 2b state above but for helper

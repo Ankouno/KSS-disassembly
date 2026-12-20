@@ -3,14 +3,19 @@ sa1rom
 incsrc "Src/hardware_registers.asm"
 incsrc "Src/constants.asm"
 
+incsrc "macros/actionscript.asm"
+incsrc "macros/macros.asm"
+
 incsrc "Src/rammap.asm"
 incsrc "Src/labels.asm"
 
 incsrc "Src/temp/temp_labels.asm"
 incsrc "Src/temp/rammap1.asm"
 
-incsrc "macros/actionscript.asm"
-incsrc "macros/macros.asm"
+
+; ROM Data
+
+incsrc "Src/bank_CB.asm"    ; VWF data
 
 ; LoROM
 incsrc "Src/bank_00.asm"
@@ -30,7 +35,6 @@ incsrc "Src/bank_07.asm"
 ;  incsrc "Src/bank_C8.asm"
 ;  incsrc "Src/bank_C9.asm"
 incsrc "Src/bank_CA.asm"
-incsrc "Src/bank_CB.asm"    ; VWF data
 ;  incsrc "Src/bank_CC.asm"
 ;  incsrc "Src/bank_CD.asm"
 ;  incsrc "Src/bank_CE.asm"

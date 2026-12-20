@@ -2,11 +2,11 @@
 
 echo Assembling...
 
-copy "Kirby Super Star (USA).sfc" out.sfc
-asar --symbols=wla main.asm out.sfc
+copy "Kirby Super Star (USA).sfc" out_u.sfc
+asar --symbols=wla --define _VER=!__VER_U main_u.asm out_u.sfc
 
 :checkmatch
-fc "Kirby Super Star (USA).sfc" out.sfc > nul
+fc "Kirby Super Star (USA).sfc" out_u.sfc > nul
 if errorlevel 1 goto matchmiss
 
 :matchsuccess

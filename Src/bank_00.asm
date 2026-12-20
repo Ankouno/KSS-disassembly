@@ -6869,10 +6869,7 @@ CODE_FL_00AFC0:					;-----------|
 CODE_FL_00AFC4:					;			|
 	JSR CODE_FL_00AAA7			;$00AFC4	|
 CODE_FL_00AFC7:					;			|
-	LDA #$96FC					;$00AFC7	|
-	STA $14						;$00AFCA	|
-	LDA #$00C7					;$00AFCC	|
-	STA $16						;$00AFCF	|
+	%LoadLongToAddr(DATA8_C796FC, ScrapPointer1)
 	LDA.W Obj_Pose,X			;$00AFD1	|
 	ASL A						;$00AFD4	|
 	TAY							;$00AFD5	|
@@ -6888,7 +6885,7 @@ CODE_FL_00AFE3:					;			|
 	JSR CODE_FL_00AABA			;$00AFE3	|
 	LDX #$0002					;$00AFE6	|
 	JSR CODE_FL_00AFC7			;$00AFE9	|
-	JSL $059A3E					;$00AFEC	|
+	JSL CODE_FL_059A3E			;$00AFEC	|
 	RTS							;$00AFF0	|
 
 CODE_FL_00AFF1:					;-----------|
@@ -6897,7 +6894,7 @@ CODE_FL_00AFF1:					;-----------|
 CODE_FL_00AFF5:					;			|
 	LDX #$0002					;$00AFF5	|
 	JSR CODE_FL_00AFC4			;$00AFF8	|
-	JSL $059A3E					;$00AFFB	|
+	JSL CODE_FL_059A3E			;$00AFFB	|
 	RTS							;$00AFFF	|
 
 CODE_FL_00B000:					;-----------|
@@ -6909,7 +6906,7 @@ CODE_FL_00B004:					;			|
 	JMP CODE_FL_00B0FA			;$00B009	|
 
 CODE_FL_00B00C:
-	LDY.B ObjCurrent						;$00B00C	|
+	LDY.B ObjCurrent			;$00B00C	|
 	LDA.W Obj_Pose,Y			;$00B00E	|
 	LDX $36FA,Y					;$00B011	|
 	BPL CODE_FL_00B019			;$00B014	|
@@ -6950,14 +6947,14 @@ CODE_FL_00B040:
 	INY							;$00B048	|
 	LDA [$8A],Y					;$00B049	|
 	PHA							;$00B04B	|
-	LDX.B ObjCurrent						;$00B04C	|
+	LDX.B ObjCurrent			;$00B04C	|
 	AND #$00FF					;$00B04E	|
 	CMP #$0080					;$00B051	|
 	BCC CODE_FL_00B059			;$00B054	|
 	ORA #$FF00					;$00B056	|
 CODE_FL_00B059:					;			|
 	CLC							;$00B059	|
-	ADC Obj_XPositionMirror,X					;$00B05A	|
+	ADC Obj_XPositionMirror,X	;$00B05A	|
 	CLC							;$00B05D	|
 	ADC $76A7,X					;$00B05E	|
 	SEC							;$00B061	|
@@ -6970,7 +6967,7 @@ CODE_FL_00B059:					;			|
 CODE_FL_00B071:					;			|
 	XBA							;$00B071	|
 	CLC							;$00B072	|
-	ADC Obj_YPositionMirror,X					;$00B073	|
+	ADC Obj_YPositionMirror,X	;$00B073	|
 	CLC							;$00B076	|
 	ADC $76AF,X					;$00B077	|
 	CLC							;$00B07A	|
@@ -6998,14 +6995,14 @@ CODE_FL_00B099:					;			|
 
 CODE_FL_00B0A2:					;-----------|
 	TXY							;$00B0A2	|
-	LDX.B ObjCurrent						;$00B0A3	|
-	LDA Obj_XPositionMirror,X					;$00B0A5	|
+	LDX.B ObjCurrent			;$00B0A3	|
+	LDA Obj_XPositionMirror,X	;$00B0A5	|
 	CLC							;$00B0A8	|
 	ADC $76A7,X					;$00B0A9	|
 	SEC							;$00B0AC	|
 	SBC $7362					;$00B0AD	|
 	STA $302F					;$00B0B0	|
-	LDA Obj_YPositionMirror,X					;$00B0B3	|
+	LDA Obj_YPositionMirror,X	;$00B0B3	|
 	CLC							;$00B0B6	|
 	ADC $76AF,X					;$00B0B7	|
 	CLC							;$00B0BA	|
@@ -7030,10 +7027,7 @@ CODE_FL_00B0DD:					;			|
 	BRA CODE_FL_00B0EF			;$00B0E0	|
 
 CODE_FL_00B0E2:
-	LDA #$96FC					;$00B0E2	|
-	STA $14						;$00B0E5	|
-	LDA #$00C7					;$00B0E7	|
-	STA $16						;$00B0EA	|
+	%LoadLongToAddr(DATA8_C796FC, ScrapPointer1)
 	LDA [$14],Y					;$00B0EC	|
 	TAY							;$00B0EE	|
 CODE_FL_00B0EF:					;			|
@@ -7115,10 +7109,7 @@ CODE_FL_00B17D:					;			|
 	BRA CODE_FL_00B18F			;$00B180	|
 
 CODE_FL_00B182:
-	LDA #$96FC					;$00B182	|
-	STA $14						;$00B185	|
-	LDA #$00C7					;$00B187	|
-	STA $16						;$00B18A	|
+	%LoadLongToAddr(DATA8_C796FC, ScrapPointer1)
 	LDA [$14],Y					;$00B18C	|
 	TAY							;$00B18E	|
 CODE_FL_00B18F:					;			|
@@ -7416,10 +7407,7 @@ CODE_FL_00B3A6:					;			|
 	BRA CODE_FL_00B3DE			;$00B3CF	|
 
 CODE_FL_00B3D1:
-	LDA #$96FC					;$00B3D1	|
-	STA $14						;$00B3D4	|
-	LDA #$00C7					;$00B3D6	|
-	STA $16						;$00B3D9	|
+	%LoadLongToAddr(DATA8_C796FC, ScrapPointer1)
 	LDA [$14],Y					;$00B3DB	|
 	TAY							;$00B3DD	|
 CODE_FL_00B3DE:					;			|
@@ -7531,12 +7519,12 @@ CODE_FL_00B475:					;			|
 
 CODE_FL_00B48B:
 	TXY							;$00B48B	|
-	LDX.B ObjCurrent						;$00B48C	|
-	LDA Obj_XPositionMirror,X					;$00B48E	|
+	LDX.B ObjCurrent			;$00B48C	|
+	LDA Obj_XPositionMirror,X	;$00B48E	|
 	SEC							;$00B491	|
 	SBC $7362					;$00B492	|
 	STA $302F					;$00B495	|
-	LDA Obj_YPositionMirror,X					;$00B498	|
+	LDA Obj_YPositionMirror,X	;$00B498	|
 	SEC							;$00B49B	|
 	SBC $7364					;$00B49C	|
 	STA $3031					;$00B49F	|
@@ -7551,10 +7539,7 @@ CODE_FL_00B48B:
 	BRA CODE_FL_00B4BF			;$00B4B0	|
 
 CODE_FL_00B4B2:
-	LDA #$96FC					;$00B4B2	|
-	STA $14						;$00B4B5	|
-	LDA #$00C7					;$00B4B7	|
-	STA $16						;$00B4BA	|
+	%LoadLongToAddr(DATA8_C796FC, ScrapPointer1)
 	LDA [$14],Y					;$00B4BC	|
 	TAY							;$00B4BE	|
 CODE_FL_00B4BF:					;			|
@@ -8338,7 +8323,7 @@ CODE_FL_00BC29:					;-----------| SA-1: continue point after SNES finishes loadi
 	AND #$00FF					;$00BC40	|
 	JSL CODE_FL_00CE43			;$00BC43	|
 	%LoadLongToAX(CheckStartErrs)
-	JSL SA1_ExecuteSNES			;$00BC4D	|/
+	JSL SA1_ExecuteSNES			;$00BC4D	|
 	LDA.W #!GameState_TitleScreen ;$00BC51	|
 	STA CurrentGameState		;$00BC54	|
 	STZ ReloadMapOnUnpause		;$00BC57	|
@@ -8778,20 +8763,20 @@ CODE_FL_00C011:
 	LDA $7A63					;$00C011	|
 	AND #$00FF					;$00C014	|
 	STA $73B2					;$00C017	|
-	LDA.W #!GameState_DynaSecret	;$00C01A	|
+	LDA.W #!GameState_DynaSecret ;$00C01A	|
 	STA CurrentGameState		;$00C01D	|
 	JSL CODE_FL_00D87F			;$00C020	|
 	JSL CODE_FL_00BC66			;$00C024	|
-	LDA WarpType		;$00C028	|
-	CMP #$0002					;$00C02B	|
+	LDA WarpType				;$00C028	|
+	CMP.W #!Warp_GameOver		;$00C02B	|
 	BNE CODE_FL_00C04D			;$00C02E	|
-	LDA.W #!GameState_GameOver			;$00C030	|
+	LDA.W #!GameState_GameOver	;$00C030	|
 	STA CurrentGameState		;$00C033	|
 	JSL CODE_FL_00D87F			;$00C036	|
 	JSL CODE_FL_00BC66			;$00C03A	|
 	LDA ReloadMapOnUnpause		;$00C03E	|
 	BNE CODE_FL_00C04D			;$00C041	|
-	LDA.W #!GameState_Corkboard			;$00C043	|
+	LDA.W #!GameState_Corkboard	;$00C043	|
 	STA CurrentGameState		;$00C046	|
 	INC ReloadMapOnUnpause		;$00C049	|
 	RTL							;$00C04C	|
@@ -8810,8 +8795,8 @@ CODE_FL_00C05E:
 	STA CurrentGameState		;$00C065	|
 	JSL CODE_FL_00D87F			;$00C068	|
 	JSL CODE_FL_00BC66			;$00C06C	|
-	LDA WarpType		;$00C070	|
-	CMP #$0002					;$00C073	|
+	LDA WarpType				;$00C070	|
+	CMP.W #!Warp_GameOver		;$00C073	|
 	BNE CODE_FL_00C095			;$00C076	|
 	LDA.W #!GameState_GameOver	;$00C078	|
 	STA CurrentGameState		;$00C07B	|
@@ -8851,13 +8836,13 @@ CODE_FL_00C0BA:					;-----------| Game Mode 0D - Dynablade trial room
 	JSL RoomLoad_Start			;$00C0C6	|
 	JSL $D4FB90					;$00C0CA	|
 	LDA #$0001					;$00C0CE	|
-	STA $73A6					;$00C0D1	|
+	STA.W Maybe_InitKirby		;$00C0D1	|
 	STA ReloadRoom				;$00C0D4	|
 	JSL CODE_FL_00BCDE			;$00C0D7	|
 	JSL CODE_FL_00BCDE			;$00C0DB	|
 	JSL CODE_FL_00BCDE			;$00C0DF	|
-	STZ $73A6					;$00C0E3	|
-	STZ WarpType		;$00C0E6	|
+	STZ.W Maybe_InitKirby		;$00C0E3	|
+	STZ WarpType				;$00C0E6	|
 	JSL CODE_FL_00CBF4			;$00C0E9	|
 	STZ ReloadRoom				;$00C0ED	|
 CODE_FL_00C0F0:					;			|
@@ -8889,14 +8874,14 @@ CODE_FL_00C108:					;-----------| Game Mode 0E - Dynablade overworld enemy battl
 	LDA #$FFFF					;$00C133	|
 	STA $7A75					;$00C136	|
 	LDA #$0001					;$00C139	|
-	STA $73A6					;$00C13C	|
+	STA.W Maybe_InitKirby		;$00C13C	|
 	JSL CODE_FL_00BCDE			;$00C13F	|
 	JSL CODE_FL_00BCDE			;$00C143	|
 	JSL CODE_FL_00BCDE			;$00C147	|
 	JSL CODE_FL_00CBF4			;$00C14B	|
-	STZ $73A6					;$00C14F	|
+	STZ.W Maybe_InitKirby		;$00C14F	|
 	STZ ReloadRoom				;$00C152	|
-	STZ WarpType		;$00C155	|
+	STZ WarpType				;$00C155	|
 	SEP #$20					;$00C158	|
 	STZ $7A67					;$00C15A	|
 	REP #$20					;$00C15D	|
@@ -8904,7 +8889,7 @@ CODE_FL_00C15F:					;			|
 	JSL CODE_FL_00BCDE			;$00C15F	|
 	LDX $7A75					;$00C163	|
 	BMI CODE_FL_00C15F			;$00C166	|
-	LDA.W Obj_Category,X				;$00C168	|
+	LDA.W Obj_Category,X		;$00C168	|
 	BMI CODE_FL_00C1AC			;$00C16B	|
 	LDA KirbyHP					;$00C16D	|
 	BMI CODE_FL_00C199			;$00C170	|
@@ -8963,12 +8948,12 @@ GameState_NormalLevel:			;-----------| Game Mode 03 - Normal level (including No
 	JSL RoomLoad_Start			;$00C1E4	|
 	JSL $D4FB90					;$00C1E8	|
 	LDA #$0001					;$00C1EC	|
-	STA $73A6					;$00C1EF	|
+	STA.W Maybe_InitKirby		;$00C1EF	|
 	STA ReloadRoom				;$00C1F2	|
 	JSL CODE_FL_00BCDE			;$00C1F5	|
 	JSL CODE_FL_00BCDE			;$00C1F9	|
 	JSL CODE_FL_00BCDE			;$00C1FD	|
-	STZ $73A6					;$00C201	|
+	STZ.W Maybe_InitKirby		;$00C201	|
 	STZ WarpType				;$00C204	|
 	JSL CODE_FL_00CBF4			;$00C207	|
 	STZ ReloadRoom				;$00C20B	|
@@ -9033,7 +9018,7 @@ GameState_NormalLevel:			;-----------| Game Mode 03 - Normal level (including No
 	JMP.W .StateLoop			;$00C298	|
   .WarpSomewhere:
 	LDA.W WarpType				;$00C29B	|\ 
-	CMP.W #$0005				;$00C29E	||\ Hardlock the game if outside the defined range. 
+	CMP.W #!Warp_GameClear+1	;$00C29E	||\ Hardlock the game if outside the defined range. 
   - BCS -						;$00C2A1	||/
 	ASL A						;$00C2A3	||
 	TAX							;$00C2A4	||
@@ -9048,29 +9033,25 @@ GameState_NormalLevel:			;-----------| Game Mode 03 - Normal level (including No
 
 Warp_Normal:					;-----------| Normal level, submode 0
 	JSL CODE_FL_00D87F			;$00C2B2	|
-	LDA Current_SubGame			;$00C2B6	|
-	CMP.W #!SubGame_RoMK		;$00C2B9	|
-	BEQ CODE_FL_00C2C1			;$00C2BC	|
-	JMP CODE_FL_00C365			;$00C2BE	|
-
-CODE_FL_00C2C1:
+	LDA Current_SubGame			;$00C2B6	| Start of going through the process of checking to see if we are warping to the MetaKnight boss room in RoMK.
+	CMP.W #!SubGame_RoMK		;$00C2B9	| This is to start the dialogue sequence that happens before the room actually loads.
+	BEQ .in_RoMK				;$00C2BC	|
+	JMP .LoadRoom				;$00C2BE	|
+ .in_RoMK:
 	LDA Current_Level			;$00C2C1	|
 	CMP #$0006					;$00C2C4	|
-	BEQ CODE_FL_00C2CC			;$00C2C7	|
-	JMP CODE_FL_00C365			;$00C2C9	|
-
-CODE_FL_00C2CC:
+	BEQ .in_Chapter7			;$00C2C7	|
+	JMP .LoadRoom				;$00C2C9	|
+ .in_Chapter7:
 	LDA Current_Room			;$00C2CC	|
 	CMP #$0003					;$00C2CF	|
-	BEQ CODE_FL_00C2D7			;$00C2D2	|
-	JMP CODE_FL_00C365			;$00C2D4	|
-
-CODE_FL_00C2D7:
+	BEQ .in_Room3				;$00C2D2	|
+	JMP .LoadRoom				;$00C2D4	|
+ .in_Room3:
 	LDA $7B33					;$00C2D7	|
-	BEQ CODE_FL_00C2DF			;$00C2DA	|
-	JMP CODE_FL_00C365			;$00C2DC	|
-
-CODE_FL_00C2DF:
+	BEQ .CODE_FL_00C2DF			;$00C2DA	|
+	JMP .LoadRoom				;$00C2DC	|
+ .CODE_FL_00C2DF:
 	LDA #$0000					;$00C2DF	|
 	LDX #$0000					;$00C2E2	|
 	LDY #$0200					;$00C2E5	|
@@ -9086,30 +9067,29 @@ CODE_FL_00C2DF:
 	STA $33C6					;$00C311	|
 	LDA #$0600					;$00C314	|
 	STA $7A27					;$00C317	|
-	LDX #$03A6					;$00C31A	|
+	LDX.W #!TEXT_CB53B3_Index	;$00C31A	|
 	LDA #$0013					;$00C31D	|
 	JSL CODE_FL_01DE76			;$00C320	|
 	JSL CODE_FL_00C36C			;$00C324	|
 	JSL CODE_FL_00C36C			;$00C328	|
 	LDA #$000F					;$00C32C	|
 	JSL CODE_FL_0085C7			;$00C32F	|
-CODE_FL_00C333:
+ .CODE_FL_00C333:
 	JSL UpdtLyrsCtrl			;$00C333	|
 	%LoadLongToAX(VWF_TextLoopEntry)
 	JSL SA1_ExecuteSNES			;$00C33D	|
 	LDA $33C6					;$00C341	|
-	BNE CODE_FL_00C352			;$00C344	|
+	BNE .CODE_FL_00C352			;$00C344	|
 	%LoadLongToAX(HandleStatusBar_L)
 	JSL SA1_ExecuteSNES			;$00C34C	|
-	BRA CODE_FL_00C333			;$00C350	|
-
-CODE_FL_00C352:
+	BRA .CODE_FL_00C333			;$00C350	|
+ .CODE_FL_00C352:
 	JSL $D4FB83					;$00C352	|
 	LDA #$0000					;$00C356	|
 	JSL CODE_FL_0085C7			;$00C359	|
 	JSL UpdateVramSprSize		;$00C35D	|
 	JSL CODE_FL_00D87F			;$00C361	|
-CODE_FL_00C365:					;			|
+ .LoadRoom:						;			|
 	JSL $D4FB90					;$00C365	|
 	JMP GameState_NormalLevel_RoomLoad	;$00C369	|
 
@@ -9443,7 +9423,7 @@ CODE_FL_00C653:					;-----------| Game Mode 02 - "Is this your first time?"
 	LDA #$0001					;$00C653	|
 	STA $770B					;$00C656	|
 	STA $7ADF					;$00C659	|
-	STA $73A6					;$00C65C	|
+	STA.W Maybe_InitKirby		;$00C65C	|
 	LDA $7B25					;$00C65F	|
 	BEQ CODE_FL_00C672			;$00C662	|
 	LDX Current_SubGame			;$00C664	|
@@ -9456,7 +9436,7 @@ CODE_FL_00C672:
 	LDA #$0001					;$00C672	|
 	STA ReloadMapOnUnpause		;$00C675	|
 	STZ $7A95					;$00C678	|
-	LDA Current_Level					;$00C67B	|
+	LDA Current_Level			;$00C67B	|
 	STA $73B2					;$00C67E	|
 	LDA Current_Room			;$00C681	|
 	STA $73B4					;$00C684	|
@@ -9468,7 +9448,7 @@ CODE_FL_00C672:
 	JSL $CA0000					;$00C697	|
 	JSL OnLevelEntry			;$00C69B	|
 	JSL CODE_FL_00D9C4			;$00C69F	|
-	STZ WarpType		;$00C6A3	|
+	STZ WarpType				;$00C6A3	|
 	JSL CODE_FL_00DB92			;$00C6A6	|
 	JSL CODE_FL_00DBB0			;$00C6AA	|
 CODE_FL_00C6AE:					;			|
@@ -9476,13 +9456,13 @@ CODE_FL_00C6AE:					;			|
 	JSL CODE_FL_00BD70			;$00C6B1	|
 	INC $7A97					;$00C6B5	|
 	SEP #$20					;$00C6B8	|
-	LDA Current_Level					;$00C6BA	|
+	LDA Current_Level			;$00C6BA	|
 	STA $7A96					;$00C6BD	|
 	REP #$20					;$00C6C0	|
 	LDA $7A95					;$00C6C2	|
 	AND #$7FFF					;$00C6C5	|
 	STA $7A95					;$00C6C8	|
-	STZ ReloadRoom			;$00C6CB	|
+	STZ ReloadRoom				;$00C6CB	|
 	LDA #$0001					;$00C6CE	|
 	STA $770B					;$00C6D1	|
 	STZ $7B33					;$00C6D4	|
@@ -9518,7 +9498,7 @@ CODE_FL_00C723:					;			|
 	STZ $7A99					;$00C726	|
 	LDA #$0001					;$00C729	|
 	STA $7ADF					;$00C72C	|
-	STA $73A6					;$00C72F	|
+	STA.W Maybe_InitKirby					;$00C72F	|
 	LDA $73B0					;$00C732	|
 	LDX $73B2					;$00C735	|
 	LDY $73B4					;$00C738	|
@@ -9560,7 +9540,7 @@ CODE_FL_00C76A:					;			|
 
 CODE_FL_00C77A:					;-----------| Game Mode 0C - The Arena
 	LDA #$0001					;$00C77A	|
-	STA $73A6					;$00C77D	|
+	STA.W Maybe_InitKirby					;$00C77D	|
 	STZ $7AA5					;$00C780	|
 	STZ Current_Level					;$00C783	|
 	STZ Current_Room			;$00C786	|
@@ -9599,7 +9579,7 @@ CODE_FL_00C7D3:					;			|
 	STZ $7A9D					;$00C7DD	|
 	STZ $7B33					;$00C7E0	|
 	LDA #$0001					;$00C7E3	|
-	STA $73A6					;$00C7E6	|
+	STA.W Maybe_InitKirby					;$00C7E6	|
 	LDA.W #!GameState_Corkboard	;$00C7E9	|
 	STA CurrentGameState		;$00C7EC	|
 	RTL							;$00C7EF	|
@@ -9688,12 +9668,12 @@ CODE_FL_00C8B4:					;			|
 	JSL RoomLoad_Start			;$00C8BA	|
 	JSL $D4FB90					;$00C8BE	|
 	LDA #$0001					;$00C8C2	|
-	STA $73A6					;$00C8C5	|
+	STA.W Maybe_InitKirby		;$00C8C5	|
 	STA ReloadRoom				;$00C8C8	|
 	JSL CODE_FL_00BCDE			;$00C8CB	|
 	JSL CODE_FL_00BCDE			;$00C8CF	|
 	JSL CODE_FL_00BCDE			;$00C8D3	|
-	STZ $73A6					;$00C8D7	|
+	STZ.W Maybe_InitKirby		;$00C8D7	|
 	STZ WarpType				;$00C8DA	|
 	JSL CODE_FL_00CBF4			;$00C8DD	|
 	STZ ReloadRoom				;$00C8E1	|
@@ -9717,9 +9697,8 @@ CODE_FL_00C908:					;			|
 	LDA P1_Hold					;$00C90D	|
 	AND #!BTN_ALL				;$00C910	|
 	BNE CODE_FL_00C95C			;$00C913	|
-	LDA #$CB1B					;$00C915	|\ 
-	LDX #$0000					;$00C918	|| Execute $00CB1B on the SNES.
-	JSL SA1_ExecuteSNES			;$00C91B	|/
+	%LoadLongToAX(CODE_FL_00CB1B)
+	JSL SA1_ExecuteSNES			;$00C91B	|
 	STZ P2_Hold					;$00C91F	|
 	STZ P2_Frame				;$00C922	|
 	JSL $05971F					;$00C925	|
@@ -9924,14 +9903,14 @@ CODE_FL_00CB73:					;			|
 	LDA P1_Hold					;$00CB77	|
 	AND #!BTN_ALL				;$00CB7A	|
 	BNE CODE_FL_00CBA0			;$00CB7D	|
-	LDA #$CB1B					;$00CB7F	|\ 
-	LDX #$0000					;$00CB82	|| Execute $00CB1B on the SNES.
-	JSL SA1_ExecuteSNES			;$00CB85	|/
+	%LoadLongToAX(CODE_FL_00CB1B)
+	JSL SA1_ExecuteSNES			;$00CB85	|
 	JSR CheckSoftReset			;$00CB89	|
 	JSL ProcessObjects			;$00CB8C	|
-	LDA #$DFC6					;$00CB90	|\ 
-	LDX #$0001					;$00CB93	|| Execute $00DFC6 on the SNES.
-	JSL SA1_ExecuteSNES			;$00CB96	|/
+	if ver_is_u(!_VER)
+	%LoadLongToAX(VWF_TextLoopEntry)
+	JSL SA1_ExecuteSNES			;$00CB96	|
+	endif
 	LDA ReloadRoom				;$00CB9A	|
 	BEQ CODE_FL_00CB73			;$00CB9D	|
 	RTL							;$00CB9F	|
@@ -10224,11 +10203,11 @@ CheckForMultitap:				;-----------| Routine to check if a multitap is plugged in.
 	RTS							;$00CDEB	|
 
   .MetaText:					;$00CDEC	| Text to indentify the end of the multitap identification code.
+	pushtable
+	cleartable
 	db "MODIFIED FROM SHVC MULTI5 CONNECT CHECK Ver1.00"
 	db "END OF MULTI5 CONNECT CHECK"
-
-
-
+	pulltable
 
 
 CODE_FL_00CE36:					;-----------| 
@@ -10836,12 +10815,12 @@ CODE_FL_00D2F3:
 	JSL PlaySFX					;$00D2F6	|
 	JSR AS_ReadByte				;$00D2FA	|
 CODE_FL_00D2FD:					;			|
-	STA.B Stash_A						;$00D2FD	|
+	STA.B Stash_A				;$00D2FD	|
 	LDA #$D309					;$00D2FF	|
 	LDX #$0000					;$00D302	|
 	JML SA1_ExecuteSNES			;$00D305	|
 	SEP #$30					;$00D309	|
-	LDX.B Stash_A						;$00D30B	|
+	LDX.B Stash_A				;$00D30B	|
 	LDA $EFD20A,X				;$00D30D	|
 	CMP #$01					;$00D311	|
 	BNE CODE_FL_00D317			;$00D313	|
@@ -10860,12 +10839,12 @@ CODE_FL_00D317:
 	JSR AS_ReadByte				;$00D325	|
 
 CODE_FL_00D328:
-	STA.B Stash_A						;$00D328	|
+	STA.B Stash_A				;$00D328	|
 	LDA #$D334					;$00D32A	|
 	LDX #$0000					;$00D32D	|
 	JML SA1_ExecuteSNES			;$00D330	|
 	SEP #$30					;$00D334	|
-	LDX.B Stash_A						;$00D336	|
+	LDX.B Stash_A				;$00D336	|
 	LDA $EFD20A,X				;$00D338	|
 	BNE CODE_FL_00D34A			;$00D33C	|
 	TXA							;$00D33E	|
@@ -13781,8 +13760,8 @@ CODE_FL_00E91A:					;			|
 	BNE CODE_FL_00E951			;$00E923	|
 	JSR CODE_FL_00E952			;$00E925	|
 	BCC CODE_FL_00E951			;$00E928	|
-	LDX.W Obj_VAR2,Y					;$00E92A	|
-	LDA.W Obj_VAR1,X					;$00E92D	|
+	LDX.W Obj_VAR2,Y			;$00E92A	|
+	LDA.W Obj_VAR1,X			;$00E92D	|
 	BMI CODE_FL_00E937			;$00E930	|
 	LDA #$FFF6					;$00E932	|
 	BRA CODE_FL_00E93A			;$00E935	|
@@ -14880,22 +14859,64 @@ CODE_FL_00F184:
 Empty_00F185:					;$00F185	| Unused.
 	padbyte $FF : pad $00FFB0
 
-SNES_Registration:				;$00FFB0	| Internal SNES registration info.
-	db $30,$31,$41,$4B,$46,$45,$00,$00
-	db $00,$00,$00,$00,$00,$00,$00,$00
 
-SNES_Header:					;$00FFC0	| Internal ROM header.
+pushtable
+cleartable
+
+; Macros for registration and headers
+macro GetRegistration(ver)
+	if ver_is_japanese(<ver>)
+		db "01AKFJ"
+	elseif ver_is_u(<ver>)
+		db "01AKFE"
+	else
+		db "01AKFP"
+	endif
+endmacro
+
+macro GetLocale(ver)
+	if ver_is_japanese(<ver>)
+		db $00
+	elseif ver_is_u(<ver>)
+		db $01
+	else
+		db $02
+	endif
+endmacro
+
+macro GetVersion(ver)
+	if ver_is_j1(<ver>)		; Japanese depends on ROM revision
+		db $01
+	elseif ver_is_j2(<ver>)
+		db $02
+	else
+		db $00				; All English is 1.0
+	endif
+endmacro
+
+
+SNES_Registration:							; $00FFB0	| Internal SNES registration info.
+	%GetRegistration(!_VER)					; 01AKFJ - JP, 01AKFE - US, 01AKFP - EU
+	padbyte $00 : pad $00FFC0
+
+SNES_Header:								; Internal ROM header.
 	db "KIRBY SUPER DELUXE   "				; $00FFC0 - Game name
 	db $23									; $00FFD5 -    Mapping: SA-1
 	db $35									; $00FFD6 -       Type: ROM + RAM + SRAM + SA-1
 	db $0C									; $00FFD7 -   ROM size: 32 MBit (4mb)
 	db $03									; $00FFD8 - BWRAM size: 64 KBit (8kb)
-	db $01									; $00FFD9 -     Locale: EN
+	%GetLocale(!_VER)						; $00FFD9 -     Locale: 00 - JP, 01 - US, 02 - EU
 	db $33									; $00FFDA - (Fixed value; always $33)
-	db $00									; $00FFDB -    Version: 1.0
-	dd $C6AA3955							; $00FFDC - Checksum	(This checksum is overwritten by asar calculation)
+	%GetVersion(!_VER)						; $00FFDB -    Version
+	dd 0									; $00FFDC - Checksum	(This checksum is generated by asar)
+	; Checksums:
+	;	NTSC-J 1.0  - 0E A7 F1 58
+	;	NTSC-J 1.1  - FB 9D 04 62
+	;	NTSC-J 1.2  - F6 02 09 FD
+	;	NTSC-U      - C6 AA 39 55
+	;	PAL         - AE 40 51 BF
 
-Interrupt_Vectors_Nat:			;$00FFE0	| Native mode interrupt vectors
+Interrupt_Vectors_Native:					; $00FFE0	| Native mode interrupt vectors
 	dw $0000,$0000							; $00FFE0 - (unused)
 	dw $0000								; $00FFE4 - COP
 	dw $5FFF								; $00FFE6 - BRK
@@ -14904,7 +14925,7 @@ Interrupt_Vectors_Nat:			;$00FFE0	| Native mode interrupt vectors
 	dw $0000								; $00FFEC - (unused)
 	dw IRQ_SNES								; $00FFEE - IRQ
 
-Interrupt_Vectors_Emu:			;$00FFF0	| Emulation mode interrupt vectors
+Interrupt_Vectors_Emulation:				; $00FFF0	| Emulation mode interrupt vectors
 	dw $0000,$0000							; $00FFF0 - (unused)
 	dw $0000								; $00FFF4 - COP
 	dw $0000								; $00FFF6 - (unused)
@@ -14912,3 +14933,5 @@ Interrupt_Vectors_Emu:			;$00FFF0	| Emulation mode interrupt vectors
 	dw $0000								; $00FFFA - NMI
 	dw Reset_SNES							; $00FFFC - RESET
 	dw $0000								; $00FFFE - IRQ, BRK. Also used as a fixed $0000 value by $0080F6.
+
+pulltable

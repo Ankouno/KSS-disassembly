@@ -26,16 +26,18 @@ def write_pointer_table():
         num_bytes = 0x6A4
         pointer_size = 0x2
         byte_count = 0
+        pointer_count = 0
 
         rom.seek(start_offset)
         with open("text_disassembler_output.asm", "a", encoding = "utf-8") as file:
             while byte_count < num_bytes:
                 pointer = rom.read(pointer_size)
-                pointer_text = f"TEXT_CB{pointer[::-1].hex()}"
+                pointer_text = f"TEXT_CB{pointer[::-1].hex()}\t\t\t; {pointer_count:04x}"
                 pointer_text = pointer_text.upper()
 
                 text = f"dw {pointer_text}\n"
 
+                pointer_count += 1
 
                 file.write(text)
 

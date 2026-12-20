@@ -1,3 +1,10 @@
+; Enum for version types
+!__VER_J0   = 0     ; NTSC-J 1.0
+!__VER_J1   = 1     ; NTSC-J 1.1
+!__VER_J2   = 2     ; NTSC-J 1.2
+!__VER_U    = 3     ; NTSC-U
+!__VER_E    = 4     ; PAL
+
 ; Bank 00/01
 ; Determine how large the in-game status bar is on the screen.
 ; This height is measured in scanlines.

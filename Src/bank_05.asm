@@ -6152,7 +6152,7 @@ CODE_05B5B3:
     CMP.W Obj_VAR3,Y              ;$05B5D4 |
     BCC CODE_05B5B3               ;$05B5D7 |
     LDX.W #$0007                  ;$05B5D9 |
-    JSL.L Preset_DisableHDMAChannel;$05B5DC |
+    JSL.L DisableHDMAChannel      ;$05B5DC |
     JSL.L CODE_FL_059DC1          ;$05B5E0 |
     LDA.W #$FFFF                  ;$05B5E4 |
     STA.W HDMA_Source_Index       ;$05B5E7 |

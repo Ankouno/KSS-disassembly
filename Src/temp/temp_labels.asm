@@ -43,3 +43,10 @@ CODE_JL_D5EE87 = $D5EE87
 DATA8_EB1825 = $EB1825
 
 DATA8_83AF00 = $83AF00
+
+if ver_is_u(!_VER)
+    DATA8_C796FC = $C796FC
+endif
+if ver_is_j2(!_VER)
+    DATA8_C796FC = $C792FC
+endif
