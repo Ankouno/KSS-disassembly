@@ -2579,7 +2579,7 @@ AS_OpPointers:					;$0092E4	| Pointers to all of the ActionScript routines. Simi
 	dw AS_Jne				    ; 11
 	dw AS_BreakEq				; 12
 	dw AS_BreakNe				; 13
-	dw AS_SetSpriteMap				; 14
+	dw AS_SetSpriteMap			; 14
 	dw AS_OnDraw				; 15
 	dw AS_SetTickLoop			; 16
 	dw AS_MovRegImm				; 17
@@ -2712,7 +2712,7 @@ AS_AltOpPointers:				;$0093E1	| Alt interpreter pointer table to ActionScript ro
 	dw AS_MultiJmp				; 09
 	dw AS_Jeq					; 0A
 	dw AS_Jne					; 0B
-	dw AS_SetSpriteMap				; 0C
+	dw AS_SetSpriteMap			; 0C
 	dw AS_OnDraw				; 0D
 	dw AS_SetTickLoop			; 0E
 	dw AS_MovRegImm				; 0F
