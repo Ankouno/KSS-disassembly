@@ -94,10 +94,12 @@ module ActionScript
   end
 
   def as_jml
+    @next_instructions = []
     "%AS_JML(#{@rom.sym.ensure_label(long)})"
   end
 
   def as_jmp
+    @next_instructions = []
     "%AS_JMP(#{@rom.sym.ensure_label(word2long(word, bank(@addr)))})"
   end
 

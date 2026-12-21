@@ -32,7 +32,7 @@ class Sym < File
   end
 
   def ensure_label long
-    labels[addr2key(long)] ||= "CODE_#{long.to_s(16).upcase}"
+    labels[addr2key(long)] ||= "AS_#{long.to_s(16).upcase}"
   end
 
   def label addr
@@ -77,7 +77,7 @@ class Instruction
     if label
       str += "#{label}:\n"
     end
-    str += indent(@indent) + @macro
+    str += indent(@indent) + @macro + + " ;$#{kssformat(@addr).to_s(16).rjust(6,"0").upcase}\t|"
     str
   end
 
@@ -184,19 +184,10 @@ class Rom < File
       indent += instruction.indent_offset
     end
 
-    instructions.keys.sort.map { |key|
+    output = instructions.keys.sort.map { |key|
       instructions[key].to_s
     }.join("\n")
 
-    # # old code
-    # # output.push(opcode.macro) while $macroizing
-    # # output.map! { |l| l.split("\n") }.flatten!
-
-    # # this was originally in macroize. consider calculating all line indentations when the output is being compiled
-    # indent($current_indent) + macro + " ;$#{kssformat(line).to_s(16).rjust(6,"0").upcase}\t|"
-
-
-    # # Move this comment logic to when the entire file is completed
     # # find where comments should go
     # largest_comment_index = output
     #   .map { |l| l.index(';') || l.length+1 }.max
@@ -210,6 +201,8 @@ class Rom < File
     #     parts[0]
     #   end
     # }.join("\n")
+
+    return output
   end
 end
 
