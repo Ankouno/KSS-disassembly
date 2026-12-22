@@ -34,8 +34,7 @@ if not file then
     error("Could not open output file")
 end
 
-emu.addEventCallback(function()
-
+function addToList()
     for _, tablePair in ipairs(tables) do
         for i = 0, tableLength - 1 do
             local address = emu.read16(tablePair.addressStart + (i * 2), emu.memType.sa1Memory)
@@ -46,7 +45,9 @@ emu.addEventCallback(function()
             -- and also keep track of it for the current session
             if not recordedValues[dword] then
 
-				local writeToFile = string.format("%08X\n", dword)
+				local value = string.format("%08X\n", dword)
+				local addr = string.sub(3)
+				local bank = string.sub(-5)
                 file:write(writeToFile)
                 emu.log(writeToFile)
                 file:flush()
@@ -55,5 +56,10 @@ emu.addEventCallback(function()
             end
         end
     end
+end
 
-end, emu.eventType.endFrame)
+function everyFrame()
+	addToList()
+end
+
+emu.addEventCallback(everyFrame(), emu.eventType.endFrame)

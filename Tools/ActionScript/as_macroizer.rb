@@ -77,7 +77,12 @@ class Instruction
     if label
       str += "#{label}:\n"
     end
-    str += indent(@indent) + @macro + + " ;$#{kssformat(@addr).to_s(16).rjust(6,"0").upcase}\t|"
+    str += indent(@indent)
+    str += [
+      @macro.split("\n")[0],
+      " ;$#{kssformat(@addr).to_s(16).rjust(6,"0").upcase}\t|\n",
+      @macro.split("\n",2)[1]
+    ].join
     str
   end
 
@@ -171,6 +176,7 @@ class Rom < File
   # main macro loop
   def macroize(addr)
     indent = 1
+    largest_comment_index = 0
     to_macroize = [pcformat(addr)]
     instructions = {}
     while to_macroize.length > 0
@@ -179,28 +185,29 @@ class Rom < File
 
       instruction = Instruction.new(self, addr, indent)
       instructions[addr] = instruction
+
+      largest_comment_index = [
+        largest_comment_index,
+        *instruction.to_s.split("\n").map { |line| line.index(';') || line.length+1 }
+      ].max
+
       to_macroize.push(*instruction.next_instructions)
 
       indent += instruction.indent_offset
     end
 
+    # build output
     output = instructions.keys.sort.map { |key|
-      instructions[key].to_s
+      macro = instructions[key].to_s
+      macro.split("\n").map { |line|
+        parts = line.split(';')
+        if parts.length > 1
+          parts[0].ljust(largest_comment_index) + ';' + parts[1]
+        else
+          parts[0]
+        end
+      }.join("\n")
     }.join("\n")
-
-    # # find where comments should go
-    # largest_comment_index = output
-    #   .map { |l| l.index(';') || l.length+1 }.max
-
-    # # move comments to there if a line has a comment
-    # output.map { |line|
-    #   parts = line.split(';')
-    #   if parts.length > 1
-    #     parts[0].ljust(largest_comment_index) + ';' + parts[1]
-    #   else
-    #     parts[0]
-    #   end
-    # }.join("\n")
 
     return output
   end
