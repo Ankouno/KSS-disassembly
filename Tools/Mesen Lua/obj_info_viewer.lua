@@ -1,4 +1,6 @@
-﻿-- get json file
+﻿local u = require("utils")
+
+-- get json file
 local jsonUtils = require("json.utils")
 local j = jsonUtils.j
 local parseJson = jsonUtils.parseJson
@@ -24,13 +26,6 @@ Keypress = 0
 Keytarget = 1
 ToggleKeypress = 0
 CurrentView = 0
-
--- make every starting letter capital in a word
-function capitalizeWords(str)
-    return str:gsub("(%S+)", function(word)
-        return word:sub(1, 1):upper() .. word:sub(2):lower()
-    end)
-end
 
 -- draw all info onto the screen
 function drawText(text, color)
@@ -115,70 +110,6 @@ function handleInput()
 	end
 end
 
-function getObjID(objbyte)
-	-- VAR0 is basically the "Object's ID"
-	-- This value consists of two bytes
-	VAR0 = emu.read( Obj_VAR0 + objbyte + 0x01, Memory )
-	VAR0Display = string.format("%02X", VAR0)
-	
-	-- The lower byte of Var0 is the objects "category"
-	-- AKA what ActionScript script it starts with
-	CurrentCat = emu.read16( Obj_Category + objbyte, Memory )
-	-- Display category as bytes by default
-	DisplayCat = string.format("%02X", CurrentCat)
-
-	for _, row in ipairs(ObjCategories) do
-		-- match the category byte with the value byte in the json table
-		if CurrentCat == row.Value then
-			-- write the string to the display instead of the byte
-			DisplayCat = capitalizeWords(row.String)
-
-			-- check if object category has a group associated with it
-			-- i.e. enemy IDs are directed to the "Enemies" table
-			-- Get the string for the category's paired object table, and look it up as a variable name in the script
-			local ObjTable = _G[row.ObjTable]
-			-- If the table name doesn't exist, skip VAR0 ID categorization
-			if ObjTable then
-			for _, row in ipairs(ObjTable) do
-				if VAR0 == row.Value then
-					VAR0Display = capitalizeWords(row.String)
-					break 
-					end
-				end
-				break
-			end
-		end
-	end
-end
-
-function getObjVars(objbyte)
-	VAR1 = emu.read( Obj_VAR1 + (objbyte+0x01), Memory )
-
-	for _, row in ipairs(ObjFacing) do
-		if VAR1 == row.Value then
-			VAR1 = row.String
-			break 
-		end
-	end
-end
-
-function getObjAbility(objbyte)
-	Copy = emu.read( Obj_CopyAbilityTable + VAR0, Memory )
-	CopyMatch = false
-	
-	for _, row in ipairs(CopyAbilities) do
-		if Copy == row.Value then
-			CopyMatch = true
-			Copy = row.String
-			break 
-		end
-	end	
-	
-	if not CopyMatch then
-		Copy = string.format("%02X", Copy)
-	end
-end
-
 -- Presents a singular object at a time
 function drawSingleObject()
 
@@ -186,14 +117,14 @@ function drawSingleObject()
 	ByteObj_Slot = Obj_Slot*0x02
 	
 	-- retrieve a bunch of object info
-	getObjID(ByteObj_Slot)
-	getObjVars(ByteObj_Slot)
-	getObjAbility(ByteObj_Slot)
+	VAR0, VAR0Display, DisplayCat = u.getObjID(ByteObj_Slot, Memory)
+	VAR1 = u.getObjVars(ByteObj_Slot, Memory)
+	Copy = u.getObjAbility(ByteObj_Slot, VAR0, Memory)
 
 	Memory = emu.memType.sa1Memory
 	ObjProperties = {}
 	ObjProperties[1] = { "[" .. string.format("%02X", Obj_Slot ) .. "] ", DisplayCat .. " | " .. "Type: " .. VAR0Display .. " (" .. string.format("%02X", emu.read( Obj_VAR0 + ByteObj_Slot, Memory ) ) .. ")" }
-	ObjProperties[2] = { "", "HP: " .. emu.read16( 0x0077CE + ByteObj_Slot, Memory, true ) .. "/" .. emu.read16( 0xD040AA + (VAR0*0x02), Memory, true ) .. " Score: " .. emu.read16( 0xD0418A + (VAR0*0x02), Memory )  .. " Copy: " .. capitalizeWords(Copy) }	
+	ObjProperties[2] = { "", "HP: " .. emu.read16( 0x0077CE + ByteObj_Slot, Memory, true ) .. "/" .. emu.read16( 0xD040AA + (VAR0*0x02), Memory, true ) .. " Score: " .. emu.read16( 0xD0418A + (VAR0*0x02), Memory )  .. " Copy: " .. u.capitalizeWords(Copy) }	
 	ObjProperties[3] = { "", "X: " .. emu.read16( 0x006986 + ByteObj_Slot, Memory ) .. " Y: " .. emu.read16( 0x006A00 + ByteObj_Slot, Memory )}
 	ObjProperties[4] = { "Speed ", "X: " .. emu.read16( 0x006B6E + ByteObj_Slot, Memory, true ) .. " Y: " .. emu.read16( 0x006BE8 + ByteObj_Slot, Memory, true ) }
 	ObjProperties[5] = { "SpriteMap: ", string.format("%02X", emu.read16( 0x0065B0 + ByteObj_Slot, Memory ) ) .. string.format("%04X", emu.read16( 0x006536 + ByteObj_Slot, Memory ) ) }
@@ -229,7 +160,7 @@ function drawSingleObject()
 		TextColor = 0x908a99
 	end
 	
-	drawText(Obj_String, TextColor, 0)
+	u.drawText(Obj_String, TextColor, 0)
 end
 
 -- Shows all active objects in a list
@@ -243,15 +174,15 @@ function drawAllObjects()
 		ObjActive = emu.read16( Obj_Category + ByteObj_Slot, Memory )
 		-- print object info if it is active
 		if ObjActive ~= 0xFFFF then
-			getObjID(ByteObj_Slot)
-			getObjVars(ByteObj_Slot)
-			getObjAbility(ByteObj_Slot)
+			VAR0, VAR0Display, DisplayCat = u.getObjID(ByteObj_Slot, Memory)
+			VAR1 = u.getObjVars(ByteObj_Slot, Memory)
+			Copy = u.getObjAbility(ByteObj_Slot, VAR0, Memory)
 		
 			OutputText = OutputText .. "[" .. string.format("%02X", i ) .. "] " .. DisplayCat .. " | " .. VAR0Display .. " (" .. string.format("%02X", emu.read( Obj_VAR0 + ByteObj_Slot, Memory ) ) .. ")\n"
 		end
 	end
 	
-	drawText(OutputText, 0xFFFFFF)
+	u.drawText(OutputText, 0xFFFFFF)
 	
 end
 

@@ -40,4 +40,7 @@ local function parseJson(src, ...)
 	return result
 end
 
-return {j = j, parseJson = parseJson}
+return {
+	j = j,
+	parseJson = parseJson
+}
