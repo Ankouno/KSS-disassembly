@@ -4,7 +4,7 @@ ROM_PATH = "Kirby Super Star (USA).sfc"
 
 def write_level_data(offset):
     with open(ROM_PATH, "rb") as rom:
-        with open("text_disassembler_output.asm", "a", encoding = "utf-8") as file:
+        with open("level_disassembler_output.asm", "a", encoding = "utf-8") as file:
             rom.seek(offset)
 
             index = rom.read(0x02).hex().upper()

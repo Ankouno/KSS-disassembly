@@ -4,7 +4,7 @@ local jsonUtils = require("json.utils")
 local j = jsonUtils.j
 local parseJson = jsonUtils.parseJson
 
-local objscript_filename = "log_objscriptaddr.txt"
+local objscript_filename = "log_objscriptaddr.csv"
 
 ObjCategories = parseJson(j.ObjCategories, "ObjTable")
 EnemyProjectiles = parseJson(j.EnemyProjectiles)
