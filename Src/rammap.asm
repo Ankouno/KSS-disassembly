@@ -2262,6 +2262,9 @@ SaveFile_GamesFinished: skip 2
 ; 7AC1: setting to 0000 makes 2P a CPU
 ; 7ACB: 2b ducking timer?
 ; 7AD1: 2b timer for shielding, or also holding up on the Dpad? (influenced by 7AC3: 08 shield, 05 up, )
-; 7B0F: 4b treasure count
+
+; 7B05: 8b flags for every treasure.
+; 7B0F: 4b gold count
+; 7B13: 2b? might be 1b. treasure quantity collected, 3C means all treasures. unsure what the other byte does
 ; 7B25: 2b subgame menu cursor option
 ; 7B27: 2b romk chapter to load when pressing continue (but this address could be used on other subgames, worth checking)
