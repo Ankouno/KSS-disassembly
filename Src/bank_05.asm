@@ -86,17 +86,17 @@ CODE_FN_05808B:
     AND.W #$0003                  ;$05809C |
     BNE CODE_0580EF               ;$05809F |
     LDA.W $34FF                   ;$0580A1 |
-    STA.B DSP_SRCN                ;$0580A4 |
+    STA.B $04                     ;$0580A4 |
     CLC                           ;$0580A6 |
     ADC.W $34FB                   ;$0580A7 |
     ROR A                         ;$0580AA |
-    STA.B IdentifySNES            ;$0580AB |
+    STA.B WorkRAM_Start           ;$0580AB |
     LDA.W $3501                   ;$0580AD |
     STA.B $06                     ;$0580B0 |
     CLC                           ;$0580B2 |
     ADC.W $34FD                   ;$0580B3 |
     ROR A                         ;$0580B6 |
-    STA.B DSP_P                   ;$0580B7 |
+    STA.B CompressedDataAddr      ;$0580B7 |
     JSL.L CODE_FL_059BC8          ;$0580B9 |
     AND.W #$F000                  ;$0580BD |
     LDX.W #$002D                  ;$0580C0 |
@@ -232,7 +232,7 @@ CODE_0581C2:
     STA.B $16                     ;$0581C7 |
     LDX.B $39                     ;$0581C9 |
     LDA.L CODE_058241,X           ;$0581CB |
-    STA.B IdentifySNES            ;$0581CF |
+    STA.B WorkRAM_Start           ;$0581CF |
     LDA.W $33FD,X                 ;$0581D1 |
     SEC                           ;$0581D4 |
     BMI CODE_058228               ;$0581D5 |
@@ -267,7 +267,7 @@ CODE_0581F9:
     ADC.B SNES_WaitForCommand_waitForMessage;$058208 |
     STA.B SNES_WaitForCommand_waitForMessage;$05820A |
     LDX.W #$0003                  ;$05820C |
-    LDY.B IdentifySNES            ;$05820F |
+    LDY.B WorkRAM_Start           ;$05820F |
 
 CODE_058211:
     INC.B SNES_WaitForCommand_waitForMessage;$058211 |
@@ -295,7 +295,7 @@ CODE_058229:
 
 CODE_05822C:
     LDX.W #$0003                  ;$05822C |
-    LDY.B IdentifySNES            ;$05822F |
+    LDY.B WorkRAM_Start           ;$05822F |
 
 CODE_058231:
     LDA.W $3407,Y                 ;$058231 |
@@ -424,10 +424,10 @@ CODE_FN_0582DF:
     STA.W $3438,Y                 ;$05831A |
     STA.W $3448,Y                 ;$05831D |
     STA.W $3458,Y                 ;$058320 |
-    STA.B DSP_GAIN                ;$058323 |
+    STA.B DecompressDest          ;$058323 |
     REP #$20                      ;$058325 |
-    STX.B IdentifySNES            ;$058327 |
-    STY.B DSP_P                   ;$058329 |
+    STX.B WorkRAM_Start           ;$058327 |
+    STY.B CompressedDataAddr      ;$058329 |
     LDA.B $06                     ;$05832B |
     CMP.W #$0003                  ;$05832D |
     BCC CODE_058355               ;$058330 |
@@ -447,7 +447,7 @@ CODE_FN_0582DF:
     CMP.W $3491,Y                 ;$05834D |
     CLC                           ;$058350 |
     BEQ CODE_058360               ;$058351 |
-    LDY.B DSP_P                   ;$058353 |
+    LDY.B CompressedDataAddr      ;$058353 |
 
 CODE_058355:
     STA.W $3497,Y                 ;$058355 |
@@ -459,22 +459,22 @@ CODE_058360:
     LDA.W $34A7,Y                 ;$058360 |
 
 CODE_058363:
-    LDX.B IdentifySNES            ;$058363 |
-    LDY.B DSP_P                   ;$058365 |
+    LDX.B WorkRAM_Start           ;$058363 |
+    LDY.B CompressedDataAddr      ;$058365 |
     STA.W $34A7,Y                 ;$058367 |
 
 CODE_FN_05836A:
     SEP #$20                      ;$05836A |
-    STZ.B DSP_VOLR                ;$05836C |
+    STZ.B $01                     ;$05836C |
     STZ.B $03                     ;$05836E |
     LDA.L DATA8_C81546,X          ;$058370 |
-    STA.B IdentifySNES            ;$058374 |
+    STA.B WorkRAM_Start           ;$058374 |
     BPL CODE_05837A               ;$058376 |
-    DEC.B DSP_VOLR                ;$058378 |
+    DEC.B $01                     ;$058378 |
 
 CODE_05837A:
     LDA.L DATA8_C81709,X          ;$05837A |
-    STA.B DSP_P                   ;$05837E |
+    STA.B CompressedDataAddr      ;$05837E |
     BPL CODE_058384               ;$058380 |
     DEC.B $03                     ;$058382 |
 
@@ -483,13 +483,13 @@ CODE_058384:
     LDX.B $39                     ;$058386 |
     LDA.W Obj_YPositionMirror,X   ;$058388 |
     CLC                           ;$05838B |
-    ADC.B DSP_P                   ;$05838C |
+    ADC.B CompressedDataAddr      ;$05838C |
     CLC                           ;$05838E |
     ADC.W $76AF,X                 ;$05838F |
     STA.W $3427,Y                 ;$058392 |
     LDA.W $36FA,X                 ;$058395 |
     ASL A                         ;$058398 |
-    LDA.B IdentifySNES            ;$058399 |
+    LDA.B WorkRAM_Start           ;$058399 |
     BCC CODE_0583A1               ;$05839B |
     EOR.W #$FFFF                  ;$05839D |
     INC A                         ;$0583A0 |
@@ -530,7 +530,7 @@ CODE_0583B7:
     STA.B $2A                     ;$0583D9 |
     LDA.W $3447,Y                 ;$0583DB |
     LSR A                         ;$0583DE |
-    STA.B DSP_EVOLL               ;$0583DF |
+    STA.B $2C                     ;$0583DF |
     LDX.W $3417,Y                 ;$0583E1 |
     LDA.W $3427,Y                 ;$0583E4 |
     TAY                           ;$0583E7 |
@@ -547,7 +547,7 @@ CODE_0583EF:
     RTL                           ;$0583F5 |
 
 CODE_FL_0583F6:
-    LDY.W $3739                   ;$0583F6 |
+    LDY.W ObjCurrent              ;$0583F6 |
     LDA.W $3507,Y                 ;$0583F9 |
     BMI CODE_058412               ;$0583FC |
     LDA.W $350B,Y                 ;$0583FE |
@@ -568,7 +568,7 @@ CODE_FL_058413:
     LDX.W #$0018                  ;$058419 |
 
 CODE_05841C:
-    LDY.W Obj_Table623C,X         ;$05841C |
+    LDY.W Obj_Category,X          ;$05841C |
     BMI CODE_058426               ;$05841F |
     BIT.W $3517,X                 ;$058421 |
     BNE CODE_058434               ;$058424 |
@@ -1028,9 +1028,9 @@ CODE_05880D:
     REP #$20                      ;$058819 |
     LDA.B [SNES_WaitForCommand_waitForMessage],Y;$05881B |
     STA.B SNES_WaitForCommand_waitForMessage;$05881D |
-    STA.W LongCallPointer         ;$05881F |
+    STA.W CurrentScriptPointer    ;$05881F |
     LDY.B $39                     ;$058822 |
-    JML.W [LongCallPointer]       ;$058824 |
+    JML.W [CurrentScriptPointer]  ;$058824 |
 
     LDY.B $39                     ;$058827 |
     LDA.W Obj_XPositionMirror,Y   ;$058829 |
@@ -1124,7 +1124,7 @@ CODE_0588D1:
     LDY.W #$0004                  ;$0588D9 |
 
 CODE_0588DC:
-    LDA.W Obj_Table623C,Y         ;$0588DC |
+    LDA.W Obj_Category,Y          ;$0588DC |
     BMI CODE_0588E8               ;$0588DF |
     PHY                           ;$0588E1 |
     JSR.W CODE_FN_058D53          ;$0588E2 |
@@ -1252,10 +1252,10 @@ CODE_0589A1:
     STA.W $33F9                   ;$0589C2 |
     LDA.W $3497,Y                 ;$0589C5 |
     BEQ CODE_0589D6               ;$0589C8 |
-    STY.B IdentifySNES            ;$0589CA |
+    STY.B WorkRAM_Start           ;$0589CA |
     LDA.W $34A7,Y                 ;$0589CC |
     JSR.W CODE_FN_0597AA          ;$0589CF |
-    LDY.B IdentifySNES            ;$0589D2 |
+    LDY.B WorkRAM_Start           ;$0589D2 |
     BCC CODE_05899F               ;$0589D4 |
 
 CODE_0589D6:
@@ -1291,10 +1291,10 @@ CODE_058A0C:
     BNE CODE_058A45               ;$058A12 |
     BIT.W #$0010                  ;$058A14 |
     BNE CODE_058A42               ;$058A17 |
-    STY.B IdentifySNES            ;$058A19 |
+    STY.B WorkRAM_Start           ;$058A19 |
     LDA.W $34A7,Y                 ;$058A1B |
     JSR.W CODE_FN_0597AA          ;$058A1E |
-    LDY.B IdentifySNES            ;$058A21 |
+    LDY.B WorkRAM_Start           ;$058A21 |
     BCC CODE_058A41               ;$058A23 |
     LDA.W #$0002                  ;$058A25 |
     STA.W $34F3                   ;$058A28 |
@@ -1413,9 +1413,9 @@ CODE_058AEE:
     LDA.L DATA8_C827FE,X          ;$058AFB |
     STA.B $2A                     ;$058AFF |
     LDA.L DATA8_C82842,X          ;$058B01 |
-    STA.B DSP_EVOLL               ;$058B05 |
+    STA.B $2C                     ;$058B05 |
     STZ.B $2B                     ;$058B07 |
-    STZ.B DSP_PMON                ;$058B09 |
+    STZ.B $2D                     ;$058B09 |
     REP #$20                      ;$058B0B |
     LDA.W Obj_XPositionMirror,Y   ;$058B0D |
     SEC                           ;$058B10 |
@@ -1442,7 +1442,7 @@ CODE_058B1A:
 
 CODE_058B37:
     SEC                           ;$058B37 |
-    SBC.B DSP_EVOLL               ;$058B38 |
+    SBC.B $2C                     ;$058B38 |
     SEC                           ;$058B3A |
     SBC.W $34DD                   ;$058B3B |
     BMI CODE_058B42               ;$058B3E |
@@ -1487,12 +1487,12 @@ CODE_058B65:
     STZ.W $34F2                   ;$058B94 |
     STZ.W $33FA                   ;$058B97 |
     REP #$20                      ;$058B9A |
-    STY.B IdentifySNES            ;$058B9C |
-    STX.B DSP_P                   ;$058B9E |
+    STY.B WorkRAM_Start           ;$058B9C |
+    STX.B CompressedDataAddr      ;$058B9E |
     LDA.W $34B1,Y                 ;$058BA0 |
     JSR.W CODE_FN_0597AA          ;$058BA3 |
     BCC CODE_058BD3               ;$058BA6 |
-    LDY.B IdentifySNES            ;$058BA8 |
+    LDY.B WorkRAM_Start           ;$058BA8 |
     LDA.L DATA8_C828CA,X          ;$058BAA |
     AND.W #$0008                  ;$058BAE |
     BNE CODE_058BBC               ;$058BB1 |
@@ -1629,15 +1629,15 @@ PTR16_058C8E:
 CODE_058C98:
     PLX                           ;$058C98 |
     SEP #$20                      ;$058C99 |
-    LDA.L DATA8_D02BA5,X          ;$058C9B |
+    LDA.L DATA16_D02BA5,X         ;$058C9B |
     STA.W $34EB                   ;$058C9F |
-    LDA.L DATA8_D02C4D,X          ;$058CA2 |
+    LDA.L DATA16_D02C4D,X         ;$058CA2 |
     STA.W $34ED                   ;$058CA6 |
-    LDA.L DATA8_D02CA1,X          ;$058CA9 |
+    LDA.L DATA16_D02CA1,X         ;$058CA9 |
     STA.W $34EF                   ;$058CAD |
-    LDA.L DATA8_D02CF5,X          ;$058CB0 |
+    LDA.L DATA16_D02CF5,X         ;$058CB0 |
     STA.W $34F1                   ;$058CB4 |
-    LDA.L DATA8_D02D49,X          ;$058CB7 |
+    LDA.L DATA16_D02D49,X         ;$058CB7 |
     STA.W $33F9                   ;$058CBB |
     STZ.W $33FA                   ;$058CBE |
     STZ.W $34EC                   ;$058CC1 |
@@ -1645,7 +1645,7 @@ CODE_058C98:
     STZ.W $34F0                   ;$058CC7 |
     STZ.W $34F2                   ;$058CCA |
     REP #$20                      ;$058CCD |
-    STY.B IdentifySNES            ;$058CCF |
+    STY.B WorkRAM_Start           ;$058CCF |
     LDA.W $34ED                   ;$058CD1 |
     AND.W #$0008                  ;$058CD4 |
     BNE CODE_058CE2               ;$058CD7 |
@@ -1657,7 +1657,7 @@ CODE_058CE2:
     LDA.W $3551,Y                 ;$058CE2 |
     JSR.W CODE_FN_0597AA          ;$058CE5 |
     BCC CODE_058CF6               ;$058CE8 |
-    LDY.B IdentifySNES            ;$058CEA |
+    LDY.B WorkRAM_Start           ;$058CEA |
     LDX.W Obj_VAR2,Y              ;$058CEC |
     JSR.W CODE_FN_059465          ;$058CEF |
     TXY                           ;$058CF2 |
@@ -1669,7 +1669,7 @@ CODE_058CF6:
 
 CODE_058CF8:
     PLX                           ;$058CF8 |
-    LDA.L DATA8_D02C4D,X          ;$058CF9 |
+    LDA.L DATA16_D02C4D,X         ;$058CF9 |
     AND.W #$0008                  ;$058CFD |
     BNE CODE_058D0B               ;$058D00 |
     LDA.W #$8000                  ;$058D02 |
@@ -1684,7 +1684,7 @@ CODE_058D0B:
 
 CODE_058D13:
     PLX                           ;$058D13 |
-    LDA.L DATA8_D02C4D,X          ;$058D14 |
+    LDA.L DATA16_D02C4D,X         ;$058D14 |
     AND.W #$0008                  ;$058D18 |
     BNE CODE_058D26               ;$058D1B |
     LDA.W #$8000                  ;$058D1D |
@@ -1698,7 +1698,7 @@ CODE_058D26:
 
 CODE_058D2B:
     PLX                           ;$058D2B |
-    LDA.L DATA8_D02CA1,X          ;$058D2C |
+    LDA.L DATA16_D02CA1,X         ;$058D2C |
     AND.W #$001C                  ;$058D30 |
     CMP.W #$0008                  ;$058D33 |
     CLC                           ;$058D36 |
@@ -1706,7 +1706,7 @@ CODE_058D2B:
     CMP.W #$000C                  ;$058D39 |
     CLC                           ;$058D3C |
     BEQ CODE_058D52               ;$058D3D |
-    LDA.L DATA8_D02C4D,X          ;$058D3F |
+    LDA.L DATA16_D02C4D,X         ;$058D3F |
     AND.W #$0008                  ;$058D43 |
     BNE CODE_058D52               ;$058D46 |
     LDA.W #$8000                  ;$058D48 |
@@ -1870,9 +1870,9 @@ CODE_058E5D:
     PHA                           ;$058E75 |
     LDA.W $74B9,Y                 ;$058E76 |
     AND.W #$0003                  ;$058E79 |
-    STA.B IdentifySNES            ;$058E7C |
+    STA.B WorkRAM_Start           ;$058E7C |
     PLA                           ;$058E7E |
-    CMP.B IdentifySNES            ;$058E7F |
+    CMP.B WorkRAM_Start           ;$058E7F |
     BCC CODE_058EBE               ;$058E81 |
     STA.W $74B9,Y                 ;$058E83 |
     LDA.W $34F9                   ;$058E86 |
@@ -1888,9 +1888,9 @@ CODE_058E93:
     PHA                           ;$058E99 |
     LDA.W $74B9,Y                 ;$058E9A |
     AND.W #$0003                  ;$058E9D |
-    STA.B IdentifySNES            ;$058EA0 |
+    STA.B WorkRAM_Start           ;$058EA0 |
     PLA                           ;$058EA2 |
-    CMP.B IdentifySNES            ;$058EA3 |
+    CMP.B WorkRAM_Start           ;$058EA3 |
     BCC CODE_058EC1               ;$058EA5 |
     STA.W $74B9,Y                 ;$058EA7 |
     LDA.W $34F9                   ;$058EAA |
@@ -2048,14 +2048,14 @@ CODE_058FCC:
     RTS                           ;$058FCD |
 
 CODE_058FCE:
-    STA.B IdentifySNES            ;$058FCE |
+    STA.B WorkRAM_Start           ;$058FCE |
     AND.W #$0003                  ;$058FD0 |
     PHA                           ;$058FD3 |
     LDA.W $74B9,Y                 ;$058FD4 |
     AND.W #$0003                  ;$058FD7 |
-    STA.B DSP_P                   ;$058FDA |
+    STA.B CompressedDataAddr      ;$058FDA |
     PLA                           ;$058FDC |
-    CMP.B DSP_P                   ;$058FDD |
+    CMP.B CompressedDataAddr      ;$058FDD |
     BCC CODE_059000               ;$058FDF |
     LDA.W Wheelie_Rider           ;$058FE1 |
     BEQ CODE_058FFB               ;$058FE4 |
@@ -2064,14 +2064,14 @@ CODE_058FCE:
     TYA                           ;$058FEB |
     EOR.W #$0006                  ;$058FEC |
     TAY                           ;$058FEF |
-    LDA.B IdentifySNES            ;$058FF0 |
+    LDA.B WorkRAM_Start           ;$058FF0 |
     STA.W $74B9,Y                 ;$058FF2 |
     TYA                           ;$058FF5 |
     EOR.W #$0006                  ;$058FF6 |
     BRA CODE_059000               ;$058FF9 |
 
 CODE_058FFB:
-    LDA.B IdentifySNES            ;$058FFB |
+    LDA.B WorkRAM_Start           ;$058FFB |
     STA.W $74B9,Y                 ;$058FFD |
 
 CODE_059000:
@@ -2276,7 +2276,7 @@ CODE_059195:
 
 CODE_05919A:
     JSL.L CODE_FL_059299          ;$05919A |
-    STA.B IdentifySNES            ;$05919E |
+    STA.B WorkRAM_Start           ;$05919E |
     LDA.W $34F1                   ;$0591A0 |
     AND.W #$0002                  ;$0591A3 |
     BNE CODE_0591AE               ;$0591A6 |
@@ -2287,7 +2287,7 @@ CODE_0591AE:
     LDY.B $39                     ;$0591AE |
     LDA.W $77CE,Y                 ;$0591B0 |
     SEC                           ;$0591B3 |
-    SBC.B IdentifySNES            ;$0591B4 |
+    SBC.B WorkRAM_Start           ;$0591B4 |
     STA.W $77CE,Y                 ;$0591B6 |
     BEQ CODE_0591BD               ;$0591B9 |
     BPL CODE_0591C5               ;$0591BB |
@@ -2423,7 +2423,7 @@ CODE_FL_059299:
 
 CODE_FL_0592B6:
     STA.B SNES_WaitForCommand_waitForMessage;$0592B6 |
-    BIT.W IdentifySNES            ;$0592B8 |
+    BIT.W WorkRAM_Start           ;$0592B8 |
     BMI CODE_0592CA               ;$0592BB |
     LDA.W #$92CA                  ;$0592BD |
     LDX.W #$0005                  ;$0592C0 |
@@ -2587,15 +2587,15 @@ CODE_0593CD:
 
 
 CODE_FL_0593D6:
-    STA.B IdentifySNES            ;$0593D6 |
+    STA.B WorkRAM_Start           ;$0593D6 |
     JSL.L CODE_FL_0592B6          ;$0593D8 |
-    STA.B DSP_P                   ;$0593DC |
-    LDA.W Lives,Y                 ;$0593DE |
-    STA.B DSP_SRCN                ;$0593E1 |
+    STA.B CompressedDataAddr      ;$0593DC |
+    LDA.W Current_Lives,Y         ;$0593DE |
+    STA.B $04                     ;$0593E1 |
     LDA.W Current_SubGame         ;$0593E3 |
     CMP.W #$0002                  ;$0593E6 |
     BNE CODE_0593EF               ;$0593E9 |
-    STZ.B DSP_P                   ;$0593EB |
+    STZ.B CompressedDataAddr      ;$0593EB |
     BRA CODE_059401               ;$0593ED |
 
 CODE_0593EF:
@@ -2605,34 +2605,34 @@ CODE_0593EF:
     AND.W #$00FF                  ;$0593F7 |
     CMP.W #$00FF                  ;$0593FA |
     BEQ CODE_059401               ;$0593FD |
-    LSR.B DSP_P                   ;$0593FF |
+    LSR.B CompressedDataAddr      ;$0593FF |
 
 CODE_059401:
-    LDA.W Lives,Y                 ;$059401 |
+    LDA.W Current_Lives,Y         ;$059401 |
     LDX.W $7435,Y                 ;$059404 |
     BNE CODE_05940C               ;$059407 |
     STA.W $75EB                   ;$059409 |
 
 CODE_05940C:
     SEC                           ;$05940C |
-    SBC.B DSP_P                   ;$05940D |
+    SBC.B CompressedDataAddr      ;$05940D |
     BEQ CODE_059413               ;$05940F |
     BPL CODE_05941B               ;$059411 |
 
 CODE_059413:
     CLC                           ;$059413 |
-    ADC.B DSP_P                   ;$059414 |
-    STA.B DSP_P                   ;$059416 |
+    ADC.B CompressedDataAddr      ;$059414 |
+    STA.B CompressedDataAddr      ;$059416 |
     LDA.W #$0000                  ;$059418 |
 
 CODE_05941B:
-    STA.W Lives,Y                 ;$05941B |
+    STA.W Current_Lives,Y         ;$05941B |
     LDA.W $7435,Y                 ;$05941E |
     BNE CODE_05943B               ;$059421 |
-    LDA.W Lives,Y                 ;$059423 |
+    LDA.W Current_Lives,Y         ;$059423 |
     CMP.W #$0011                  ;$059426 |
     BCS CODE_05943B               ;$059429 |
-    LDA.B DSP_SRCN                ;$05942B |
+    LDA.B $04                     ;$05942B |
     CMP.W #$0011                  ;$05942D |
     BCC CODE_05943B               ;$059430 |
     PHY                           ;$059432 |
@@ -2646,7 +2646,7 @@ CODE_05943B:
     LDA.W $75ED                   ;$059440 |
     ORA.W #$0001                  ;$059443 |
     STA.W $75ED                   ;$059446 |
-    LDA.B DSP_P                   ;$059449 |
+    LDA.B CompressedDataAddr      ;$059449 |
     JML.L CODE_JL_059951          ;$05944B |
 
 CODE_05944F:
@@ -2783,7 +2783,7 @@ DATA8_05952D:
 
 CODE_FN_059531:
     TYX                           ;$059531 |
-    LDA.W Obj_Table623C,Y         ;$059532 |
+    LDA.W Obj_Category,Y          ;$059532 |
     BMI CODE_05958B               ;$059535 |
     LDA.W $7449,Y                 ;$059537 |
     BNE CODE_05958B               ;$05953A |
@@ -2889,7 +2889,7 @@ CODE_FL_0595F9:
     LDY.W #$0004                  ;$0595F9 |
 
 CODE_0595FC:
-    LDA.W Obj_Table623C,Y         ;$0595FC |
+    LDA.W Obj_Category,Y          ;$0595FC |
     BMI CODE_059606               ;$0595FF |
     PHY                           ;$059601 |
     JSR.W CODE_FN_05960B          ;$059602 |
@@ -2983,10 +2983,10 @@ CODE_FL_059696:
     PHX                           ;$059697 |
     TXY                           ;$059698 |
     AND.W #$0003                  ;$059699 |
-    STA.B IdentifySNES            ;$05969C |
+    STA.B WorkRAM_Start           ;$05969C |
     LDA.W $7501,Y                 ;$05969E |
     BPL CODE_0596A6               ;$0596A1 |
-    LDA.B IdentifySNES            ;$0596A3 |
+    LDA.B WorkRAM_Start           ;$0596A3 |
     DEC A                         ;$0596A5 |
 
 CODE_0596A6:
@@ -3047,8 +3047,8 @@ CODE_FL_059701:
 CODE_FL_059708:
     TAX                           ;$059708 |
     CLC                           ;$059709 |
-    ADC.W PlayerScore             ;$05970A |
-    STA.W PlayerScore             ;$05970D |
+    ADC.W Current_Score           ;$05970A |
+    STA.W Current_Score           ;$05970D |
     LDA.W #$0000                  ;$059710 |
     ADC.W $7378                   ;$059713 |
     STA.W $7378                   ;$059716 |
@@ -3057,14 +3057,14 @@ CODE_FL_059708:
     RTL                           ;$05971E |
 
 CODE_FL_05971F:
-    LDA.W PlayerScore             ;$05971F |
-    STA.W $7372                   ;$059722 |
+    LDA.W Current_Score           ;$05971F |
+    STA.W CurrentScore_Mirror     ;$059722 |
     LDA.W $7378                   ;$059725 |
     STA.W $7374                   ;$059728 |
     RTL                           ;$05972B |
 
 CODE_FL_05972C:
-    STA.B IdentifySNES            ;$05972C |
+    STA.B WorkRAM_Start           ;$05972C |
     LDX.W Obj_VAR2,Y              ;$05972E |
     DEC.W $7469,X                 ;$059731 |
     AND.W #$00FF                  ;$059734 |
@@ -3084,7 +3084,7 @@ CODE_059748:
 
 CODE_FN_05974C:
     LDX.W #$0000                  ;$05974C |
-    LDA.B IdentifySNES            ;$05974F |
+    LDA.B WorkRAM_Start           ;$05974F |
     BEQ CODE_059759               ;$059751 |
     BMI CODE_059757               ;$059753 |
     INX                           ;$059755 |
@@ -3111,7 +3111,7 @@ CODE_059762:
     BMI CODE_05979A               ;$059771 |
     LDA.W $7471,X                 ;$059773 |
     STA.W $746D,X                 ;$059776 |
-    LDA.B IdentifySNES            ;$059779 |
+    LDA.B WorkRAM_Start           ;$059779 |
     STA.W $7471,X                 ;$05977B |
     RTS                           ;$05977E |
 
@@ -3131,12 +3131,12 @@ CODE_059790:
 
 
 CODE_059794:
-    LDA.B IdentifySNES            ;$059794 |
+    LDA.B WorkRAM_Start           ;$059794 |
     STA.W $746D,X                 ;$059796 |
     RTS                           ;$059799 |
 
 CODE_05979A:
-    LDA.B IdentifySNES            ;$05979A |
+    LDA.B WorkRAM_Start           ;$05979A |
     STA.W $7471,X                 ;$05979C |
     RTS                           ;$05979F |
 
@@ -3196,7 +3196,7 @@ CODE_FL_0597EF:
     LDX.W AbilityTable,Y          ;$0597FC |
 
 CODE_0597FF:
-    LDA.L UNREACH_C4E1C5,X        ;$0597FF |
+    LDA.L DATA16_C4E1C5,X         ;$0597FF |
     AND.W #$00FF                  ;$059803 |
     BNE CODE_05980B               ;$059806 |
 
@@ -3206,7 +3206,7 @@ CODE_059808:
 CODE_05980B:
     STA.B $28                     ;$05980B |
     STA.W HelperHP,Y              ;$05980D |
-    CMP.W Lives,Y                 ;$059810 |
+    CMP.W Current_Lives,Y         ;$059810 |
     BEQ CODE_059843               ;$059813 |
     LDA.W $7573                   ;$059815 |
     BNE CODE_05981E               ;$059818 |
@@ -3216,17 +3216,17 @@ CODE_05980B:
 CODE_05981E:
     STA.B $2A                     ;$05981E |
     CLC                           ;$059820 |
-    ADC.W Lives,Y                 ;$059821 |
+    ADC.W Current_Lives,Y         ;$059821 |
     CMP.B $28                     ;$059824 |
     BMI CODE_059832               ;$059826 |
     LDA.B $28                     ;$059828 |
     SEC                           ;$05982A |
-    SBC.W Lives,Y                 ;$05982B |
+    SBC.W Current_Lives,Y         ;$05982B |
     STA.B $2A                     ;$05982E |
     LDA.B $28                     ;$059830 |
 
 CODE_059832:
-    STA.W Lives,Y                 ;$059832 |
+    STA.W Current_Lives,Y         ;$059832 |
     LDA.W $7435,Y                 ;$059835 |
     BNE CODE_059840               ;$059838 |
     LDA.B $2A                     ;$05983A |
@@ -3317,7 +3317,7 @@ CODE_0598D0:
 
 CODE_FL_0598D4:
     STA.B SNES_WaitForCommand_waitForMessage;$0598D4 |
-    LDA.W IdentifySNES            ;$0598D6 |
+    LDA.W WorkRAM_Start           ;$0598D6 |
     BMI CODE_0598E6               ;$0598D9 |
     LDA.W #$98E6                  ;$0598DB |
     LDX.W #$0005                  ;$0598DE |
@@ -3347,7 +3347,7 @@ CODE_0598E6:
 
 CODE_FL_059918:
     STA.B SNES_WaitForCommand_waitForMessage;$059918 |
-    LDA.W IdentifySNES            ;$05991A |
+    LDA.W WorkRAM_Start           ;$05991A |
     BMI CODE_05992A               ;$05991D |
     LDA.W #$992A                  ;$05991F |
     LDX.W #$0005                  ;$059922 |
@@ -3378,7 +3378,7 @@ CODE_FL_059945:
 
 CODE_JL_059951:
     STA.B SNES_WaitForCommand_waitForMessage;$059951 |
-    LDA.W IdentifySNES            ;$059953 |
+    LDA.W WorkRAM_Start           ;$059953 |
     BMI CODE_059963               ;$059956 |
     LDA.W #$9963                  ;$059958 |
     LDX.W #$0005                  ;$05995B |
@@ -3470,7 +3470,7 @@ CODE_0599E8:
     RTL                           ;$0599E8 |
 
 CODE_FL_0599E9:
-    LDA.W IdentifySNES            ;$0599E9 |
+    LDA.W WorkRAM_Start           ;$0599E9 |
     BMI CODE_0599F9               ;$0599EC |
     LDA.W #$99F9                  ;$0599EE |
     LDX.W #$0005                  ;$0599F1 |
@@ -3674,7 +3674,7 @@ CODE_059B34:
     JMP.W CODE_JP_059A7D          ;$059B3B |
 
 CODE_FL_059B3E:
-    PEA.W DSP_C7                  ;$059B3E |
+    PEA.W $007F                   ;$059B3E |
     PLB                           ;$059B41 |
     LDY.W #$8800                  ;$059B42 |
     JSL.L DecompressData          ;$059B45 |
@@ -3697,7 +3697,7 @@ CODE_FL_059B5A:
 CODE_FL_059B60:
     LDA.W Obj_XPositionMirror,X   ;$059B60 |
     SEC                           ;$059B63 |
-    SBC.W $735E                   ;$059B64 |
+    SBC.W Screen_EntityPosX       ;$059B64 |
     CMP.W #$FFF0                  ;$059B67 |
     BCS CODE_059B71               ;$059B6A |
     CMP.W #$0110                  ;$059B6C |
@@ -3706,7 +3706,7 @@ CODE_FL_059B60:
 CODE_059B71:
     LDA.W Obj_YPositionMirror,X   ;$059B71 |
     SEC                           ;$059B74 |
-    SBC.W $7360                   ;$059B75 |
+    SBC.W Screen_EntityPosY       ;$059B75 |
     CMP.W #$FFF0                  ;$059B78 |
     BCS CODE_059B82               ;$059B7B |
     CMP.W #$00F0                  ;$059B7D |
@@ -3725,7 +3725,7 @@ CODE_059B84:
 CODE_FL_059B86:
     PHA                           ;$059B86 |
     AND.W #$00FF                  ;$059B87 |
-    STA.B DSP_EVOLL               ;$059B8A |
+    STA.B $2C                     ;$059B8A |
     PLA                           ;$059B8C |
     XBA                           ;$059B8D |
     AND.W #$00FF                  ;$059B8E |
@@ -3748,7 +3748,7 @@ CODE_059BA0:
     INC A                         ;$059BB0 |
 
 CODE_059BB1:
-    CMP.B DSP_EVOLL               ;$059BB1 |
+    CMP.B $2C                     ;$059BB1 |
 
 CODE_059BB3:
     RTL                           ;$059BB3 |
@@ -3756,16 +3756,16 @@ CODE_059BB3:
 
 CODE_FL_059BB4:
     LDA.W Obj_XPositionMirror,X   ;$059BB4 |
-    STA.B IdentifySNES            ;$059BB7 |
+    STA.B WorkRAM_Start           ;$059BB7 |
     LDA.W Obj_YPositionMirror,X   ;$059BB9 |
-    STA.B DSP_P                   ;$059BBC |
+    STA.B CompressedDataAddr      ;$059BBC |
     LDA.W Obj_XPositionMirror,Y   ;$059BBE |
-    STA.B DSP_SRCN                ;$059BC1 |
+    STA.B $04                     ;$059BC1 |
     LDA.W Obj_YPositionMirror,Y   ;$059BC3 |
     STA.B $06                     ;$059BC6 |
 
 CODE_FL_059BC8:
-    BIT.W IdentifySNES            ;$059BC8 |
+    BIT.W WorkRAM_Start           ;$059BC8 |
     BMI CODE_059BDE               ;$059BCB |
     PHX                           ;$059BCD |
     PHY                           ;$059BCE |
@@ -3781,7 +3781,7 @@ CODE_FL_059BC8:
 CODE_059BDE:
     PHX                           ;$059BDE |
     PHY                           ;$059BDF |
-    LDA.B DSP_P                   ;$059BE0 |
+    LDA.B CompressedDataAddr      ;$059BE0 |
     SEC                           ;$059BE2 |
     SBC.B $06                     ;$059BE3 |
     PHA                           ;$059BE5 |
@@ -3790,10 +3790,10 @@ CODE_059BDE:
     INC A                         ;$059BEB |
 
 CODE_059BEC:
-    STA.B DSP_MVOLL               ;$059BEC |
-    LDA.B IdentifySNES            ;$059BEE |
+    STA.B $0C                     ;$059BEC |
+    LDA.B WorkRAM_Start           ;$059BEE |
     SEC                           ;$059BF0 |
-    SBC.B DSP_SRCN                ;$059BF1 |
+    SBC.B $04                     ;$059BF1 |
     PHA                           ;$059BF3 |
     BPL CODE_059BFA               ;$059BF4 |
     EOR.W #$FFFF                  ;$059BF6 |
@@ -3803,11 +3803,11 @@ CODE_059BFA:
     CMP.W #$0100                  ;$059BFA |
     BCC CODE_059C04               ;$059BFD |
     LSR A                         ;$059BFF |
-    LSR.B DSP_MVOLL               ;$059C00 |
+    LSR.B $0C                     ;$059C00 |
     BRA CODE_059BFA               ;$059C02 |
 
 CODE_059C04:
-    STA.B $0A                     ;$059C04 |
+    STA.B Execute_AlreadyOnSNES   ;$059C04 |
     PLA                           ;$059C06 |
     BEQ CODE_059C10               ;$059C07 |
     BPL CODE_059C15               ;$059C09 |
@@ -3848,10 +3848,10 @@ CODE_059C27:
 CODE_059C37:
     STA.B RAM_CommandWaitLoop     ;$059C37 |
     ASL A                         ;$059C39 |
-    STA.B DSP_ENVX                ;$059C3A |
+    STA.B $08                     ;$059C3A |
     LDA.W #$0001                  ;$059C3C |
     STA.W HW_MCNT                 ;$059C3F |
-    LDA.B DSP_MVOLL               ;$059C42 |
+    LDA.B $0C                     ;$059C42 |
     XBA                           ;$059C44 |
     BIT.W #$00FF                  ;$059C45 |
     BEQ CODE_059C4D               ;$059C48 |
@@ -3860,7 +3860,7 @@ CODE_059C37:
 CODE_059C4D:
     LSR A                         ;$059C4D |
     STA.W HW_MA                   ;$059C4E |
-    LDA.B $0A                     ;$059C51 |
+    LDA.B Execute_AlreadyOnSNES   ;$059C51 |
     STA.W HW_MB                   ;$059C53 |
     LDX.W #$0000                  ;$059C56 |
     LDA.W HW_MR                   ;$059C59 |
@@ -3891,7 +3891,7 @@ CODE_059C7D:
 CODE_059C7E:
     ASL A                         ;$059C7E |
     XBA                           ;$059C7F |
-    LDX.B DSP_ENVX                ;$059C80 |
+    LDX.B $08                     ;$059C80 |
     CLC                           ;$059C82 |
     ADC.L DATA16_059C8C,X         ;$059C83 |
     STA.B $49                     ;$059C87 |
@@ -3912,30 +3912,30 @@ DATA16_059CA6:
     dw $02CB,$03FD,$06BB,$143D    ;$059CBE |
 
 CODE_FL_059CC6:
-    STX.B DSP_P                   ;$059CC6 |
-    STA.B DSP_SRCN                ;$059CC8 |
-    BIT.W IdentifySNES            ;$059CCA |
+    STX.B CompressedDataAddr      ;$059CC6 |
+    STA.B $04                     ;$059CC8 |
+    BIT.W WorkRAM_Start           ;$059CCA |
     BMI CODE_059CE0               ;$059CCD |
     LDA.W #$9CE0                  ;$059CCF |
     LDX.W #$0005                  ;$059CD2 |
     JSL.L SNES_ExecuteSA1         ;$059CD5 |
-    LDA.B DSP_SRCN                ;$059CD9 |
+    LDA.B $04                     ;$059CD9 |
     LDX.B $06                     ;$059CDB |
     LDY.B $39                     ;$059CDD |
     RTL                           ;$059CDF |
 
 CODE_059CE0:
     STZ.W HW_MCNT                 ;$059CE0 |
-    LDA.B DSP_P                   ;$059CE3 |
+    LDA.B CompressedDataAddr      ;$059CE3 |
     STA.W HW_MA                   ;$059CE5 |
-    LDA.B DSP_SRCN                ;$059CE8 |
+    LDA.B $04                     ;$059CE8 |
     SEC                           ;$059CEA |
     SBC.W #$4000                  ;$059CEB |
     JSR.W CODE_FN_059CFF          ;$059CEE |
     STA.B $06                     ;$059CF1 |
-    LDA.B DSP_SRCN                ;$059CF3 |
+    LDA.B $04                     ;$059CF3 |
     JSR.W CODE_FN_059CFF          ;$059CF5 |
-    STA.B DSP_SRCN                ;$059CF8 |
+    STA.B $04                     ;$059CF8 |
     LDX.B $06                     ;$059CFA |
     LDY.B $39                     ;$059CFC |
     RTL                           ;$059CFE |
@@ -3945,7 +3945,7 @@ CODE_FN_059CFF:
     AND.W #$7F00                  ;$059D00 |
     CMP.W #$4000                  ;$059D03 |
     BNE CODE_059D0C               ;$059D06 |
-    LDA.B DSP_P                   ;$059D08 |
+    LDA.B CompressedDataAddr      ;$059D08 |
     BRA CODE_059D1C               ;$059D0A |
 
 CODE_059D0C:
@@ -4133,11 +4133,11 @@ CODE_FL_059DC1:
 
     STA.B $28                     ;$059E69 |
     STX.B $2A                     ;$059E6B |
-    STY.B DSP_EVOLL               ;$059E6D |
+    STY.B $2C                     ;$059E6D |
     LDY.W #$0000                  ;$059E6F |
     LDX.W #$0000                  ;$059E72 |
     STZ.B $06                     ;$059E75 |
-    LDA.B DSP_EVOLL               ;$059E77 |
+    LDA.B $2C                     ;$059E77 |
     SEC                           ;$059E79 |
     SBC.B $28                     ;$059E7A |
     BEQ CODE_059E91               ;$059E7C |
@@ -4152,17 +4152,17 @@ CODE_FL_059DC1:
     LDA.W #$0000                  ;$059E8E |
 
 CODE_059E91:
-    STA.B DSP_ENVX                ;$059E91 |
+    STA.B $08                     ;$059E91 |
     LDA.B $28                     ;$059E93 |
     EOR.W #$FFFF                  ;$059E95 |
     INC A                         ;$059E98 |
     SEC                           ;$059E99 |
-    SBC.B DSP_ENVX                ;$059E9A |
-    STA.B DSP_MVOLL               ;$059E9C |
+    SBC.B $08                     ;$059E9A |
+    STA.B $0C                     ;$059E9C |
     STZ.B RAM_CommandWaitLoop     ;$059E9E |
     LDA.B RAM_CommandWaitLoop     ;$059EA0 |
     SEC                           ;$059EA2 |
-    SBC.B DSP_MVOLL               ;$059EA3 |
+    SBC.B $0C                     ;$059EA3 |
     INC A                         ;$059EA5 |
     STA.B $10                     ;$059EA6 |
     CLC                           ;$059EA8 |
@@ -4189,7 +4189,7 @@ CODE_059EBF:
     PLP                           ;$059ECC |
     BCS CODE_059EF6               ;$059ECD |
     LDA.W #$0001                  ;$059ECF |
-    STA.B DSP_MVOLL               ;$059ED2 |
+    STA.B $0C                     ;$059ED2 |
     LDA.B $28                     ;$059ED4 |
     LSR A                         ;$059ED6 |
     STA.B RAM_CommandWaitLoop     ;$059ED7 |
@@ -4228,11 +4228,11 @@ CODE_059EF6:
 CODE_FL_059F10:
     STA.B $28                     ;$059F10 |
     STX.B $2A                     ;$059F12 |
-    STY.B DSP_EVOLL               ;$059F14 |
+    STY.B $2C                     ;$059F14 |
     LDY.W #$0000                  ;$059F16 |
     LDX.W #$0000                  ;$059F19 |
     STZ.B $06                     ;$059F1C |
-    LDA.B DSP_EVOLL               ;$059F1E |
+    LDA.B $2C                     ;$059F1E |
     SEC                           ;$059F20 |
     SBC.B $28                     ;$059F21 |
     BEQ CODE_059F38               ;$059F23 |
@@ -4247,22 +4247,22 @@ CODE_FL_059F10:
     LDA.W #$0000                  ;$059F35 |
 
 CODE_059F38:
-    STA.B DSP_ENVX                ;$059F38 |
+    STA.B $08                     ;$059F38 |
     LDA.B $28                     ;$059F3A |
     EOR.W #$FFFF                  ;$059F3C |
     INC A                         ;$059F3F |
     SEC                           ;$059F40 |
-    SBC.B DSP_ENVX                ;$059F41 |
-    STA.B DSP_MVOLL               ;$059F43 |
+    SBC.B $08                     ;$059F41 |
+    STA.B $0C                     ;$059F43 |
     LDA.B $28                     ;$059F45 |
     STA.B RAM_CommandWaitLoop     ;$059F47 |
-    LDA.B DSP_MVOLL               ;$059F49 |
+    LDA.B $0C                     ;$059F49 |
     BPL CODE_059F51               ;$059F4B |
     EOR.W #$FFFF                  ;$059F4D |
     INC A                         ;$059F50 |
 
 CODE_059F51:
-    STA.B DSP_ENVX                ;$059F51 |
+    STA.B $08                     ;$059F51 |
     CLC                           ;$059F53 |
     ADC.B $06                     ;$059F54 |
     CLC                           ;$059F56 |
@@ -4279,7 +4279,7 @@ CODE_059F51:
 CODE_059F6A:
     LDA.B RAM_CommandWaitLoop     ;$059F6A |
     SEC                           ;$059F6C |
-    SBC.B DSP_MVOLL               ;$059F6D |
+    SBC.B $0C                     ;$059F6D |
     INC A                         ;$059F6F |
     STA.B $10                     ;$059F70 |
     CLC                           ;$059F72 |
@@ -4396,8 +4396,8 @@ CODE_05A02D:
 
 CODE_JP_05A030:
     STZ.W HW_MCNT                 ;$05A030 |
-    LDA.B DSP_MVOLL               ;$05A033 |
-    STA.B DSP_ENVX                ;$05A035 |
+    LDA.B $0C                     ;$05A033 |
+    STA.B $08                     ;$05A035 |
 
 CODE_05A037:
     CLC                           ;$05A037 |
@@ -4408,7 +4408,7 @@ CODE_05A037:
     STA.W HW_MA                   ;$05A040 |
     LDA.B $28                     ;$05A043 |
     SEC                           ;$05A045 |
-    SBC.B DSP_ENVX                ;$05A046 |
+    SBC.B $08                     ;$05A046 |
     ASL A                         ;$05A048 |
     TAX                           ;$05A049 |
     LDA.L DATA16_05A27F,X         ;$05A04A |
@@ -4423,7 +4423,7 @@ CODE_05A037:
     LDA.W #$0000                  ;$05A061 |
 
 CODE_05A064:
-    STA.B $0A                     ;$05A064 |
+    STA.B Execute_AlreadyOnSNES   ;$05A064 |
     LDA.B $2A                     ;$05A066 |
     CLC                           ;$05A068 |
     ADC.W $2308                   ;$05A069 |
@@ -4433,7 +4433,7 @@ CODE_05A064:
 
 CODE_05A074:
     XBA                           ;$05A074 |
-    ORA.B $0A                     ;$05A075 |
+    ORA.B Execute_AlreadyOnSNES   ;$05A075 |
 
 CODE_05A077:
     DEC.B $12                     ;$05A077 |
@@ -4444,8 +4444,8 @@ CODE_05A07C:
     STA.W $7B80,Y                 ;$05A07C |
     INY                           ;$05A07F |
     INY                           ;$05A080 |
-    INC.B DSP_ENVX                ;$05A081 |
-    LDA.B DSP_ENVX                ;$05A083 |
+    INC.B $08                     ;$05A081 |
+    LDA.B $08                     ;$05A083 |
     CMP.B RAM_CommandWaitLoop     ;$05A085 |
     BNE CODE_05A037               ;$05A087 |
     RTS                           ;$05A089 |
@@ -4453,8 +4453,8 @@ CODE_05A07C:
 
 CODE_JP_05A08A:
     STZ.W HW_MCNT                 ;$05A08A |
-    LDA.B DSP_MVOLL               ;$05A08D |
-    STA.B DSP_ENVX                ;$05A08F |
+    LDA.B $0C                     ;$05A08D |
+    STA.B $08                     ;$05A08F |
 
 CODE_05A091:
     CLC                           ;$05A091 |
@@ -4465,7 +4465,7 @@ CODE_05A091:
     STA.W HW_MA                   ;$05A09A |
     LDA.B $28                     ;$05A09D |
     SEC                           ;$05A09F |
-    SBC.B DSP_ENVX                ;$05A0A0 |
+    SBC.B $08                     ;$05A0A0 |
     ASL A                         ;$05A0A2 |
     TAX                           ;$05A0A3 |
     LDA.L DATA16_05A27F,X         ;$05A0A4 |
@@ -4494,8 +4494,8 @@ CODE_05A0CB:
     STA.W $7B80,Y                 ;$05A0CB |
     INY                           ;$05A0CE |
     INY                           ;$05A0CF |
-    INC.B DSP_ENVX                ;$05A0D0 |
-    LDA.B DSP_ENVX                ;$05A0D2 |
+    INC.B $08                     ;$05A0D0 |
+    LDA.B $08                     ;$05A0D2 |
     CMP.B RAM_CommandWaitLoop     ;$05A0D4 |
     BNE CODE_05A091               ;$05A0D6 |
     RTS                           ;$05A0D8 |
@@ -4503,8 +4503,8 @@ CODE_05A0CB:
 
 CODE_JP_05A0D9:
     STZ.W HW_MCNT                 ;$05A0D9 |
-    LDA.B DSP_MVOLL               ;$05A0DC |
-    STA.B DSP_ENVX                ;$05A0DE |
+    LDA.B $0C                     ;$05A0DC |
+    STA.B $08                     ;$05A0DE |
 
 CODE_05A0E0:
     CLC                           ;$05A0E0 |
@@ -4515,7 +4515,7 @@ CODE_05A0E0:
     STA.W HW_MA                   ;$05A0E9 |
     LDA.B $28                     ;$05A0EC |
     SEC                           ;$05A0EE |
-    SBC.B DSP_ENVX                ;$05A0EF |
+    SBC.B $08                     ;$05A0EF |
     ASL A                         ;$05A0F1 |
     TAX                           ;$05A0F2 |
     LDA.L DATA16_05A27F,X         ;$05A0F3 |
@@ -4547,8 +4547,8 @@ CODE_05A11F:
     STA.W $7B80,Y                 ;$05A11F |
     INY                           ;$05A122 |
     INY                           ;$05A123 |
-    INC.B DSP_ENVX                ;$05A124 |
-    LDA.B DSP_ENVX                ;$05A126 |
+    INC.B $08                     ;$05A124 |
+    LDA.B $08                     ;$05A126 |
     CMP.B RAM_CommandWaitLoop     ;$05A128 |
     BNE CODE_05A0E0               ;$05A12A |
     RTS                           ;$05A12C |
@@ -4596,8 +4596,8 @@ CODE_05A167:
 
 CODE_JP_05A168:
     STZ.W HW_MCNT                 ;$05A168 |
-    LDA.B DSP_MVOLL               ;$05A16B |
-    STA.B DSP_ENVX                ;$05A16D |
+    LDA.B $0C                     ;$05A16B |
+    STA.B $08                     ;$05A16D |
 
 CODE_05A16F:
     ASL A                         ;$05A16F |
@@ -4609,9 +4609,9 @@ CODE_05A16F:
     STA.W HW_MA                   ;$05A179 |
     LDA.B $28                     ;$05A17C |
     SEC                           ;$05A17E |
-    SBC.B DSP_ENVX                ;$05A17F |
+    SBC.B $08                     ;$05A17F |
     SEC                           ;$05A181 |
-    SBC.B DSP_ENVX                ;$05A182 |
+    SBC.B $08                     ;$05A182 |
     ASL A                         ;$05A184 |
     TAX                           ;$05A185 |
     LDA.L DATA16_05A27F,X         ;$05A186 |
@@ -4626,7 +4626,7 @@ CODE_05A16F:
     LDA.W #$0000                  ;$05A19D |
 
 CODE_05A1A0:
-    STA.B $0A                     ;$05A1A0 |
+    STA.B Execute_AlreadyOnSNES   ;$05A1A0 |
     LDA.B $2A                     ;$05A1A2 |
     CLC                           ;$05A1A4 |
     ADC.W $2308                   ;$05A1A5 |
@@ -4636,7 +4636,7 @@ CODE_05A1A0:
 
 CODE_05A1B0:
     XBA                           ;$05A1B0 |
-    ORA.B $0A                     ;$05A1B1 |
+    ORA.B Execute_AlreadyOnSNES   ;$05A1B1 |
 
 CODE_05A1B3:
     DEC.B $12                     ;$05A1B3 |
@@ -4647,8 +4647,8 @@ CODE_05A1B8:
     STA.W $7B80,Y                 ;$05A1B8 |
     INY                           ;$05A1BB |
     INY                           ;$05A1BC |
-    INC.B DSP_ENVX                ;$05A1BD |
-    LDA.B DSP_ENVX                ;$05A1BF |
+    INC.B $08                     ;$05A1BD |
+    LDA.B $08                     ;$05A1BF |
     CMP.B RAM_CommandWaitLoop     ;$05A1C1 |
     BNE CODE_05A16F               ;$05A1C3 |
     RTS                           ;$05A1C5 |
@@ -4656,8 +4656,8 @@ CODE_05A1B8:
 
 CODE_JP_05A1C6:
     STZ.W HW_MCNT                 ;$05A1C6 |
-    LDA.B DSP_MVOLL               ;$05A1C9 |
-    STA.B DSP_ENVX                ;$05A1CB |
+    LDA.B $0C                     ;$05A1C9 |
+    STA.B $08                     ;$05A1CB |
 
 CODE_05A1CD:
     ASL A                         ;$05A1CD |
@@ -4669,9 +4669,9 @@ CODE_05A1CD:
     STA.W HW_MA                   ;$05A1D7 |
     LDA.B $28                     ;$05A1DA |
     SEC                           ;$05A1DC |
-    SBC.B DSP_ENVX                ;$05A1DD |
+    SBC.B $08                     ;$05A1DD |
     SEC                           ;$05A1DF |
-    SBC.B DSP_ENVX                ;$05A1E0 |
+    SBC.B $08                     ;$05A1E0 |
     ASL A                         ;$05A1E2 |
     TAX                           ;$05A1E3 |
     LDA.L DATA16_05A27F,X         ;$05A1E4 |
@@ -4700,8 +4700,8 @@ CODE_05A20B:
     STA.W $7B80,Y                 ;$05A20B |
     INY                           ;$05A20E |
     INY                           ;$05A20F |
-    INC.B DSP_ENVX                ;$05A210 |
-    LDA.B DSP_ENVX                ;$05A212 |
+    INC.B $08                     ;$05A210 |
+    LDA.B $08                     ;$05A212 |
     CMP.B RAM_CommandWaitLoop     ;$05A214 |
     BNE CODE_05A1CD               ;$05A216 |
     RTS                           ;$05A218 |
@@ -4709,8 +4709,8 @@ CODE_05A20B:
 
 CODE_JP_05A219:
     STZ.W HW_MCNT                 ;$05A219 |
-    LDA.B DSP_MVOLL               ;$05A21C |
-    STA.B DSP_ENVX                ;$05A21E |
+    LDA.B $0C                     ;$05A21C |
+    STA.B $08                     ;$05A21E |
 
 CODE_05A220:
     ASL A                         ;$05A220 |
@@ -4722,9 +4722,9 @@ CODE_05A220:
     STA.W HW_MA                   ;$05A22A |
     LDA.B $28                     ;$05A22D |
     SEC                           ;$05A22F |
-    SBC.B DSP_ENVX                ;$05A230 |
+    SBC.B $08                     ;$05A230 |
     SEC                           ;$05A232 |
-    SBC.B DSP_ENVX                ;$05A233 |
+    SBC.B $08                     ;$05A233 |
     ASL A                         ;$05A235 |
     TAX                           ;$05A236 |
     LDA.L DATA16_05A27F,X         ;$05A237 |
@@ -4756,8 +4756,8 @@ CODE_05A263:
     STA.W $7B80,Y                 ;$05A263 |
     INY                           ;$05A266 |
     INY                           ;$05A267 |
-    INC.B DSP_ENVX                ;$05A268 |
-    LDA.B DSP_ENVX                ;$05A26A |
+    INC.B $08                     ;$05A268 |
+    LDA.B $08                     ;$05A26A |
     CMP.B RAM_CommandWaitLoop     ;$05A26C |
     BNE CODE_05A220               ;$05A26E |
     RTS                           ;$05A270 |
@@ -5068,6 +5068,7 @@ CODE_05AAC7:
     LDA.W #$0020                  ;$05AAD1 |
     BRA CODE_05AB0E               ;$05AAD4 |
 
+
 CODE_05AAD6:
     LDA.W Shooting_State          ;$05AAD6 |
     BEQ CODE_05AAE0               ;$05AAD9 |
@@ -5116,6 +5117,7 @@ CODE_05AB1C:
 CODE_05AB25:
     RTL                           ;$05AB25 |
 
+
 DATA16_05AB26:
     dw $0000,$0001,$0002          ;$05AB26 |
 
@@ -5133,21 +5135,21 @@ CODE_FN_05AB2C:
     BEQ CODE_05AB7C               ;$05AB47 |
     CMP.W #$001A                  ;$05AB49 |
     BCS CODE_05AB7C               ;$05AB4C |
-    STA.B IdentifySNES            ;$05AB4E |
+    STA.B WorkRAM_Start           ;$05AB4E |
     LDA.W $7471,Y                 ;$05AB50 |
     BMI CODE_05AB7C               ;$05AB53 |
     AND.W #$00FF                  ;$05AB55 |
     BEQ CODE_05AB7C               ;$05AB58 |
     CMP.W #$001A                  ;$05AB5A |
     BCS CODE_05AB7C               ;$05AB5D |
-    STA.B DSP_P                   ;$05AB5F |
+    STA.B CompressedDataAddr      ;$05AB5F |
     LDA.W Current_SubGame         ;$05AB61 |
     CMP.W #$0005                  ;$05AB64 |
     BNE CODE_05AB77               ;$05AB67 |
-    LDA.B IdentifySNES            ;$05AB69 |
+    LDA.B WorkRAM_Start           ;$05AB69 |
     CMP.W #$0014                  ;$05AB6B |
     BCC CODE_05AB7C               ;$05AB6E |
-    LDA.B DSP_P                   ;$05AB70 |
+    LDA.B CompressedDataAddr      ;$05AB70 |
     CMP.W #$0014                  ;$05AB72 |
     BCC CODE_05AB7C               ;$05AB75 |
 
@@ -5176,7 +5178,7 @@ CODE_FL_05AB81:
 CODE_05AB94:
     TAY                           ;$05AB94 |
     LDA.B [SNES_WaitForCommand_waitForMessage],Y;$05AB95 |
-    STA.B IdentifySNES            ;$05AB97 |
+    STA.B WorkRAM_Start           ;$05AB97 |
     AND.W #$00FF                  ;$05AB99 |
     BNE CODE_05ABA0               ;$05AB9C |
     BEQ CODE_05AB94               ;$05AB9E |
@@ -5184,15 +5186,15 @@ CODE_05AB94:
 CODE_05ABA0:
     CMP.W #$00FF                  ;$05ABA0 |
     BEQ CODE_05ABC7               ;$05ABA3 |
-    STA.B DSP_P                   ;$05ABA5 |
+    STA.B CompressedDataAddr      ;$05ABA5 |
     INY                           ;$05ABA7 |
     INY                           ;$05ABA8 |
     TYA                           ;$05ABA9 |
     XBA                           ;$05ABAA |
-    ORA.B DSP_P                   ;$05ABAB |
+    ORA.B CompressedDataAddr      ;$05ABAB |
     TXY                           ;$05ABAD |
     STA.W $7417,Y                 ;$05ABAE |
-    LDA.B IdentifySNES            ;$05ABB1 |
+    LDA.B WorkRAM_Start           ;$05ABB1 |
     XBA                           ;$05ABB3 |
     AND.W #$00FF                  ;$05ABB4 |
     CMP.W #$00FF                  ;$05ABB7 |
@@ -5202,6 +5204,7 @@ CODE_05ABA0:
 
 CODE_05ABBE:
     RTL                           ;$05ABBE |
+
 
 CODE_05ABBF:
     STA.W $7417,Y                 ;$05ABBF |
@@ -5235,6 +5238,7 @@ CODE_FL_05ABDA:
     STA.W $7435                   ;$05ABEF |
     BRA CODE_05AC0D               ;$05ABF2 |
 
+
 CODE_05ABF4:
     STZ.W $7435                   ;$05ABF4 |
     JSL.L CODE_FL_05AC69          ;$05ABF7 |
@@ -5251,6 +5255,7 @@ CODE_05ABFB:
 CODE_05AC0D:
     RTL                           ;$05AC0D |
 
+
 CODE_FL_05AC0E:
     STA.B SNES_WaitForCommand_waitForMessage;$05AC0E |
     LDA.W #$0005                  ;$05AC10 |
@@ -5266,7 +5271,7 @@ CODE_FL_05AC0E:
 CODE_05AC21:
     TAY                           ;$05AC21 |
     LDA.B [SNES_WaitForCommand_waitForMessage],Y;$05AC22 |
-    STA.B IdentifySNES            ;$05AC24 |
+    STA.B WorkRAM_Start           ;$05AC24 |
     AND.W #$00FF                  ;$05AC26 |
     BNE CODE_05AC2D               ;$05AC29 |
     BEQ CODE_05AC21               ;$05AC2B |
@@ -5274,19 +5279,19 @@ CODE_05AC21:
 CODE_05AC2D:
     CMP.W #$00FF                  ;$05AC2D |
     BEQ CODE_05AC50               ;$05AC30 |
-    STA.B DSP_P                   ;$05AC32 |
+    STA.B CompressedDataAddr      ;$05AC32 |
     INY                           ;$05AC34 |
     INY                           ;$05AC35 |
     TYA                           ;$05AC36 |
     XBA                           ;$05AC37 |
-    ORA.B DSP_P                   ;$05AC38 |
+    ORA.B CompressedDataAddr      ;$05AC38 |
     TXY                           ;$05AC3A |
     STA.W $7427,Y                 ;$05AC3B |
-    LDA.B IdentifySNES            ;$05AC3E |
+    LDA.B WorkRAM_Start           ;$05AC3E |
     XBA                           ;$05AC40 |
     AND.W #$00FF                  ;$05AC41 |
     ORA.W #$FF00                  ;$05AC44 |
-    LDX.B DSP_P                   ;$05AC47 |
+    LDX.B CompressedDataAddr      ;$05AC47 |
     SEC                           ;$05AC49 |
     RTL                           ;$05AC4A |
 
@@ -5336,8 +5341,8 @@ CODE_05AC8F:
     RTL                           ;$05AC9B |
 
 CODE_FL_05AC9C:
-    STA.B IdentifySNES            ;$05AC9C |
-    STX.B DSP_P                   ;$05AC9E |
+    STA.B WorkRAM_Start           ;$05AC9C |
+    STX.B CompressedDataAddr      ;$05AC9E |
     LDA.W #$0000                  ;$05ACA0 |
     JSL.L CODE_FL_05AC5F          ;$05ACA3 |
     CPX.W #$001E                  ;$05ACA7 |
@@ -5348,11 +5353,11 @@ CODE_FL_05AC9C:
     STA.W KirbyAbilityTempPanelIndex;$05ACB5 |
     LDA.L DATA16_05ACF1,X         ;$05ACB8 |
     BPL CODE_05ACC0               ;$05ACBC |
-    LDA.B IdentifySNES            ;$05ACBE |
+    LDA.B WorkRAM_Start           ;$05ACBE |
 
 CODE_05ACC0:
     STA.W KirbyAbilityTempPanelTimer;$05ACC0 |
-    LDA.B DSP_P                   ;$05ACC3 |
+    LDA.B CompressedDataAddr      ;$05ACC3 |
     BEQ CODE_05ACD0               ;$05ACC5 |
     LDA.W KirbyAbilityTempPanelTimer;$05ACC7 |
     ORA.W #$8000                  ;$05ACCA |
@@ -5502,11 +5507,11 @@ CODE_05AE8A:
     STA.W Obj_XPosition,Y         ;$05AE91 |
     LDA.W $76F1,X                 ;$05AE94 |
     STA.W Obj_VAR2,Y              ;$05AE97 |
-    LDA.W #$A6FB                  ;$05AE9A |
+    LDA.W #CODE_FL_00A6FB                  ;$05AE9A |
     STA.W Obj_TickLoopCallback,Y  ;$05AE9D |
     LDA.W #$5D60                  ;$05AEA0 |
     LDX.W #$00C5                  ;$05AEA3 |
-    JSL.L CODE_FL_00E1CC          ;$05AEA6 |
+    JSL.L SetObjSpriteMap          ;$05AEA6 |
     LDA.W #$00C0                  ;$05AEAA |
     STA.W Obj_ZLayer,Y            ;$05AEAD |
     LDA.W #$AEF7                  ;$05AEB0 |
@@ -5524,7 +5529,7 @@ CODE_05AE8A:
     STA.W Obj_DrawCallback,Y      ;$05AED8 |
     LDA.W #$9AEA                  ;$05AEDB |
     LDX.W #$00C5                  ;$05AEDE |
-    JSL.L CODE_FL_00E1CC          ;$05AEE1 |
+    JSL.L SetObjSpriteMap          ;$05AEE1 |
     LDA.W #$012A                  ;$05AEE5 |
     JSL.L CODE_FL_00E169          ;$05AEE8 |
     LDA.W #$012B                  ;$05AEEC |
@@ -5552,7 +5557,7 @@ CODE_05AF08:
     STA.W Obj_ZLayer,Y            ;$05AF20 |
     LDA.W #$5D0C                  ;$05AF23 |
     LDX.W #$00C5                  ;$05AF26 |
-    JSL.L CODE_FL_00E1CC          ;$05AF29 |
+    JSL.L SetObjSpriteMap          ;$05AF29 |
     LDA.W #$FE00                  ;$05AF2D |
     JSL.L CODE_FL_00E4F2          ;$05AF30 |
     LDX.W Obj_VAR2,Y              ;$05AF34 |
@@ -5581,7 +5586,7 @@ CODE_05AF60:
     db $79,$AF,$EA,$AF            ;$05AF75 |
     LDA.W #$5E80                  ;$05AF79 |
     LDX.W #$00C5                  ;$05AF7C |
-    JSL.L CODE_FL_00E1CC          ;$05AF7F |
+    JSL.L SetObjSpriteMap          ;$05AF7F |
     LDA.W #$00C0                  ;$05AF83 |
     STA.W Obj_ZLayer,Y            ;$05AF86 |
     LDA.W #$0004                  ;$05AF89 |
@@ -5618,7 +5623,7 @@ DATA8_05AF9A:
     JML.L DestroyUsedObject       ;$05AFE6 |
     LDA.W #$5E98                  ;$05AFEA |
     LDX.W #$00C5                  ;$05AFED |
-    JSL.L CODE_FL_00E1CC          ;$05AFF0 |
+    JSL.L SetObjSpriteMap          ;$05AFF0 |
     LDA.W #$00C0                  ;$05AFF4 |
     STA.W Obj_ZLayer,Y            ;$05AFF7 |
     LDA.W #$0004                  ;$05AFFA |
@@ -5677,7 +5682,7 @@ CODE_05B075:
     JSL.L CODE_FL_00E1B7          ;$05B08B |
     LDA.W #$5C74                  ;$05B08F |
     LDX.W #$00C5                  ;$05B092 |
-    JSL.L CODE_FL_00E1CC          ;$05B095 |
+    JSL.L SetObjSpriteMap          ;$05B095 |
     LDA.W #$00C0                  ;$05B099 |
     STA.W Obj_ZLayer,Y            ;$05B09C |
 
@@ -5690,7 +5695,7 @@ CODE_05B09F:
     STA.W Obj_DrawCallback,Y      ;$05B0AE |
     LDA.W #$9AEA                  ;$05B0B1 |
     LDX.W #$00C5                  ;$05B0B4 |
-    JSL.L CODE_FL_00E1CC          ;$05B0B7 |
+    JSL.L SetObjSpriteMap          ;$05B0B7 |
     JSL.L CODE_FL_00E1BF          ;$05B0BB |
     JSL.L CODE_FL_00E465          ;$05B0BF |
     LDA.W #$0211                  ;$05B0C3 |
@@ -5710,7 +5715,7 @@ CODE_FN_05B0CE:
     STA.W Obj_YSpeed,Y            ;$05B0E5 |
     RTS                           ;$05B0E8 |
     LDX.W Obj_VAR0,Y              ;$05B0E9 |
-    LDA.W Obj_Table623C,X         ;$05B0EC |
+    LDA.W Obj_Category,X          ;$05B0EC |
     BMI CODE_05B0F6               ;$05B0EF |
     LDA.W Obj_VAR2,X              ;$05B0F1 |
     BPL CODE_05B0FB               ;$05B0F4 |
@@ -5803,7 +5808,7 @@ CODE_JP_05B19F:
     STA.W Obj_ZLayer,Y            ;$05B1B0 |
     LDA.W #$5DF8                  ;$05B1B3 |
     LDX.W #$00C5                  ;$05B1B6 |
-    JSL.L CODE_FL_00E1CC          ;$05B1B9 |
+    JSL.L SetObjSpriteMap          ;$05B1B9 |
     JSL.L CODE_FL_00E091          ;$05B1BD |
     JML.L DestroyUsedObject       ;$05B1C1 |
 
@@ -5814,7 +5819,7 @@ CODE_05B1C5:
     STA.W Obj_ZLayer,Y            ;$05B1D0 |
     LDA.W #$5E3A                  ;$05B1D3 |
     LDX.W #$00C5                  ;$05B1D6 |
-    JSL.L CODE_FL_00E1CC          ;$05B1D9 |
+    JSL.L SetObjSpriteMap          ;$05B1D9 |
     LDA.W #$A87F                  ;$05B1DD |
     STA.W Obj_TickLoopCallback,Y  ;$05B1E0 |
     LDA.W #$B2C0                  ;$05B1E3 |
@@ -5900,7 +5905,7 @@ CODE_05B2D1:
 CODE_05B2D6:
     LDA.W #$9AEA                  ;$05B2D6 |
     LDX.W #$00C5                  ;$05B2D9 |
-    JSL.L CODE_FL_00E1CC          ;$05B2DC |
+    JSL.L SetObjSpriteMap          ;$05B2DC |
     LDA.W #$00C0                  ;$05B2E0 |
     STA.W Obj_ZLayer,Y            ;$05B2E3 |
     LDA.W #$000E                  ;$05B2E6 |
@@ -5946,10 +5951,10 @@ CODE_05B342:
     XBA                           ;$05B342 |
     ASL A                         ;$05B343 |
     ASL A                         ;$05B344 |
-    STA.B IdentifySNES            ;$05B345 |
+    STA.B WorkRAM_Start           ;$05B345 |
     LDA.W #$4400                  ;$05B347 |
     SEC                           ;$05B34A |
-    SBC.B IdentifySNES            ;$05B34B |
+    SBC.B WorkRAM_Start           ;$05B34B |
     LDX.W #$0014                  ;$05B34D |
     JSL.L CODE_FL_059CC6          ;$05B350 |
     LDX.W Obj_VAR1,Y              ;$05B354 |
@@ -5975,8 +5980,8 @@ CODE_05B374:
 CODE_05B379:
     LDX.W Obj_VAR0,Y              ;$05B379 |
     LDA.L DATA16_05B421,X         ;$05B37C |
-    ORA.W $7366                   ;$05B380 |
-    STA.W $7366                   ;$05B383 |
+    ORA.W Screen_Shake            ;$05B380 |
+    STA.W Screen_Shake            ;$05B383 |
     LDA.L DATA16_05B461,X         ;$05B386 |
     STA.W Obj_VAR1,Y              ;$05B38A |
     LDA.W #$B39D                  ;$05B38D |
@@ -5995,16 +6000,16 @@ CODE_05B397:
     STA.B $16                     ;$05B3AF |
     STA.B $1A                     ;$05B3B1 |
     LDA.L DATA16_05B421,X         ;$05B3B3 |
-    AND.W $7366                   ;$05B3B7 |
+    AND.W Screen_Shake            ;$05B3B7 |
     BEQ CODE_05B3C2               ;$05B3BA |
     JSR.W (DATA16_05B411,X)       ;$05B3BC |
     BCS CODE_05B3C2               ;$05B3BF |
     RTL                           ;$05B3C1 |
 
 CODE_05B3C2:
-    LDA.W $7366                   ;$05B3C2 |
+    LDA.W Screen_Shake            ;$05B3C2 |
     AND.L DATA16_05B431,X         ;$05B3C5 |
-    STA.W $7366                   ;$05B3C9 |
+    STA.W Screen_Shake            ;$05B3C9 |
     STZ.W $305B                   ;$05B3CC |
     STZ.W $305D                   ;$05B3CF |
     LDX.B $39                     ;$05B3D2 |
@@ -6147,7 +6152,7 @@ CODE_05B5B3:
     CMP.W Obj_VAR3,Y              ;$05B5D4 |
     BCC CODE_05B5B3               ;$05B5D7 |
     LDX.W #$0007                  ;$05B5D9 |
-    JSL.L DisableHdmaChannel      ;$05B5DC |
+    JSL.L DisableHDMAChannel      ;$05B5DC |
     JSL.L CODE_FL_059DC1          ;$05B5E0 |
     LDA.W #$FFFF                  ;$05B5E4 |
     STA.W HDMA_Source_Index       ;$05B5E7 |
@@ -6194,7 +6199,7 @@ CODE_05B62B:
     JSL.L CODE_FL_05E633          ;$05B642 |
     LDA.W #$9AEA                  ;$05B646 |
     LDX.W #$00C5                  ;$05B649 |
-    JSL.L CODE_FL_00E1CC          ;$05B64C |
+    JSL.L SetObjSpriteMap          ;$05B64C |
     LDA.W #$0400                  ;$05B650 |
     STA.W Obj_XSpeed,Y            ;$05B653 |
     LDA.W #$A788                  ;$05B656 |
@@ -6216,7 +6221,7 @@ CODE_05B675:
     JSL.L CODE_FL_05E604          ;$05B685 |
     LDA.W #$9AEA                  ;$05B689 |
     LDX.W #$00C5                  ;$05B68C |
-    JSL.L CODE_FL_00E1CC          ;$05B68F |
+    JSL.L SetObjSpriteMap          ;$05B68F |
     LDA.W #$0800                  ;$05B693 |
     STA.W Obj_XSpeed,Y            ;$05B696 |
     LDA.W #$A788                  ;$05B699 |
@@ -6243,8 +6248,8 @@ CODE_05B6B8:
     STA.W Obj_YSpeed,Y            ;$05B6D8 |
     LDA.W #$9AEA                  ;$05B6DB |
     LDX.W #$00C5                  ;$05B6DE |
-    JSL.L CODE_FL_00E1CC          ;$05B6E1 |
-    LDA.W #$A6F1                  ;$05B6E5 |
+    JSL.L SetObjSpriteMap          ;$05B6E1 |
+    LDA.W #CODE_FL_00A6F1                  ;$05B6E5 |
     STA.W Obj_TickLoopCallback,Y  ;$05B6E8 |
     JSL.L CODE_FL_00E0AF          ;$05B6EB |
     JML.L DestroyUsedObject       ;$05B6EF |
@@ -6271,7 +6276,7 @@ CODE_05B73B:
     STA.W Obj_ZLayer,Y            ;$05B743 |
     LDA.W #$9AEA                  ;$05B746 |
     LDX.W #$00C5                  ;$05B749 |
-    JSL.L CODE_FL_00E1CC          ;$05B74C |
+    JSL.L SetObjSpriteMap          ;$05B74C |
     LDA.W #$0200                  ;$05B750 |
     STA.W Obj_XSpeed,Y            ;$05B753 |
     LDA.W #$A788                  ;$05B756 |
@@ -6287,7 +6292,7 @@ CODE_05B76E:
     STA.W Obj_ZLayer,Y            ;$05B771 |
     LDA.W #$9AEA                  ;$05B774 |
     LDX.W #$00C5                  ;$05B777 |
-    JSL.L CODE_FL_00E1CC          ;$05B77A |
+    JSL.L SetObjSpriteMap          ;$05B77A |
     LDA.W Obj_VAR0,Y              ;$05B77E |
     AND.W #$0003                  ;$05B781 |
     ASL A                         ;$05B784 |
@@ -6318,7 +6323,7 @@ CODE_05B7B5:
     STA.W Obj_ZLayer,Y            ;$05B7B8 |
     LDA.W #$9AEA                  ;$05B7BB |
     LDX.W #$00C5                  ;$05B7BE |
-    JSL.L CODE_FL_00E1CC          ;$05B7C1 |
+    JSL.L SetObjSpriteMap          ;$05B7C1 |
     LDA.W Obj_VAR0,Y              ;$05B7C5 |
     AND.W #$0003                  ;$05B7C8 |
     ASL A                         ;$05B7CB |
@@ -6368,7 +6373,7 @@ CODE_05B838:
     STA.W Obj_ZLayer,Y            ;$05B83B |
     LDA.W #$9AEA                  ;$05B83E |
     LDX.W #$00C5                  ;$05B841 |
-    JSL.L CODE_FL_00E1CC          ;$05B844 |
+    JSL.L SetObjSpriteMap          ;$05B844 |
     LDA.W Obj_VAR0,Y              ;$05B848 |
     AND.W #$0003                  ;$05B84B |
     ASL A                         ;$05B84E |
@@ -6416,8 +6421,8 @@ CODE_05B8A6:
     STA.W Obj_ZLayer,Y            ;$05B8BC |
     LDA.W #$9AEA                  ;$05B8BF |
     LDX.W #$00C5                  ;$05B8C2 |
-    JSL.L CODE_FL_00E1CC          ;$05B8C5 |
-    LDA.W #$A6F1                  ;$05B8C9 |
+    JSL.L SetObjSpriteMap          ;$05B8C5 |
+    LDA.W #CODE_FL_00A6F1                  ;$05B8C9 |
     STA.W Obj_TickLoopCallback,Y  ;$05B8CC |
     LDA.W #$0008                  ;$05B8CF |
     JSL.L CallRNG_ModA            ;$05B8D2 |
@@ -6559,7 +6564,7 @@ CODE_05BA43:
     STA.W Obj_ZLayer,Y            ;$05BA46 |
     LDA.W #$9AEA                  ;$05BA49 |
     LDX.W #$00C5                  ;$05BA4C |
-    JSL.L CODE_FL_00E1CC          ;$05BA4F |
+    JSL.L SetObjSpriteMap          ;$05BA4F |
     LDA.W #$0210                  ;$05BA53 |
     JSL.L CODE_FL_00E169          ;$05BA56 |
     JML.L DestroyUsedObject       ;$05BA5A |
@@ -6591,8 +6596,8 @@ CODE_05BA7C:
     STA.W Obj_ZLayer,Y            ;$05BA8E |
     LDA.W #$9AEA                  ;$05BA91 |
     LDX.W #$00C5                  ;$05BA94 |
-    JSL.L CODE_FL_00E1CC          ;$05BA97 |
-    LDA.W #$A6F1                  ;$05BA9B |
+    JSL.L SetObjSpriteMap          ;$05BA97 |
+    LDA.W #CODE_FL_00A6F1                  ;$05BA9B |
     STA.W Obj_TickLoopCallback,Y  ;$05BA9E |
     LDA.W #$0222                  ;$05BAA1 |
     JSL.L CODE_FL_00E169          ;$05BAA4 |
@@ -6622,7 +6627,7 @@ CODE_05BAFA:
     STA.W Obj_ZLayer,Y            ;$05BB08 |
     LDA.W #$9AEA                  ;$05BB0B |
     LDX.W #$00C5                  ;$05BB0E |
-    JSL.L CODE_FL_00E1CC          ;$05BB11 |
+    JSL.L SetObjSpriteMap          ;$05BB11 |
     LDA.W #$0222                  ;$05BB15 |
     JSL.L CODE_FL_00E169          ;$05BB18 |
     LDA.W #$0223                  ;$05BB1C |
@@ -6639,7 +6644,7 @@ CODE_05BB2E:
     STA.W Obj_ZLayer,Y            ;$05BB3C |
     LDA.W #$9AEA                  ;$05BB3F |
     LDX.W #$00C5                  ;$05BB42 |
-    JSL.L CODE_FL_00E1CC          ;$05BB45 |
+    JSL.L SetObjSpriteMap          ;$05BB45 |
     LDA.W #$022A                  ;$05BB49 |
     JSL.L CODE_FL_00E169          ;$05BB4C |
     LDA.W #$022B                  ;$05BB50 |
@@ -6668,7 +6673,7 @@ CODE_JP_05BB87:
     STA.W Obj_ZLayer,Y            ;$05BB8A |
     LDA.W #$9AEA                  ;$05BB8D |
     LDX.W #$00C5                  ;$05BB90 |
-    JSL.L CODE_FL_00E1CC          ;$05BB93 |
+    JSL.L SetObjSpriteMap          ;$05BB93 |
     LDA.W #$0226                  ;$05BB97 |
     JSL.L CODE_FL_00E169          ;$05BB9A |
     LDA.W #$022A                  ;$05BB9E |
@@ -6683,7 +6688,7 @@ DATA16_05BBB0:
 
 CODE_05BBBE:
     JSL.L CODE_FL_05E5D2          ;$05BBBE |
-    LDA.L DATA8_038081,X          ;$05BBC2 |
+    LDA.L DATA16_038081,X         ;$05BBC2 |
     STA.W Obj_DrawCallback,Y      ;$05BBC6 |
     LDA.W Obj_VAR0,Y              ;$05BBC9 |
     JSL.L CODE_FL_05E645          ;$05BBCC |
@@ -6703,7 +6708,7 @@ CODE_05BBBE:
 CODE_05BBF1:
     LDA.W #$5D0C                  ;$05BBF1 |
     LDX.W #$00C5                  ;$05BBF4 |
-    JSL.L CODE_FL_00E1CC          ;$05BBF7 |
+    JSL.L SetObjSpriteMap          ;$05BBF7 |
     LDA.W #$00C0                  ;$05BBFB |
     STA.W Obj_ZLayer,Y            ;$05BBFE |
     LDA.W #$0200                  ;$05BC01 |
@@ -6722,7 +6727,7 @@ CODE_05BC1A:
     STA.W Obj_ZLayer,Y            ;$05BC27 |
     LDA.W #$9AEA                  ;$05BC2A |
     LDX.W #$00C5                  ;$05BC2D |
-    JSL.L CODE_FL_00E1CC          ;$05BC30 |
+    JSL.L SetObjSpriteMap          ;$05BC30 |
     LDA.W #$0100                  ;$05BC34 |
     STA.W Obj_XSpeed,Y            ;$05BC37 |
     LDA.W #$032A                  ;$05BC3A |
@@ -6758,7 +6763,7 @@ CODE_05BC75:
     STA.W Obj_ZLayer,Y            ;$05BC86 |
     LDA.W #$9AEA                  ;$05BC89 |
     LDX.W #$00C5                  ;$05BC8C |
-    JSL.L CODE_FL_00E1CC          ;$05BC8F |
+    JSL.L SetObjSpriteMap          ;$05BC8F |
     LDA.W #$A788                  ;$05BC93 |
     STA.W Obj_TickLoopCallback,Y  ;$05BC96 |
     JSL.L CODE_FL_00E0EB          ;$05BC99 |
@@ -6813,7 +6818,7 @@ CODE_05BCFB:
     STA.W Obj_ZLayer,Y            ;$05BD16 |
     LDA.W #$9AEA                  ;$05BD19 |
     LDX.W #$00C5                  ;$05BD1C |
-    JSL.L CODE_FL_00E1CC          ;$05BD1F |
+    JSL.L SetObjSpriteMap          ;$05BD1F |
     LDA.W #$AB84                  ;$05BD23 |
     STA.W Obj_DrawCallback,Y      ;$05BD26 |
     LDA.W #$A788                  ;$05BD29 |
@@ -6881,7 +6886,7 @@ CODE_05BDCA:
     STA.W Obj_ZLayer,Y            ;$05BDDF |
     LDA.W #$9BB2                  ;$05BDE2 |
     LDX.W #$00C5                  ;$05BDE5 |
-    JSL.L CODE_FL_00E1CC          ;$05BDE8 |
+    JSL.L SetObjSpriteMap          ;$05BDE8 |
     LDA.W #$A788                  ;$05BDEC |
     STA.W Obj_TickLoopCallback,Y  ;$05BDEF |
     LDA.W Obj_VAR1,Y              ;$05BDF2 |
@@ -6936,7 +6941,7 @@ CODE_05BE61:
     STA.W Obj_ZLayer,Y            ;$05BE88 |
     LDA.W #$9BB2                  ;$05BE8B |
     LDX.W #$00C5                  ;$05BE8E |
-    JSL.L CODE_FL_00E1CC          ;$05BE91 |
+    JSL.L SetObjSpriteMap          ;$05BE91 |
     JSL.L CODE_FL_00E09D          ;$05BE95 |
     JML.L DestroyUsedObject       ;$05BE99 |
 
@@ -6961,25 +6966,25 @@ DATA16_05BEAF:
     ASL A                         ;$05BEBC |
     TAX                           ;$05BEBD |
     LDA.L DATA16_05BEAB,X         ;$05BEBE |
-    STA.B IdentifySNES            ;$05BEC2 |
+    STA.B WorkRAM_Start           ;$05BEC2 |
     LDA.L DATA16_05BEAF,X         ;$05BEC4 |
-    STA.B DSP_P                   ;$05BEC8 |
+    STA.B CompressedDataAddr      ;$05BEC8 |
     LDA.L DATA16_05BEA7,X         ;$05BECA |
     JSL.L CallRNG_ModA            ;$05BECE |
     SEC                           ;$05BED2 |
-    SBC.B IdentifySNES            ;$05BED3 |
+    SBC.B WorkRAM_Start           ;$05BED3 |
     CLC                           ;$05BED5 |
     ADC.W Obj_XPosition,Y         ;$05BED6 |
     STA.W Obj_XPosition,Y         ;$05BED9 |
     LDA.W Obj_YPosition,Y         ;$05BEDC |
     CLC                           ;$05BEDF |
-    ADC.B DSP_P                   ;$05BEE0 |
+    ADC.B CompressedDataAddr      ;$05BEE0 |
     STA.W Obj_YPosition,Y         ;$05BEE2 |
     LDA.W #$00C0                  ;$05BEE5 |
     STA.W Obj_ZLayer,Y            ;$05BEE8 |
     LDA.W #$9AEA                  ;$05BEEB |
     LDX.W #$00C5                  ;$05BEEE |
-    JSL.L CODE_FL_00E1CC          ;$05BEF1 |
+    JSL.L SetObjSpriteMap          ;$05BEF1 |
     LDA.W #$F800                  ;$05BEF5 |
     STA.W Obj_YSpeed,Y            ;$05BEF8 |
     LDA.W #$A788                  ;$05BEFB |
@@ -7003,7 +7008,7 @@ CODE_05BF1A:
     STA.W Obj_ZLayer,Y            ;$05BF28 |
     LDA.W #$9AEA                  ;$05BF2B |
     LDX.W #$00C5                  ;$05BF2E |
-    JSL.L CODE_FL_00E1CC          ;$05BF31 |
+    JSL.L SetObjSpriteMap          ;$05BF31 |
     LDA.W #$F800                  ;$05BF35 |
     STA.W Obj_YSpeed,Y            ;$05BF38 |
     LDA.W #$A788                  ;$05BF3B |
@@ -7029,7 +7034,7 @@ CODE_05BF5F:
     STA.W Obj_ZLayer,Y            ;$05BF70 |
     LDA.W #$9AEA                  ;$05BF73 |
     LDX.W #$00C5                  ;$05BF76 |
-    JSL.L CODE_FL_00E1CC          ;$05BF79 |
+    JSL.L SetObjSpriteMap          ;$05BF79 |
     LDA.W #$FE00                  ;$05BF7D |
     STA.W Obj_YSpeed,Y            ;$05BF80 |
     LDA.W #$A788                  ;$05BF83 |
@@ -7074,8 +7079,8 @@ CODE_05BFD5:
     STA.W Obj_ZLayer,Y            ;$05BFDC |
     LDA.W #$9BB2                  ;$05BFDF |
     LDX.W #$00C5                  ;$05BFE2 |
-    JSL.L CODE_FL_00E1CC          ;$05BFE5 |
-    LDA.W #$A6F1                  ;$05BFE9 |
+    JSL.L SetObjSpriteMap          ;$05BFE5 |
+    LDA.W #CODE_FL_00A6F1                  ;$05BFE9 |
     STA.W Obj_TickLoopCallback,Y  ;$05BFEC |
     LDX.W Obj_VAR0,Y              ;$05BFEF |
     JMP.W (PTR16_05BFF5,X)        ;$05BFF2 |
@@ -7126,7 +7131,7 @@ CODE_05C067:
     STA.W Obj_ZLayer,Y            ;$05C06E |
     LDA.W #$9BB2                  ;$05C071 |
     LDX.W #$00C5                  ;$05C074 |
-    JSL.L CODE_FL_00E1CC          ;$05C077 |
+    JSL.L SetObjSpriteMap          ;$05C077 |
     LDA.W #$A788                  ;$05C07B |
     STA.W Obj_TickLoopCallback,Y  ;$05C07E |
     LDA.W #$0112                  ;$05C081 |
@@ -7154,7 +7159,7 @@ CODE_05C0AF:
     STA.W Obj_TickLoopCallback,Y  ;$05C0C5 |
     LDA.W #$9AEA                  ;$05C0C8 |
     LDX.W #$00C5                  ;$05C0CB |
-    JSL.L CODE_FL_00E1CC          ;$05C0CE |
+    JSL.L SetObjSpriteMap          ;$05C0CE |
     JSL.L CODE_FL_00E0A3          ;$05C0D2 |
     JML.L DestroyUsedObject       ;$05C0D6 |
 
@@ -7167,7 +7172,7 @@ CODE_05C0DA:
     STA.W Obj_ZLayer,Y            ;$05C0EB |
     LDA.W #$9AEA                  ;$05C0EE |
     LDX.W #$00C5                  ;$05C0F1 |
-    JSL.L CODE_FL_00E1CC          ;$05C0F4 |
+    JSL.L SetObjSpriteMap          ;$05C0F4 |
     LDA.W #$FE00                  ;$05C0F8 |
     STA.W Obj_YSpeed,Y            ;$05C0FB |
     LDA.W #$A788                  ;$05C0FE |
@@ -7186,7 +7191,7 @@ CODE_05C11D:
     STA.W Obj_ZLayer,Y            ;$05C124 |
     LDA.W #$9AEA                  ;$05C127 |
     LDX.W #$00C5                  ;$05C12A |
-    JSL.L CODE_FL_00E1CC          ;$05C12D |
+    JSL.L SetObjSpriteMap          ;$05C12D |
     LDA.W #$A788                  ;$05C131 |
     STA.W Obj_TickLoopCallback,Y  ;$05C134 |
     LDX.W Obj_VAR0,Y              ;$05C137 |
@@ -7484,7 +7489,7 @@ CODE_05C4DC:
     JSL.L CODE_FL_05E5D2          ;$05C4DC |
     LDA.W Obj_VAR0,Y              ;$05C4E0 |
     JSL.L CODE_FL_05E645          ;$05C4E3 |
-    LDA.W #$A6F1                  ;$05C4E7 |
+    LDA.W #CODE_FL_00A6F1                  ;$05C4E7 |
     STA.W Obj_TickLoopCallback,Y  ;$05C4EA |
     LDA.W Obj_VAR3,Y              ;$05C4ED |
     CMP.W #$8000                  ;$05C4F0 |
@@ -7545,7 +7550,7 @@ DATA16_05C567:
     dw $B3E9,$B4CA                ;$05C567 |
 
 CODE_05C56B:
-    LDA.W #$A6F1                  ;$05C56B |
+    LDA.W #CODE_FL_00A6F1                  ;$05C56B |
     STA.W Obj_TickLoopCallback,Y  ;$05C56E |
     LDX.W Obj_VAR2,Y              ;$05C571 |
     LDA.W $76AF,X                 ;$05C574 |
@@ -7558,7 +7563,7 @@ CODE_05C56B:
     JML.L DestroyUsedObject       ;$05C588 |
 
 CODE_05C58C:
-    LDA.W #$A6F1                  ;$05C58C |
+    LDA.W #CODE_FL_00A6F1                  ;$05C58C |
     STA.W Obj_TickLoopCallback,Y  ;$05C58F |
     LDA.W #$C5C2                  ;$05C592 |
     LDX.W #$0005                  ;$05C595 |
@@ -7705,7 +7710,7 @@ CODE_05C6B2:
     STA.W Obj_ZLayer,Y            ;$05C6C6 |
     LDA.W #$5E02                  ;$05C6C9 |
     LDX.W #$00C5                  ;$05C6CC |
-    JSL.L CODE_FL_00E1CC          ;$05C6CF |
+    JSL.L SetObjSpriteMap          ;$05C6CF |
     LDA.W #$0008                  ;$05C6D3 |
     JSL.L CallRNG_ModA            ;$05C6D6 |
     ASL A                         ;$05C6DA |
@@ -7713,7 +7718,7 @@ CODE_05C6B2:
     LDA.W #$C720                  ;$05C6DE |
     LDX.W #$0005                  ;$05C6E1 |
     JSL.L CODE_FL_00E1B7          ;$05C6E4 |
-    LDA.W #$A6F1                  ;$05C6E8 |
+    LDA.W #CODE_FL_00A6F1                  ;$05C6E8 |
     STA.W Obj_TickLoopCallback,Y  ;$05C6EB |
     LDA.W #$0008                  ;$05C6EE |
     JSL.L CallRNG_ModA            ;$05C6F1 |
@@ -7754,8 +7759,8 @@ CODE_05C731:
     STA.W Obj_ZLayer,Y            ;$05C749 |
     LDA.W #$5D78                  ;$05C74C |
     LDX.W #$00C5                  ;$05C74F |
-    JSL.L CODE_FL_00E1CC          ;$05C752 |
-    LDA.W #$A6F1                  ;$05C756 |
+    JSL.L SetObjSpriteMap          ;$05C752 |
+    LDA.W #CODE_FL_00A6F1                  ;$05C756 |
     STA.W Obj_TickLoopCallback,Y  ;$05C759 |
     LDA.W #$0800                  ;$05C75C |
     STA.W Obj_YSpeed,Y            ;$05C75F |
@@ -7775,13 +7780,13 @@ CODE_05C731:
 CODE_05C78D:
     JSL.L CODE_FL_05E5D2          ;$05C78D |
     LDA.W $36FA,X                 ;$05C791 |
-    STA.B IdentifySNES            ;$05C794 |
+    STA.B WorkRAM_Start           ;$05C794 |
     LDA.W $36F6,X                 ;$05C796 |
     ASL A                         ;$05C799 |
     TAX                           ;$05C79A |
     LDA.L DATA8_05C837,X          ;$05C79B |
     CLC                           ;$05C79F |
-    ADC.B IdentifySNES            ;$05C7A0 |
+    ADC.B WorkRAM_Start           ;$05C7A0 |
     STA.W Obj_VAR1,Y              ;$05C7A2 |
     LDX.W #$0300                  ;$05C7A5 |
     JSL.L CODE_FL_059CC6          ;$05C7A8 |
@@ -7790,7 +7795,7 @@ CODE_05C78D:
     STA.W Obj_YSpeed,Y            ;$05C7B0 |
     LDA.W #$0040                  ;$05C7B3 |
     STA.W Obj_ZLayer,Y            ;$05C7B6 |
-    LDA.W #$A6F1                  ;$05C7B9 |
+    LDA.W #CODE_FL_00A6F1                  ;$05C7B9 |
     STA.W Obj_TickLoopCallback,Y  ;$05C7BC |
     LDX.W Obj_VAR2,Y              ;$05C7BF |
     LDA.W $36FA,X                 ;$05C7C2 |
@@ -7806,7 +7811,7 @@ CODE_05C7D0:
     STA.W Obj_DrawCallback,Y      ;$05C7D8 |
     LDA.W #$5E22                  ;$05C7DB |
     LDX.W #$00C5                  ;$05C7DE |
-    JSL.L CODE_FL_00E1CC          ;$05C7E1 |
+    JSL.L SetObjSpriteMap          ;$05C7E1 |
     LDA.W #$0202                  ;$05C7E5 |
     JSL.L CODE_FL_00E169          ;$05C7E8 |
     LDA.W #$0200                  ;$05C7EC |
@@ -7818,7 +7823,7 @@ CODE_05C7F7:
     STA.W Obj_DrawCallback,Y      ;$05C7FA |
     LDA.W #$5E32                  ;$05C7FD |
     LDX.W #$00C5                  ;$05C800 |
-    JSL.L CODE_FL_00E1CC          ;$05C803 |
+    JSL.L SetObjSpriteMap          ;$05C803 |
     LDA.W #$0400                  ;$05C807 |
     JSL.L CODE_FL_00E169          ;$05C80A |
     JML.L DestroyUsedObject       ;$05C80E |
@@ -7831,7 +7836,7 @@ CODE_JP_05C812:
     STA.W Obj_DrawCallback,Y      ;$05C81F |
     LDA.W #$5E32                  ;$05C822 |
     LDX.W #$00C5                  ;$05C825 |
-    JSL.L CODE_FL_00E1CC          ;$05C828 |
+    JSL.L SetObjSpriteMap          ;$05C828 |
     LDA.W #$0402                  ;$05C82C |
     JSL.L CODE_FL_00E169          ;$05C82F |
     JML.L DestroyUsedObject       ;$05C833 |
@@ -7858,7 +7863,7 @@ CODE_05C853:
     STA.W Obj_ZLayer,Y            ;$05C86A |
     LDA.W #$5E22                  ;$05C86D |
     LDX.W #$00C5                  ;$05C870 |
-    JSL.L CODE_FL_00E1CC          ;$05C873 |
+    JSL.L SetObjSpriteMap          ;$05C873 |
     LDA.W #$A788                  ;$05C877 |
     STA.W Obj_TickLoopCallback,Y  ;$05C87A |
     LDA.W #$B569                  ;$05C87D |
@@ -7978,7 +7983,7 @@ PTR16_05C977:
 CODE_05C983:
     LDA.W #$9AEA                  ;$05C983 |
     LDX.W #$00C5                  ;$05C986 |
-    JSL.L CODE_FL_00E1CC          ;$05C989 |
+    JSL.L SetObjSpriteMap          ;$05C989 |
     LDA.W #$A87F                  ;$05C98D |
     STA.W Obj_TickLoopCallback,Y  ;$05C990 |
     LDX.W Obj_VAR2,Y              ;$05C993 |
@@ -8068,7 +8073,7 @@ CODE_05CA43:
 CODE_05CA74:
     LDA.W #$5E80                  ;$05CA74 |
     LDX.W #$00C5                  ;$05CA77 |
-    JSL.L CODE_FL_00E1CC          ;$05CA7A |
+    JSL.L SetObjSpriteMap          ;$05CA7A |
     LDA.W #$0004                  ;$05CA7E |
     STA.W Obj_VAR8,Y              ;$05CA81 |
 
@@ -8102,7 +8107,7 @@ CODE_05CAB8:
 CODE_JP_05CABC:
     LDA.W #$5E98                  ;$05CABC |
     LDX.W #$00C5                  ;$05CABF |
-    JSL.L CODE_FL_00E1CC          ;$05CAC2 |
+    JSL.L SetObjSpriteMap          ;$05CAC2 |
     LDA.W #$B5B9                  ;$05CAC6 |
     STA.W Obj_DrawCallback,Y      ;$05CAC9 |
     LDA.W #$0004                  ;$05CACC |
@@ -8250,7 +8255,7 @@ CODE_05CBFD:
     BNE CODE_05CC42               ;$05CC09 |
     LDA.W #$5E80                  ;$05CC0B |
     LDX.W #$00C5                  ;$05CC0E |
-    JSL.L CODE_FL_00E1CC          ;$05CC11 |
+    JSL.L SetObjSpriteMap          ;$05CC11 |
     JSL.L CODE_FL_05E5D2          ;$05CC15 |
     LDA.W Obj_YSpeed,X            ;$05CC19 |
     BPL CODE_05CC30               ;$05CC1C |
@@ -8272,7 +8277,7 @@ CODE_05CC30:
 CODE_05CC42:
     LDA.W #$5E98                  ;$05CC42 |
     LDX.W #$00C5                  ;$05CC45 |
-    JSL.L CODE_FL_00E1CC          ;$05CC48 |
+    JSL.L SetObjSpriteMap          ;$05CC48 |
     JSL.L CODE_FL_05E5D2          ;$05CC4C |
     LDA.W Obj_YSpeed,X            ;$05CC50 |
     BPL CODE_05CC67               ;$05CC53 |
@@ -8300,7 +8305,7 @@ CODE_05CC79:
     BNE CODE_05CCA7               ;$05CC89 |
     LDA.W #$5E80                  ;$05CC8B |
     LDX.W #$00C5                  ;$05CC8E |
-    JSL.L CODE_FL_00E1CC          ;$05CC91 |
+    JSL.L SetObjSpriteMap          ;$05CC91 |
     LDA.W #$0200                  ;$05CC95 |
     JSL.L CODE_FL_00E169          ;$05CC98 |
     LDA.W #$0202                  ;$05CC9C |
@@ -8312,7 +8317,7 @@ CODE_05CCA7:
     STA.W Obj_DrawCallback,Y      ;$05CCAA |
     LDA.W #$5E98                  ;$05CCAD |
     LDX.W #$00C5                  ;$05CCB0 |
-    JSL.L CODE_FL_00E1CC          ;$05CCB3 |
+    JSL.L SetObjSpriteMap          ;$05CCB3 |
     LDA.W #$0200                  ;$05CCB7 |
     JSL.L CODE_FL_00E169          ;$05CCBA |
     LDA.W #$0202                  ;$05CCBE |
@@ -8343,7 +8348,7 @@ CODE_05CCD9:
     STA.W Obj_TickLoopCallback,Y  ;$05CCFF |
     LDA.W #$9AEA                  ;$05CD02 |
     LDX.W #$00C5                  ;$05CD05 |
-    JSL.L CODE_FL_00E1CC          ;$05CD08 |
+    JSL.L SetObjSpriteMap          ;$05CD08 |
     LDA.W #$0500                  ;$05CD0C |
     STA.W Obj_XSpeed,Y            ;$05CD0F |
     LDA.W #$FF80                  ;$05CD12 |
@@ -8845,7 +8850,7 @@ CODE_05D258:
     STA.W Obj_ZLayer,Y            ;$05D271 |
     LDA.W #$5EB0                  ;$05D274 |
     LDX.W #$00C5                  ;$05D277 |
-    JSL.L CODE_FL_00E1CC          ;$05D27A |
+    JSL.L SetObjSpriteMap          ;$05D27A |
     LDA.W #$A788                  ;$05D27E |
     STA.W Obj_TickLoopCallback,Y  ;$05D281 |
     LDA.W #$0CFF                  ;$05D284 |
@@ -8937,7 +8942,7 @@ CODE_05D36B:
     STA.W Obj_ZLayer,Y            ;$05D37B |
     LDA.W #$5EB0                  ;$05D37E |
     LDX.W #$00C5                  ;$05D381 |
-    JSL.L CODE_FL_00E1CC          ;$05D384 |
+    JSL.L SetObjSpriteMap          ;$05D384 |
     LDA.W #$A788                  ;$05D388 |
     STA.W Obj_TickLoopCallback,Y  ;$05D38B |
     LDX.W Obj_VAR0,Y              ;$05D38E |
@@ -9008,7 +9013,7 @@ DATA8_05D437:
     JSL.L CODE_FL_05E645          ;$05D44C |
     LDA.W #$5D74                  ;$05D450 |
     LDX.W #$00C5                  ;$05D453 |
-    JSL.L CODE_FL_00E1CC          ;$05D456 |
+    JSL.L SetObjSpriteMap          ;$05D456 |
     LDA.W #$FF00                  ;$05D45A |
     LDX.W #$003F                  ;$05D45D |
     JSL.L CODE_FL_00E648          ;$05D460 |
@@ -9047,7 +9052,7 @@ CODE_05D497:
     STA.W Obj_DrawCallback,Y      ;$05D4BA |
     LDA.W #$EABC                  ;$05D4BD |
     LDX.W #$00C6                  ;$05D4C0 |
-    JSL.L CODE_FL_00E1CC          ;$05D4C3 |
+    JSL.L SetObjSpriteMap          ;$05D4C3 |
     LDA.W #$0014                  ;$05D4C7 |
     STA.W Obj_VAR8,Y              ;$05D4CA |
 
@@ -9079,7 +9084,7 @@ CODE_05D505:
     STA.W Obj_DrawCallback,Y      ;$05D50C |
     LDA.W #$EABC                  ;$05D50F |
     LDX.W #$00C6                  ;$05D512 |
-    JSL.L CODE_FL_00E1CC          ;$05D515 |
+    JSL.L SetObjSpriteMap          ;$05D515 |
     LDA.W #$0081                  ;$05D519 |
     STA.W Obj_ZLayer,Y            ;$05D51C |
     LDA.W #$0002                  ;$05D51F |
@@ -9133,7 +9138,7 @@ CODE_05D59C:
     STA.W Obj_DrawCallback,Y      ;$05D5A3 |
     LDA.W #$EABC                  ;$05D5A6 |
     LDX.W #$00C6                  ;$05D5A9 |
-    JSL.L CODE_FL_00E1CC          ;$05D5AC |
+    JSL.L SetObjSpriteMap          ;$05D5AC |
     LDA.W #$0081                  ;$05D5B0 |
     STA.W Obj_ZLayer,Y            ;$05D5B3 |
     LDA.W #$0002                  ;$05D5B6 |
@@ -9170,7 +9175,7 @@ CODE_05D5F7:
     STA.W Obj_ZLayer,Y            ;$05D605 |
     LDA.W #$9AEA                  ;$05D608 |
     LDX.W #$00C5                  ;$05D60B |
-    JSL.L CODE_FL_00E1CC          ;$05D60E |
+    JSL.L SetObjSpriteMap          ;$05D60E |
     LDA.W #$0110                  ;$05D612 |
     JSL.L CODE_FL_00E169          ;$05D615 |
     LDA.W #$0111                  ;$05D619 |
@@ -9190,7 +9195,7 @@ CODE_05D624:
     STA.W Obj_YAcceleration,Y     ;$05D644 |
     LDA.W #$9AEA                  ;$05D647 |
     LDX.W #$00C5                  ;$05D64A |
-    JSL.L CODE_FL_00E1CC          ;$05D64D |
+    JSL.L SetObjSpriteMap          ;$05D64D |
     LDA.W #$0402                  ;$05D651 |
     JSL.L CODE_FL_00E169          ;$05D654 |
     LDA.W #$0404                  ;$05D658 |
@@ -9221,7 +9226,7 @@ CODE_05D698:
     STA.W Obj_ZLayer,Y            ;$05D69F |
     LDA.W #$9AEA                  ;$05D6A2 |
     LDX.W #$00C5                  ;$05D6A5 |
-    JSL.L CODE_FL_00E1CC          ;$05D6A8 |
+    JSL.L SetObjSpriteMap          ;$05D6A8 |
     LDA.W #$0018                  ;$05D6AC |
     STA.W Obj_Pose,Y              ;$05D6AF |
     LDX.W Obj_VAR0,Y              ;$05D6B2 |
@@ -9280,7 +9285,7 @@ CODE_05D754:
     JSL.L CODE_FL_05E645          ;$05D75B |
     LDA.W #$9AEA                  ;$05D75F |
     LDX.W #$00C5                  ;$05D762 |
-    JSL.L CODE_FL_00E1CC          ;$05D765 |
+    JSL.L SetObjSpriteMap          ;$05D765 |
     LDA.W #$0002                  ;$05D769 |
     STA.W Obj_VAR8,Y              ;$05D76C |
 
@@ -9341,14 +9346,14 @@ CODE_05D7DF:
     JSL.L CODE_FL_05E5D2          ;$05D7DF |
     LDA.W #$9AEA                  ;$05D7E3 |
     LDX.W #$00C5                  ;$05D7E6 |
-    JSL.L CODE_FL_00E1CC          ;$05D7E9 |
+    JSL.L SetObjSpriteMap          ;$05D7E9 |
     LDA.W Obj_XPosition,Y         ;$05D7ED |
-    STA.B IdentifySNES            ;$05D7F0 |
+    STA.B WorkRAM_Start           ;$05D7F0 |
     LDA.W Obj_YPosition,Y         ;$05D7F2 |
-    STA.B DSP_P                   ;$05D7F5 |
+    STA.B CompressedDataAddr      ;$05D7F5 |
     LDX.W $757D                   ;$05D7F7 |
     LDA.W Obj_XPositionMirror,X   ;$05D7FA |
-    STA.B DSP_SRCN                ;$05D7FD |
+    STA.B $04                     ;$05D7FD |
     LDA.W Obj_YPositionMirror,X   ;$05D7FF |
     STA.B $06                     ;$05D802 |
     JSL.L CODE_FL_059BC8          ;$05D804 |
@@ -9413,7 +9418,7 @@ CODE_05D886:
     STA.W Obj_ZLayer,Y            ;$05D894 |
     LDA.W #$9AEA                  ;$05D897 |
     LDX.W #$00C5                  ;$05D89A |
-    JSL.L CODE_FL_00E1CC          ;$05D89D |
+    JSL.L SetObjSpriteMap          ;$05D89D |
     LDA.W #$0210                  ;$05D8A1 |
     JSL.L CODE_FL_00E169          ;$05D8A4 |
     LDA.W #$0311                  ;$05D8A8 |
@@ -9432,7 +9437,7 @@ CODE_05D8C1:
     STA.W Obj_ZLayer,Y            ;$05D8CF |
     LDA.W #$9AEA                  ;$05D8D2 |
     LDX.W #$00C5                  ;$05D8D5 |
-    JSL.L CODE_FL_00E1CC          ;$05D8D8 |
+    JSL.L SetObjSpriteMap          ;$05D8D8 |
     LDA.W #$0319                  ;$05D8DC |
     JSL.L CODE_FL_00E169          ;$05D8DF |
     JML.L DestroyUsedObject       ;$05D8E3 |
@@ -9441,10 +9446,10 @@ CODE_05D8C1:
 CODE_05D8E7:
     LDA.W #$DA3E                  ;$05D8E7 |
     LDX.W #$0005                  ;$05D8EA |
-    JSL.L CODE_FL_00E1CC          ;$05D8ED |
+    JSL.L SetObjSpriteMap          ;$05D8ED |
     LDA.W #$0076                  ;$05D8F1 |
     STA.W Obj_ZLayer,Y            ;$05D8F4 |
-    LDA.W #$A6EC                  ;$05D8F7 |
+    LDA.W #EndScript                  ;$05D8F7 |
     STA.W Obj_TickLoopCallback,Y  ;$05D8FA |
     LDA.W #$D950                  ;$05D8FD |
     LDX.W #$0005                  ;$05D900 |
@@ -9596,7 +9601,7 @@ CODE_05DA4C:
     STA.W Obj_VAR1,Y              ;$05DA52 |
     LDA.W #$DA3E                  ;$05DA55 |
     LDX.W #$0005                  ;$05DA58 |
-    JSL.L CODE_FL_00E1CC          ;$05DA5B |
+    JSL.L SetObjSpriteMap          ;$05DA5B |
     LDA.W #$0076                  ;$05DA5F |
     STA.W Obj_ZLayer,Y            ;$05DA62 |
     JSL.L CODE_FL_00E31E          ;$05DA65 |
@@ -9729,7 +9734,7 @@ CODE_05DB5F:
     STA.W Obj_ZLayer,Y            ;$05DB6D |
     LDA.W #$9AEA                  ;$05DB70 |
     LDX.W #$00C5                  ;$05DB73 |
-    JSL.L CODE_FL_00E1CC          ;$05DB76 |
+    JSL.L SetObjSpriteMap          ;$05DB76 |
     LDA.W #$A788                  ;$05DB7A |
     STA.W Obj_TickLoopCallback,Y  ;$05DB7D |
     LDA.W #$FF00                  ;$05DB80 |
@@ -9751,7 +9756,7 @@ CODE_05DBA3:
     STA.W Obj_ZLayer,Y            ;$05DBB1 |
     LDA.W #$9AEA                  ;$05DBB4 |
     LDX.W #$00C5                  ;$05DBB7 |
-    JSL.L CODE_FL_00E1CC          ;$05DBBA |
+    JSL.L SetObjSpriteMap          ;$05DBBA |
     LDA.W Obj_VAR1,Y              ;$05DBBE |
     BPL CODE_05DC06               ;$05DBC1 |
     LDA.W #$0153                  ;$05DBC3 |
@@ -9803,7 +9808,7 @@ CODE_05DC49:
     STA.W Obj_ZLayer,Y            ;$05DC57 |
     LDA.W #$9AEA                  ;$05DC5A |
     LDX.W #$00C5                  ;$05DC5D |
-    JSL.L CODE_FL_00E1CC          ;$05DC60 |
+    JSL.L SetObjSpriteMap          ;$05DC60 |
     LDX.W Obj_VAR3,Y              ;$05DC64 |
     JMP.W (DATA8_05DC6A,X)        ;$05DC67 |
 
@@ -9842,7 +9847,7 @@ CODE_05DCC8:
     STA.W Obj_ZLayer,Y            ;$05DCCF |
     LDA.W #$9AEA                  ;$05DCD2 |
     LDX.W #$00C5                  ;$05DCD5 |
-    JSL.L CODE_FL_00E1CC          ;$05DCD8 |
+    JSL.L SetObjSpriteMap          ;$05DCD8 |
     LDX.W Obj_VAR0,Y              ;$05DCDC |
     JMP.W (DATA8_05DCE2,X)        ;$05DCDF |
 
@@ -9953,7 +9958,7 @@ CODE_05DDF2:
     STA.W Obj_ZLayer,Y            ;$05DE0C |
     LDA.W #$9AEA                  ;$05DE0F |
     LDX.W #$00C5                  ;$05DE12 |
-    JSL.L CODE_FL_00E1CC          ;$05DE15 |
+    JSL.L SetObjSpriteMap          ;$05DE15 |
     LDA.W #$0226                  ;$05DE19 |
     JSL.L CODE_FL_00E169          ;$05DE1C |
     LDA.W #$042A                  ;$05DE20 |
@@ -9990,7 +9995,7 @@ CODE_05DE52:
     STA.W Obj_ZLayer,Y            ;$05DE82 |
     LDA.W #$9AEA                  ;$05DE85 |
     LDX.W #$00C5                  ;$05DE88 |
-    JSL.L CODE_FL_00E1CC          ;$05DE8B |
+    JSL.L SetObjSpriteMap          ;$05DE8B |
     LDA.W #$021F                  ;$05DE8F |
     JSL.L CODE_FL_00E169          ;$05DE92 |
     LDA.W #$0220                  ;$05DE96 |
@@ -10013,7 +10018,7 @@ CODE_05DEB0:
     JSL.L CODE_FL_05E645          ;$05DEBD |
     LDA.W #$9AEA                  ;$05DEC1 |
     LDX.W #$00C5                  ;$05DEC4 |
-    JSL.L CODE_FL_00E1CC          ;$05DEC7 |
+    JSL.L SetObjSpriteMap          ;$05DEC7 |
     LDA.W #$A788                  ;$05DECB |
     STA.W Obj_TickLoopCallback,Y  ;$05DECE |
     LDX.W Obj_VAR3,Y              ;$05DED1 |
@@ -10094,7 +10099,7 @@ CODE_05DF96:
     STA.W Obj_ZLayer,Y            ;$05DFBC |
     LDA.W #$9AEA                  ;$05DFBF |
     LDX.W #$00C5                  ;$05DFC2 |
-    JSL.L CODE_FL_00E1CC          ;$05DFC5 |
+    JSL.L SetObjSpriteMap          ;$05DFC5 |
     LDA.W #$0422                  ;$05DFC9 |
     JSL.L CODE_FL_00E169          ;$05DFCC |
     LDA.W #$0423                  ;$05DFD0 |
@@ -10121,7 +10126,7 @@ CODE_05E002:
     STA.W Obj_VAR1,Y              ;$05E009 |
     LDA.W #$9AEA                  ;$05E00C |
     LDX.W #$00C5                  ;$05E00F |
-    JSL.L CODE_FL_00E1CC          ;$05E012 |
+    JSL.L SetObjSpriteMap          ;$05E012 |
     LDA.W #$A788                  ;$05E016 |
     STA.W Obj_TickLoopCallback,Y  ;$05E019 |
     LDA.W #$00C0                  ;$05E01C |
@@ -10150,7 +10155,7 @@ CODE_05E05B:
     JSL.L CODE_FL_05E645          ;$05E062 |
     LDA.W #$9AEA                  ;$05E066 |
     LDX.W #$00C5                  ;$05E069 |
-    JSL.L CODE_FL_00E1CC          ;$05E06C |
+    JSL.L SetObjSpriteMap          ;$05E06C |
     LDA.W #$00C0                  ;$05E070 |
     STA.W Obj_ZLayer,Y            ;$05E073 |
     LDA.W #$0111                  ;$05E076 |
@@ -10167,7 +10172,7 @@ CODE_05E08F:
     JSL.L CODE_FL_05E645          ;$05E096 |
     LDA.W #$9AEA                  ;$05E09A |
     LDX.W #$00C5                  ;$05E09D |
-    JSL.L CODE_FL_00E1CC          ;$05E0A0 |
+    JSL.L SetObjSpriteMap          ;$05E0A0 |
     LDA.W #$00C0                  ;$05E0A4 |
     STA.W Obj_ZLayer,Y            ;$05E0A7 |
     LDA.W #$0219                  ;$05E0AA |
@@ -10182,7 +10187,7 @@ CODE_05E0B5:
     JSL.L CODE_FL_00E1B7          ;$05E0BF |
     LDA.W #$9AEA                  ;$05E0C3 |
     LDX.W #$00C5                  ;$05E0C6 |
-    JSL.L CODE_FL_00E1CC          ;$05E0C9 |
+    JSL.L SetObjSpriteMap          ;$05E0C9 |
 
 CODE_JP_05E0CD:
     LDA.W #$0119                  ;$05E0CD |
@@ -10191,7 +10196,7 @@ CODE_JP_05E0CD:
     JSL.L CODE_FL_00E169          ;$05E0D7 |
     JMP.W CODE_JP_05E0CD          ;$05E0DB |
     LDX.W Obj_VAR0,Y              ;$05E0DE |
-    LDA.W Obj_Table623C,X         ;$05E0E1 |
+    LDA.W Obj_Category,X          ;$05E0E1 |
     BMI CODE_05E0E7               ;$05E0E4 |
     RTL                           ;$05E0E6 |
 
@@ -10205,7 +10210,7 @@ CODE_05E0EC:
     JSL.L CODE_FL_05E645          ;$05E0F3 |
     LDA.W #$9DD2                  ;$05E0F7 |
     LDX.W #$00C5                  ;$05E0FA |
-    JSL.L CODE_FL_00E1CC          ;$05E0FD |
+    JSL.L SetObjSpriteMap          ;$05E0FD |
     LDA.W #$00C0                  ;$05E101 |
     STA.W Obj_ZLayer,Y            ;$05E104 |
     LDA.W #$0100                  ;$05E107 |
@@ -10231,7 +10236,7 @@ CODE_05E129:
     JSL.L CODE_FL_05E645          ;$05E130 |
     LDA.W #$9DD2                  ;$05E134 |
     LDX.W #$00C5                  ;$05E137 |
-    JSL.L CODE_FL_00E1CC          ;$05E13A |
+    JSL.L SetObjSpriteMap          ;$05E13A |
     LDA.W #$00C0                  ;$05E13E |
     STA.W Obj_ZLayer,Y            ;$05E141 |
     LDA.W #$0107                  ;$05E144 |
@@ -10267,7 +10272,7 @@ CODE_05E17E:
     JSL.L CODE_FL_05E5D2          ;$05E17E |
     LDA.W #$9AEA                  ;$05E182 |
     LDX.W #$00C5                  ;$05E185 |
-    JSL.L CODE_FL_00E1CC          ;$05E188 |
+    JSL.L SetObjSpriteMap          ;$05E188 |
     LDA.W #$00C0                  ;$05E18C |
     STA.W Obj_ZLayer,Y            ;$05E18F |
     LDA.W #$0119                  ;$05E192 |
@@ -10300,7 +10305,7 @@ CODE_05E1B2:
     STA.W Obj_XAcceleration,Y     ;$05E1E1 |
     LDA.W #$9AEA                  ;$05E1E4 |
     LDX.W #$00C5                  ;$05E1E7 |
-    JSL.L CODE_FL_00E1CC          ;$05E1EA |
+    JSL.L SetObjSpriteMap          ;$05E1EA |
     LDA.W #$00C0                  ;$05E1EE |
     STA.W Obj_ZLayer,Y            ;$05E1F1 |
     LDA.W #$A788                  ;$05E1F4 |
@@ -10344,7 +10349,7 @@ CODE_05E233:
 CODE_05E259:
     LDA.W #$9AEA                  ;$05E259 |
     LDX.W #$00C5                  ;$05E25C |
-    JSL.L CODE_FL_00E1CC          ;$05E25F |
+    JSL.L SetObjSpriteMap          ;$05E25F |
     LDA.W #$00C0                  ;$05E263 |
     STA.W Obj_ZLayer,Y            ;$05E266 |
     LDA.W #$0211                  ;$05E269 |
@@ -10357,12 +10362,12 @@ CODE_05E259:
     STA.W Obj_YAcceleration,Y     ;$05E280 |
     LDA.W #$9C24                  ;$05E283 |
     LDX.W #$00C5                  ;$05E286 |
-    JSL.L CODE_FL_00E1CC          ;$05E289 |
+    JSL.L SetObjSpriteMap          ;$05E289 |
     LDA.W #$0106                  ;$05E28D |
     JSL.L CODE_FL_00E169          ;$05E290 |
     LDA.W #$9AEA                  ;$05E294 |
     LDX.W #$00C5                  ;$05E297 |
-    JSL.L CODE_FL_00E1CC          ;$05E29A |
+    JSL.L SetObjSpriteMap          ;$05E29A |
     LDA.W #$0122                  ;$05E29E |
     JSL.L CODE_FL_00E169          ;$05E2A1 |
     LDA.W #$0123                  ;$05E2A5 |
@@ -10389,7 +10394,7 @@ CODE_05E2B7:
 CODE_05E2DD:
     LDA.W #$9AEA                  ;$05E2DD |
     LDX.W #$00C5                  ;$05E2E0 |
-    JSL.L CODE_FL_00E1CC          ;$05E2E3 |
+    JSL.L SetObjSpriteMap          ;$05E2E3 |
     LDA.W #$00C0                  ;$05E2E7 |
     STA.W Obj_ZLayer,Y            ;$05E2EA |
     LDA.W #$0211                  ;$05E2ED |
@@ -10402,14 +10407,14 @@ CODE_05E2DD:
     JSL.L CODE_FL_00E593          ;$05E304 |
     LDA.W #$9C24                  ;$05E308 |
     LDX.W #$00C5                  ;$05E30B |
-    JSL.L CODE_FL_00E1CC          ;$05E30E |
+    JSL.L SetObjSpriteMap          ;$05E30E |
     LDA.W #$0206                  ;$05E312 |
     JSL.L CODE_FL_00E169          ;$05E315 |
     LDA.W #$0207                  ;$05E319 |
     JSL.L CODE_FL_00E169          ;$05E31C |
     LDA.W #$9AEA                  ;$05E320 |
     LDX.W #$00C5                  ;$05E323 |
-    JSL.L CODE_FL_00E1CC          ;$05E326 |
+    JSL.L SetObjSpriteMap          ;$05E326 |
     LDA.W #$0224                  ;$05E32A |
     JSL.L CODE_FL_00E169          ;$05E32D |
     JML.L DestroyUsedObject       ;$05E331 |
@@ -10420,7 +10425,7 @@ CODE_05E335:
     JSL.L CODE_FL_05E645          ;$05E33C |
     LDA.W #$9C24                  ;$05E340 |
     LDX.W #$00C5                  ;$05E343 |
-    JSL.L CODE_FL_00E1CC          ;$05E346 |
+    JSL.L SetObjSpriteMap          ;$05E346 |
     LDA.W #$00C0                  ;$05E34A |
     STA.W Obj_ZLayer,Y            ;$05E34D |
     LDA.W #$0100                  ;$05E350 |
@@ -10441,7 +10446,7 @@ CODE_05E36F:
     JSL.L CODE_FL_05E645          ;$05E37C |
     LDA.W #$9C24                  ;$05E380 |
     LDX.W #$00C5                  ;$05E383 |
-    JSL.L CODE_FL_00E1CC          ;$05E386 |
+    JSL.L SetObjSpriteMap          ;$05E386 |
     LDA.W #$00C0                  ;$05E38A |
     STA.W Obj_ZLayer,Y            ;$05E38D |
     LDA.W #$FF00                  ;$05E390 |
@@ -10452,7 +10457,7 @@ CODE_05E36F:
     JSL.L CODE_FL_00E169          ;$05E3A0 |
     LDA.W #$9AEA                  ;$05E3A4 |
     LDX.W #$00C5                  ;$05E3A7 |
-    JSL.L CODE_FL_00E1CC          ;$05E3AA |
+    JSL.L SetObjSpriteMap          ;$05E3AA |
     LDA.W #$0424                  ;$05E3AE |
     JSL.L CODE_FL_00E169          ;$05E3B1 |
     JML.L DestroyUsedObject       ;$05E3B5 |
@@ -10463,7 +10468,7 @@ CODE_05E3B9:
     JSL.L CODE_FL_05E645          ;$05E3C0 |
     LDA.W #$9AEA                  ;$05E3C4 |
     LDX.W #$00C5                  ;$05E3C7 |
-    JSL.L CODE_FL_00E1CC          ;$05E3CA |
+    JSL.L SetObjSpriteMap          ;$05E3CA |
     LDA.W #$00C0                  ;$05E3CE |
     STA.W Obj_ZLayer,Y            ;$05E3D1 |
     LDA.W #$0600                  ;$05E3D4 |
@@ -10518,7 +10523,7 @@ CODE_05E401:
     STA.W Obj_YSpeed,Y            ;$05E45C |
     LDA.W #$9AEA                  ;$05E45F |
     LDX.W #$00C5                  ;$05E462 |
-    JSL.L CODE_FL_00E1CC          ;$05E465 |
+    JSL.L SetObjSpriteMap          ;$05E465 |
     PLX                           ;$05E469 |
     LDA.L DATA16_05E4AE,X         ;$05E46A |
     JSL.L CODE_FL_00E17F          ;$05E46E |
@@ -10586,7 +10591,7 @@ CODE_05E4BA:
     STA.W Obj_YSpeed,Y            ;$05E515 |
     LDA.W #$9AEA                  ;$05E518 |
     LDX.W #$00C5                  ;$05E51B |
-    JSL.L CODE_FL_00E1CC          ;$05E51E |
+    JSL.L SetObjSpriteMap          ;$05E51E |
     LDA.W #$BDBD                  ;$05E522 |
     LDX.W #$0005                  ;$05E525 |
     JSL.L CODE_FL_00E1B7          ;$05E528 |
@@ -10636,7 +10641,7 @@ CODE_05E597:
     JML.L DestroyUsedObject       ;$05E597 |
 
 CODE_FL_05E59B:
-    LDA.B IdentifySNES            ;$05E59B |
+    LDA.B WorkRAM_Start           ;$05E59B |
     LDX.W Obj_VAR1,Y              ;$05E59D |
     BPL CODE_05E5A6               ;$05E5A0 |
     EOR.W #$FFFF                  ;$05E5A2 |
@@ -10651,7 +10656,7 @@ CODE_FL_05E5A9:
     STA.W Obj_XPosition,Y         ;$05E5AD |
     LDA.W Obj_YPositionMirror,X   ;$05E5B0 |
     CLC                           ;$05E5B3 |
-    ADC.B DSP_P                   ;$05E5B4 |
+    ADC.B CompressedDataAddr      ;$05E5B4 |
     STA.W Obj_YPosition,Y         ;$05E5B6 |
     LDA.W #$8000                  ;$05E5B9 |
     STA.W Obj_XPositionFraction,Y ;$05E5BC |
@@ -10660,7 +10665,7 @@ CODE_FL_05E5A9:
 
 CODE_FL_05E5C3:
     PHX                           ;$05E5C3 |
-    LDA.B IdentifySNES            ;$05E5C4 |
+    LDA.B WorkRAM_Start           ;$05E5C4 |
     LDX.W Obj_VAR1,Y              ;$05E5C6 |
     BPL CODE_05E5CF               ;$05E5C9 |
     EOR.W #$FFFF                  ;$05E5CB |
@@ -10717,22 +10722,22 @@ CODE_05E61F:
 
 CODE_FL_05E620:
     TXA                           ;$05E620 |
-    STA.B IdentifySNES            ;$05E621 |
+    STA.B WorkRAM_Start           ;$05E621 |
     ASL A                         ;$05E623 |
     JSL.L CallRNG_ModA            ;$05E624 |
     SEC                           ;$05E628 |
-    SBC.B IdentifySNES            ;$05E629 |
+    SBC.B WorkRAM_Start           ;$05E629 |
     CLC                           ;$05E62B |
     ADC.W Obj_XPosition,Y         ;$05E62C |
     STA.W Obj_XPosition,Y         ;$05E62F |
     RTL                           ;$05E632 |
 
 CODE_FL_05E633:
-    STA.B IdentifySNES            ;$05E633 |
+    STA.B WorkRAM_Start           ;$05E633 |
     ASL A                         ;$05E635 |
     JSL.L CallRNG_ModA            ;$05E636 |
     SEC                           ;$05E63A |
-    SBC.B IdentifySNES            ;$05E63B |
+    SBC.B WorkRAM_Start           ;$05E63B |
     CLC                           ;$05E63D |
     ADC.W Obj_YPosition,Y         ;$05E63E |
     STA.W Obj_YPosition,Y         ;$05E641 |
@@ -10813,7 +10818,7 @@ CODE_FL_05E6CB:
     LDY.W #$0000                  ;$05E6CE |
 
 CODE_05E6D1:
-    LDA.W Obj_Table623C,X         ;$05E6D1 |
+    LDA.W Obj_Category,X          ;$05E6D1 |
     CMP.W #$001D                  ;$05E6D4 |
     BNE CODE_05E6DE               ;$05E6D7 |
     JSL.L DestroyObject_L         ;$05E6D9 |
@@ -11438,9 +11443,9 @@ CODE_05EC05:
 
 CODE_05EC14:
     LDA.W $7B80,Y                 ;$05EC14 |
-    STA.L IdentifySNES+$7E0000,X  ;$05EC17 |
+    STA.L WorkRAM_Start+$7E0000,X ;$05EC17 |
     LDA.W $7C60,Y                 ;$05EC1B |
-    STA.L DSP_VOLR+$7E0000,X      ;$05EC1E |
+    STA.L $7E0001,X               ;$05EC1E |
     INX                           ;$05EC22 |
     INX                           ;$05EC23 |
     INY                           ;$05EC24 |
@@ -11455,11 +11460,11 @@ CODE_05EC2D:
 
 CODE_05EC2F:
     LDA.W $7B80,Y                 ;$05EC2F |
-    STA.L IdentifySNES+$7E0000,X  ;$05EC32 |
+    STA.L WorkRAM_Start+$7E0000,X ;$05EC32 |
     LDA.W $7C60,Y                 ;$05EC36 |
-    STA.L DSP_VOLR+$7E0000,X      ;$05EC39 |
+    STA.L $7E0001,X               ;$05EC39 |
     LDA.W $7D40,Y                 ;$05EC3D |
-    STA.L DSP_P+$7E0000,X         ;$05EC40 |
+    STA.L CompressedDataAddr+$7E0000,X;$05EC40 |
     LDA.W $7E20,Y                 ;$05EC44 |
     STA.L $7E0003,X               ;$05EC47 |
     INX                           ;$05EC4B |
@@ -11537,7 +11542,7 @@ CODE_05ECD2:
     LDA.W #$00DF                  ;$05ECE6 |
 
 CODE_05ECE9:
-    STA.B IdentifySNES            ;$05ECE9 |
+    STA.B WorkRAM_Start           ;$05ECE9 |
     LDA.W Obj_XPosition,Y         ;$05ECEB |
     CLC                           ;$05ECEE |
     ADC.W Obj_XSpeed,Y            ;$05ECEF |
@@ -11547,7 +11552,7 @@ CODE_05ECE9:
 CODE_05ECF7:
     CMP.W #$00E0                  ;$05ECF7 |
     BCS CODE_05ED25               ;$05ECFA |
-    STA.B DSP_P                   ;$05ECFC |
+    STA.B CompressedDataAddr      ;$05ECFC |
     LDA.W Obj_XPosition,Y         ;$05ECFE |
     CLC                           ;$05ED01 |
     ADC.W Obj_XAcceleration,Y     ;$05ED02 |
@@ -11557,18 +11562,18 @@ CODE_05ECF7:
     LDA.W #$00FF                  ;$05ED0C |
 
 CODE_05ED0F:
-    STA.B DSP_SRCN                ;$05ED0F |
+    STA.B $04                     ;$05ED0F |
 
 CODE_05ED11:
-    STX.B DSP_EVOLL               ;$05ED11 |
-    LDA.B DSP_P                   ;$05ED13 |
+    STX.B $2C                     ;$05ED11 |
+    LDA.B CompressedDataAddr      ;$05ED13 |
     STA.B $28                     ;$05ED15 |
-    LDA.B DSP_SRCN                ;$05ED17 |
+    LDA.B $04                     ;$05ED17 |
     STA.B $2A                     ;$05ED19 |
     JSR.W CODE_FN_05EE5A          ;$05ED1B |
-    LDX.B DSP_EVOLL               ;$05ED1E |
+    LDX.B $2C                     ;$05ED1E |
     INX                           ;$05ED20 |
-    CPX.B IdentifySNES            ;$05ED21 |
+    CPX.B WorkRAM_Start           ;$05ED21 |
     BCC CODE_05ED11               ;$05ED23 |
 
 CODE_05ED25:
@@ -11581,33 +11586,33 @@ CODE_05ED26:
     BEQ CODE_05ED25               ;$05ED2D |
     BMI CODE_05ED25               ;$05ED2F |
     LSR A                         ;$05ED31 |
-    STA.B IdentifySNES            ;$05ED32 |
+    STA.B WorkRAM_Start           ;$05ED32 |
     CLC                           ;$05ED34 |
     ADC.W Obj_XSpeed,Y            ;$05ED35 |
     CLC                           ;$05ED38 |
     ADC.W Obj_XPosition,Y         ;$05ED39 |
-    STA.B DSP_SRCN                ;$05ED3C |
+    STA.B $04                     ;$05ED3C |
     LDA.W Obj_YAcceleration,Y     ;$05ED3E |
     SEC                           ;$05ED41 |
     SBC.W Obj_YSpeed,Y            ;$05ED42 |
     BEQ CODE_05ED25               ;$05ED45 |
     BMI CODE_05ED25               ;$05ED47 |
     LSR A                         ;$05ED49 |
-    STA.B DSP_P                   ;$05ED4A |
+    STA.B CompressedDataAddr      ;$05ED4A |
     CLC                           ;$05ED4C |
     ADC.W Obj_YSpeed,Y            ;$05ED4D |
     CLC                           ;$05ED50 |
     ADC.W Obj_YPosition,Y         ;$05ED51 |
     STA.B $06                     ;$05ED54 |
     STZ.W HW_MCNT                 ;$05ED56 |
-    LDA.B DSP_P                   ;$05ED59 |
+    LDA.B CompressedDataAddr      ;$05ED59 |
     STA.W HW_MA                   ;$05ED5B |
     LDA.W Obj_VAR4,Y              ;$05ED5E |
     ASL A                         ;$05ED61 |
     STA.W HW_MB                   ;$05ED62 |
     LDA.B $06                     ;$05ED65 |
     SEC                           ;$05ED67 |
-    SBC.B DSP_P                   ;$05ED68 |
+    SBC.B CompressedDataAddr      ;$05ED68 |
     TAX                           ;$05ED6A |
     CLC                           ;$05ED6B |
     ADC.W $2307                   ;$05ED6C |
@@ -11617,7 +11622,7 @@ CODE_05ED26:
 CODE_05ED74:
     CMP.W #$00E0                  ;$05ED74 |
     BCS CODE_05ED25               ;$05ED77 |
-    STA.B DSP_ENVX                ;$05ED79 |
+    STA.B $08                     ;$05ED79 |
     LDA.W Obj_VAR5,Y              ;$05ED7B |
     ASL A                         ;$05ED7E |
     STA.W HW_MB                   ;$05ED7F |
@@ -11630,9 +11635,9 @@ CODE_05ED74:
     LDA.W #$00DF                  ;$05ED8E |
 
 CODE_05ED91:
-    STA.B $0A                     ;$05ED91 |
+    STA.B Execute_AlreadyOnSNES   ;$05ED91 |
     STZ.B SNES_WaitForCommand_waitForMessage;$05ED93 |
-    LDA.B IdentifySNES            ;$05ED95 |
+    LDA.B WorkRAM_Start           ;$05ED95 |
     STA.B $16                     ;$05ED97 |
     STZ.B $18                     ;$05ED99 |
     STZ.B $1A                     ;$05ED9B |
@@ -11645,7 +11650,7 @@ CODE_05EDA0:
     ROL.B $1A                     ;$05EDA6 |
     SEC                           ;$05EDA8 |
     LDA.B $18                     ;$05EDA9 |
-    SBC.B DSP_P                   ;$05EDAB |
+    SBC.B CompressedDataAddr      ;$05EDAB |
     TAY                           ;$05EDAD |
     LDA.B $1A                     ;$05EDAE |
     SBC.W #$0000                  ;$05EDB0 |
@@ -11660,16 +11665,16 @@ CODE_05EDBB:
     LDA.W #$0000                  ;$05EDBE |
 
 CODE_JP_05EDC1:
-    STA.B DSP_MVOLL               ;$05EDC1 |
+    STA.B $0C                     ;$05EDC1 |
     CLC                           ;$05EDC3 |
-    ADC.B DSP_P                   ;$05EDC4 |
+    ADC.B CompressedDataAddr      ;$05EDC4 |
     ASL A                         ;$05EDC6 |
     TAX                           ;$05EDC7 |
     LDA.L DATA8_05EF0B,X          ;$05EDC8 |
     STA.W HW_MA                   ;$05EDCC |
-    LDA.B DSP_P                   ;$05EDCF |
+    LDA.B CompressedDataAddr      ;$05EDCF |
     SEC                           ;$05EDD1 |
-    SBC.B DSP_MVOLL               ;$05EDD2 |
+    SBC.B $0C                     ;$05EDD2 |
     ASL A                         ;$05EDD4 |
     TAX                           ;$05EDD5 |
     LDA.L DATA8_05EF0B,X          ;$05EDD6 |
@@ -11699,23 +11704,23 @@ CODE_JP_05EDC1:
     ADC.B $18                     ;$05EE0C |
     ADC.W HW_MR                   ;$05EE0E |
     STA.B $18                     ;$05EE11 |
-    LDA.B DSP_SRCN                ;$05EE13 |
+    LDA.B $04                     ;$05EE13 |
     SEC                           ;$05EE15 |
     SBC.B $18                     ;$05EE16 |
     STA.B $28                     ;$05EE18 |
     PHA                           ;$05EE1A |
-    LDA.B DSP_SRCN                ;$05EE1B |
+    LDA.B $04                     ;$05EE1B |
     CLC                           ;$05EE1D |
     ADC.B $18                     ;$05EE1E |
     STA.B $2A                     ;$05EE20 |
     PHA                           ;$05EE22 |
     LDA.B $06                     ;$05EE23 |
     SEC                           ;$05EE25 |
-    SBC.B DSP_MVOLL               ;$05EE26 |
-    STA.B DSP_EVOLL               ;$05EE28 |
-    CMP.B DSP_ENVX                ;$05EE2A |
+    SBC.B $0C                     ;$05EE26 |
+    STA.B $2C                     ;$05EE28 |
+    CMP.B $08                     ;$05EE2A |
     BCC CODE_05EE35               ;$05EE2C |
-    CMP.B $0A                     ;$05EE2E |
+    CMP.B Execute_AlreadyOnSNES   ;$05EE2E |
     BCS CODE_05EE35               ;$05EE30 |
     JSR.W CODE_FN_05EE5A          ;$05EE32 |
 
@@ -11724,21 +11729,21 @@ CODE_05EE35:
     STA.B $2A                     ;$05EE36 |
     PLA                           ;$05EE38 |
     STA.B $28                     ;$05EE39 |
-    LDA.B DSP_MVOLL               ;$05EE3B |
+    LDA.B $0C                     ;$05EE3B |
     BEQ CODE_05EE4F               ;$05EE3D |
     CLC                           ;$05EE3F |
     ADC.B $06                     ;$05EE40 |
-    STA.B DSP_EVOLL               ;$05EE42 |
-    CMP.B DSP_ENVX                ;$05EE44 |
+    STA.B $2C                     ;$05EE42 |
+    CMP.B $08                     ;$05EE44 |
     BCC CODE_05EE4F               ;$05EE46 |
-    CMP.B $0A                     ;$05EE48 |
+    CMP.B Execute_AlreadyOnSNES   ;$05EE48 |
     BCS CODE_05EE4F               ;$05EE4A |
     JSR.W CODE_FN_05EE5A          ;$05EE4C |
 
 CODE_05EE4F:
-    LDA.B DSP_MVOLL               ;$05EE4F |
+    LDA.B $0C                     ;$05EE4F |
     INC A                         ;$05EE51 |
-    CMP.B DSP_P                   ;$05EE52 |
+    CMP.B CompressedDataAddr      ;$05EE52 |
     BCS CODE_05EE59               ;$05EE54 |
     JMP.W CODE_JP_05EDC1          ;$05EE56 |
 
@@ -11746,7 +11751,7 @@ CODE_05EE59:
     RTL                           ;$05EE59 |
 
 CODE_FN_05EE5A:
-    LDA.B DSP_EVOLL               ;$05EE5A |
+    LDA.B $2C                     ;$05EE5A |
     ASL A                         ;$05EE5C |
     ASL A                         ;$05EE5D |
     TAY                           ;$05EE5E |

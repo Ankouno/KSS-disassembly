@@ -1298,27 +1298,28 @@ HW_VC: skip 1
 ; DSP REGISTERS
 
 ORG $00
+; Commented out for now as it was conflicting with other RAM labels
 
 ; === $00 ===
 ; 1 byte
 ; signed 8-bit voice left channel volume
-DSP_VOLL: skip 1
+;DSP_VOLL: skip 1
 
 ; === $01 ===
 ; 1 byte
 ; signed 8-bit voice right channel volume
-DSP_VOLR: skip 1
+;DSP_VOLR: skip 1
 
 ; === $02 ===
 ; 2 bytes
 ; 14-bit voice pitch volume
 ; $1000 = fundamental frequency
-DSP_P: skip 2
+;DSP_P: skip 2
 
 ; === $04 ===
 ; 1 byte
 ; voice source number
-DSP_SRCN: skip 1
+;DSP_SRCN: skip 1
 
 ; === $05 ===
 ; 2 bytes
@@ -1329,7 +1330,7 @@ DSP_SRCN: skip 1
 ; ||||||||+------- 1=ADSR, 0=GAIN
 ; |||+++++-------- sustain rate
 ; +++------------- sustain level
-DSP_ADSR: skip 2
+;DSP_ADSR: skip 2
 
 ; === $07 ===
 ; 1 byte
@@ -1340,7 +1341,7 @@ DSP_ADSR: skip 2
 ; |++----- envelope shape when d=1
 ; +------- if d=0, direct gain
 ;          if d=1, tt=gain envelope shape
-DSP_GAIN: skip 1
+;DSP_GAIN: skip 1
 ; Valid values
 !DSP_GAIN_Direct = %10000000
 !DSP_GAIN_LinearDec = %10000000
@@ -1351,42 +1352,42 @@ DSP_GAIN: skip 1
 ; === $08 ===
 ; 1 byte
 ; voice 7-bit intermediate value of the envelope value
-DSP_ENVX: skip 1
+;DSP_ENVX: skip 1
 
 ; === $09 ===
 ; 1 byte
 ; signed 8-bit intermediate value of the voice output
-DSP_OUTX: skip 3
+;DSP_OUTX: skip 3
 
 ; === $0C ===
 ; 1 byte
 ; signed 8-bit left channel main volume
-DSP_MVOLL: skip 16
+;DSP_MVOLL: skip 16
 
 ; === $1C ===
 ; 1 byte
 ; signed 8-bit right channel main volume
-DSP_MVOLR: skip 16
+;DSP_MVOLR: skip 16
 
 ; === $2C ===
 ; 1 byte
 ; signed 8-bit left channel echo volume
-DSP_EVOLL: skip 16
+;DSP_EVOLL: skip 16
 
 ; === $3C ===
 ; 1 byte
 ; signed 8-bit right channel echo volume
-DSP_EVOLR: skip 16
+;DSP_EVOLR: skip 16
 
 ; === $4C ===
 ; 1 byte
 ; key on signals for each voice
-DSP_KON: skip 16
+;DSP_KON: skip 16
 
 ; === $5C ===
 ; 1 byte
 ; key off signals for each voice
-DSP_KOF: skip 16
+;DSP_KOF: skip 16
 
 ; === $6C ===
 ; 1 byte
@@ -1396,43 +1397,43 @@ DSP_KOF: skip 16
 ; ||+----- disable echo buffer writes
 ; |+------ mute switch
 ; +------- reset all voices
-DSP_FLG: skip 16
+;DSP_FLG: skip 16
 
 ; === $7C ===
 ; 1 byte
 ; signals for each voice denoting end of sample
-DSP_ENDX: skip -111
+;DSP_ENDX: skip -111
 
 ; === $0D ===
 ; 1 byte
 ; 8-bit signed value to multiply echo signal upon feedback
-DSP_EFB: skip 32
+;DSP_EFB: skip 32
 
 ; === $2D ===
 ; 1 byte
 ; enable pitch modulation on each voice
 ; turning on PM on voice X modulates its pitch via voice X-1
-DSP_PMON: skip 16
+;DSP_PMON: skip 16
 
 ; === $3D ===
 ; 1 byte
 ; enable noise generation on each voice
-DSP_NON: skip 16
+;DSP_NON: skip 16
 
 ; === $4D ===
 ; 1 byte
 ; enable echo on each voice
-DSP_EON: skip 16
+;DSP_EON: skip 16
 
 ; === $5D ===
 ; 1 byte
 ; ARAM address where the directory table is held (value * $100)
-DSP_DIR: skip 16
+;DSP_DIR: skip 16
 
 ; === $6D ===
 ; 1 byte
 ; ARAM address where the echo buffer is held (value * $100)
-DSP_ESA: skip 16
+;DSP_ESA: skip 16
 
 ; === $7D ===
 ; 1 byte
@@ -1441,44 +1442,44 @@ DSP_ESA: skip 16
 ; echo buffer size is eeee * $800 (eeee=0 still uses 4 bytes)
 ; ----eeee
 ;     ++++ echo delay
-DSP_EDL: skip -110
+;DSP_EDL: skip -110
 
 ; === $0F ===
 ; 1 byte
 ; echo 8-tap FIR filter 8-bit signed constant 0
-DSP_C0: skip 16
+;DSP_C0: skip 16
 
 ; === $1F ===
 ; 1 byte
 ; echo 8-tap FIR filter 8-bit signed constant 1
-DSP_C1: skip 16
+;DSP_C1: skip 16
 
 ; === $2F ===
 ; 1 byte
 ; echo 8-tap FIR filter 8-bit signed constant 2
-DSP_C2: skip 16
+;DSP_C2: skip 16
 
 ; === $3F ===
 ; 1 byte
 ; echo 8-tap FIR filter 8-bit signed constant 3
-DSP_C3: skip 16
+;DSP_C3: skip 16
 
 ; === $4F ===
 ; 1 byte
 ; echo 8-tap FIR filter 8-bit signed constant 4
-DSP_C4: skip 16
+;DSP_C4: skip 16
 
 ; === $5F ===
 ; 1 byte
 ; echo 8-tap FIR filter 8-bit signed constant 5
-DSP_C5: skip 16
+;DSP_C5: skip 16
 
 ; === $6F ===
 ; 1 byte
 ; echo 8-tap FIR filter 8-bit signed constant 6
-DSP_C6: skip 16
+;DSP_C6: skip 16
 
 ; === $7F ===
 ; 1 byte
 ; echo 8-tap FIR filter 8-bit signed constant 7
-DSP_C7:
+;DSP_C7:

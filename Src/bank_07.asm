@@ -10,198 +10,198 @@ GFX_DededeSprite:
 
 AS_InitTitleScreen:
     %AS_JSR(AS_07895F)
-    %AS_PresetCall($06, $00)            ; Set main screen layers to `arg` (hardware register TM)
+    %AS_PresetCall(!Preset_SetMainScreenLayers, 0)
         db $13
     %AS_SetPose_imm8(0, 0)
     %AS_JMP(AS_DelayTitleScreenSkip)
 
 AS_078812:
     %AS_JSR(AS_07895F)
-    %AS_ASMCall(CODE_078FA9, $00)
+    %AS_ASMCall(CODE_078FA9, 0)
         dw $0000
         dw CODE_8789F5
-    %AS_ASMCall(CODE_078FA9, $00)
+    %AS_ASMCall(CODE_078FA9, 0)
         dw $0000
         dw CODE_878BBA
-    %AS_Wait($20)
-    %AS_PresetCall($06, $00)
+    %AS_Wait(32)
+    %AS_PresetCall(!Preset_SetMainScreenLayers, 0)
         db $13
-    %AS_ASMCall(CODE_078FA9, $00)
+    %AS_ASMCall(CODE_078FA9, 0)
         dw $0000
         dw CODE_878CE5
-    %AS_ASMCall(CODE_078FA9, $00)
+    %AS_ASMCall(CODE_078FA9, 0)
         dw $0002
         dw CODE_878CE5
-    %AS_Wait($10)
-    %AS_SetPose_imm8($00, $00)
-    %AS_ASMCall(CODE_078FA9, $00)
+    %AS_Wait(16)
+    %AS_SetPose_imm8(0, 0)
+    %AS_ASMCall(CODE_078FA9, 0)
         dw $0004
         dw CODE_878CE5
-    %AS_ASMCall(CODE_FL_00A3F1, $00)
+    %AS_ASMCall(CODE_FL_00A3F1, 0)
         dw $001F
         dw $0002
 
 AS_DelayTitleScreenSkip:                ; Add a delay before you can press a button to bring up file select
-    %AS_Wait($3C)
-    %AS_MOV_var_imm16($00, $0078)
+    %AS_Wait(60)
+    %AS_MOV_var_imm16(!Obj_ID, $0078)
 
 AS_078854:
-    %AS_BinOp_var($00, !ADD, $FFFF)
-    %AS_MOV_reg_var($00)
+    %AS_BinOp_var(!Obj_ID, !ADD, $FFFF)
+    %AS_MOV_reg_var(!Obj_ID)
     %AS_JNE(AS_InitializeFileSelect)
-    %AS_ASMCall(CODE_078E3F, $00)       ; inc $7396 : inc $7392
+    %AS_ASMCall(CODE_078E3F, 0)       ; inc $7396 : inc $7392
 
 AS_InitializeFileSelect:
-    %AS_ASMCall(CODE_FL_00A32B, $00)
+    %AS_ASMCall(CODE_FL_00A32B, 0)
         db $00
     %AS_MOV_reg_imm16($0000)
-    %AS_ASMCall(CODE_FL_00A26B, $01)    ; Check if buttons started being pressed this frame on controller REG
+    %AS_ASMCall(CODE_FL_00A26B, 1)    ; Check if buttons started being pressed this frame on controller REG
         dw $D0C0
     %AS_JEQ(AS_078854)
-    %AS_SetPose_imm8($FF, $00)
-    %AS_PresetCall($0A, $00)            ; ASMCALL $009FEA: Copy `arg3` bytes from `arg1` into [$0500+(`arg2` * 2)]
+    %AS_SetPose_imm8(-1, 0)
+    %AS_PresetCall(!Preset_009FEA, 0)
         dl $EB9125
         db $80
         dw $0100
-    %AS_ASMCall(CODE_078FA9, $00)
+    %AS_ASMCall(CODE_078FA9, 0)
         dw $0000
         dw CODE_8789C5
-    %AS_ASMCall(CODE_078FA9, $00)
+    %AS_ASMCall(CODE_078FA9, 0)
         dw $0001
         dw CODE_8789C5
-    %AS_ASMCall(CODE_078FA9, $00)
+    %AS_ASMCall(CODE_078FA9, 0)
         dw $0002
         dw CODE_8789C5
-    %AS_ASMCall(CODE_078E59, $00)
+    %AS_ASMCall(CODE_078E59, 0)
     %AS_OnTickCallback(CODE_079103)     ; Responsible for scrolling the file UI element in
     %AS_SetBackgroundYScroll($00, $F800)
-    %AS_Wait($1D)
+    %AS_Wait(29)
     %AS_SetBackgroundYScroll($00, $0000)
     %AS_StopMovement()
-    %AS_PresetCall($03, $00)            ; ASMCALL $009C94: Set background mode
+    %AS_PresetCall(!Preset_SetBGMode, 0)
         db $09
-    %AS_ASMCall(ReadPlayMusic, $00)     ; Music to be played on File Select (in this case it is nothing)
+    %AS_ASMCall(Preset_PlayMusic, 0)     ; Music to be played on File Select (in this case it is nothing)
         db $00
-    %AS_ASMCall(ReadPlaySFX, $01)       ; SFX to play when the files stop moving
+    %AS_ASMCall(Preset_PlaySFX, 1)       ; SFX to play when the files stop moving
         db $07
-    %AS_SpriteMap($CC96AF)
+    %AS_SetSpriteMap($CC96AF)
     %AS_OnTickCallback(CODE_879123)
-    %AS_ASMCall(CODE_078E67, $01)
-    %AS_SetPose_imm8($07, $00)
-    %AS_ASMCall(CODE_078F6A, $01)
-    %AS_PresetCall($06, $00)            ; ASMCALL $009CCE: Set main screen layers to `arg` (hardware register TM)
+    %AS_ASMCall(CODE_078E67, 1)
+    %AS_SetPose_imm8(7, 0)
+    %AS_ASMCall(CODE_078F6A, 1)
+    %AS_PresetCall(!Preset_SetMainScreenLayers, 0)            ; Set main screen layers to `arg` (hardware register TM)
         db $17
 
 AS_FileSelectMainLoop:
-    %AS_ASMCall(FileSelectMainLoop, $01)
+    %AS_ASMCall(FileSelectMainLoop, 1)
     %AS_MultiJMP(AS_FileSelectMainLoop,
         AS_FileDeletePrompt,
         AS_FileSelected)
 
 AS_FileDeletePrompt:
-    %AS_ASMCall(CODE_878F03, $00)
+    %AS_ASMCall(CODE_878F03, 0)
     %AS_JEQ(AS_FileSelectMainLoop)
-    %AS_ASMCall(ReadPlaySFX, $00)
+    %AS_ASMCall(Preset_PlaySFX, 0)
         db $46
-    %AS_OnTickCallback(CODE_FL_008F63)
-    %AS_SetPose_imm8($FF, $00)
-    %AS_ASMCall(CODE_878F80, $00)
-    %AS_ASMCall(CODE_878F38, $00)
+    %AS_OnTickCallback(InitializeObjectScript_End)
+    %AS_SetPose_imm8(-1, 0)
+    %AS_ASMCall(CODE_878F80, 0)
+    %AS_ASMCall(CODE_878F38, 0)
 
 AS_DeletePrompt_1:
     %AS_Wait($01)
-    %AS_ASMCall(CODE_878F4D, $00)
+    %AS_ASMCall(CODE_878F4D, 0)
     %AS_MultiJMP(AS_DeletePrompt_1,
     AS_ReturnToMainLoop,
     AS_DeleteYes_1)
 
 AS_DeleteYes_1:
-    %AS_ASMCall(CODE_878F3D, $00)
+    %AS_ASMCall(CODE_878F3D, 0)
 
 AS_DeletePrompt_2:
-    %AS_Wait($01)
-    %AS_ASMCall(CODE_878F4D, $00)
+    %AS_Wait(1)
+    %AS_ASMCall(CODE_878F4D, 0)
     %AS_MultiJMP(AS_DeletePrompt_2,
     AS_ReturnToMainLoop,
     AS_DeleteYes_2)
 
 AS_DeleteYes_2:
-    %AS_ASMCall(CODE_878F42, $00)
+    %AS_ASMCall(CODE_878F42, 0)
 
 AS_DeletePrompt_3:
-    %AS_Wait($01)
-    %AS_ASMCall(CODE_878F4D, $00)
+    %AS_Wait(1)
+    %AS_ASMCall(CODE_878F4D, 0)
     %AS_MultiJMP(AS_DeletePrompt_3,
     AS_ReturnToMainLoop,
     AS_ExecuteFileDeletion)
 
 AS_ExecuteFileDeletion:
-    %AS_ASMCall(ReadPlayMusic, $00)
+    %AS_ASMCall(Preset_PlayMusic, 0)
         db $0C
-    %AS_ASMCall(CODE_878F21, $00)
-    %AS_ASMCall(ReadPlayMusic, $00)
+    %AS_ASMCall(CODE_878F21, 0)
+    %AS_ASMCall(Preset_PlayMusic, 0)
         db $00
 
 AS_ReturnToMainLoop:
-    %AS_ASMCall(CODE_078F6A, $01)
+    %AS_ASMCall(CODE_078F6A, 1)
     %AS_OnTickCallback(CODE_879123)
-    %AS_SetPose_imm8($07, $00)
-    %AS_ASMCall(CODE_878F9F, $00)
+    %AS_SetPose_imm8(7, 0)
+    %AS_ASMCall(CODE_878F9F, 0)
     %AS_JMP(AS_FileSelectMainLoop)
 
 AS_FileSelected:
-    %AS_Wait($1E)
+    %AS_Wait(30)
     %AS_Loop_imm8($10)
-        %AS_ASMCall(FadeOut_Step, $00)
-        %AS_ASMCall(CODE_FL_00CE78, $01)
+        %AS_ASMCall(FadeOut_Step, 0)
+        %AS_ASMCall(CODE_FL_00CE78, 1)
         db -16
     %AS_EndLoop()
-    %AS_MOV_var_imm16($00, $0000)
+    %AS_MOV_var_imm16(!Obj_ID, $0000)
     %AS_SetPose_imm8(-1, 0)
-    %AS_ASMCall(UpdateVramSprSize, $00)
+    %AS_ASMCall(UpdateVramSprSize, 0)
     %AS_MOV_abs_imm16(ReloadRoom, $0001)
     %AS_Halt()
 
 AS_07895F:
-    %AS_ASMCall(CODE_FL_00D883, $00)
-    %AS_SetTickLoop($A6F1)
-    %AS_OnDraw($AB7E)
-    %AS_SpriteMap($CC96CD)
-    %AS_SetPose_imm8(-1, $00)
-    %AS_PresetCall($03, $00)            ; ASMCALL $009C94: Set background mode
+    %AS_ASMCall(CODE_FL_00D883, 0)
+    %AS_SetTickLoop(CODE_FL_00A6F1)
+    %AS_OnDraw(CODE_FL_00AB7E)
+    %AS_SetSpriteMap($CC96CD)
+    %AS_SetPose_imm8(-1, 0)
+    %AS_PresetCall(!Preset_SetBGMode, 0)            ; ASMCALL $009C94: Set background mode
         db $02 
-    %AS_PresetCall($06, $00)            ; ASMCALL $009CCE: Set main screen layers to `arg` (hardware register TM)
+    %AS_PresetCall(!Preset_SetMainScreenLayers, 0)            ; ASMCALL $009CCE: Set main screen layers to `arg` (hardware register TM)
         db $10
-    %AS_PresetCall($04, $00)            ; ASMCALL $009C9A: Configure layer `arg1` (tilemap size=`arg2`, tilemap VRAM address=`arg3`, tileset VRAM address=`arg4`)
+    %AS_PresetCall(!Preset_ConfigLayer, 0)            ; ASMCALL $009C9A: Configure layer `arg1` (tilemap size=`arg2`, tilemap VRAM address=`arg3`, tileset VRAM address=`arg4`)
         db $00
         db $02
         dw $0000
         dw $4000
-    %AS_PresetCall($04, $00)
+    %AS_PresetCall(!Preset_ConfigLayer, 0)
         db $01
         db $00
         dw $2000
         dw $4800
-    %AS_PresetCall($04, $00)
+    %AS_PresetCall(!Preset_ConfigLayer, 0)
         db $02
         db $00
         dw $5000
         dw $5800
-    %AS_PresetCall($05, $00)            ; ASMCALL $009CBB: Set sprite sizes and VRAM address
+    %AS_PresetCall(!Preset_SetSpriteParams, 0)            ; ASMCALL $009CBB: Set sprite sizes and VRAM address
         db $00
-        dw $6000
+        dw ObjVar0_Temp
         db $00
-    %AS_PresetCall($02, $00)            ; ASMCALL $009C6C: Load VRAM data from list of (transfermode, size, src, dst)
+    %AS_PresetCall(!Preset_LoadVRAMData, 0)            ; ASMCALL $009C6C: Load VRAM data from list of (transfermode, size, src, dst)
         dl DATA16_078DF6
-    %AS_PresetCall($0A, $00)            ; ASMCALL $009FEA: Copy `arg3` bytes from `arg1` into [$0500+(`arg2` * 2)]
+    %AS_PresetCall(!Preset_009FEA, 0)            ; ASMCALL $009FEA: Copy `arg3` bytes from `arg1` into [$0500+(`arg2` * 2)]
         dl $EB9325
         db $00
         dw $0100
-    %AS_PresetCall($0A, $00)
+    %AS_PresetCall(!Preset_009FEA, 0)
         dl $EFDE18
         db $91
         dw $001E
-    %AS_PresetCall($0A, $00)
+    %AS_PresetCall(!Preset_009FEA, 0)
         dl $EE9080
         db $A0
         dw $0080
@@ -215,12 +215,12 @@ AS_07895F:
     %AS_RTS()
 
 CODE_8789C5:
-    LDA.W #$A6EC                  ;$0789C5 |
+    LDA.W #EndScript                  ;$0789C5 |
     STA.W Obj_TickLoopCallback,Y  ;$0789C8 |
-    LDA.W #$AB90                  ;$0789CB |
+    LDA.W #CODE_FL_00AB90                  ;$0789CB |
     STA.W Obj_DrawCallback,Y      ;$0789CE |
     %LoadLongToAX($CC96AF)
-    JSL.L CODE_FL_00E1CC          ;$0789D7 |
+    JSL.L SetObjSpriteMap          ;$0789D7 |
     LDA.W #$FFFF                  ;$0789DB |
     STA.W Obj_Pose,Y              ;$0789DE |
     %LoadLongToAX(CODE_07917D)
@@ -270,21 +270,21 @@ CODE_8789F5:
     JML.L DestroyUsedObject       ;$078A73 |
 
 CODE_078A77:
-    LDA.W #$A6F1                  ;$078A77 |
+    LDA.W #CODE_FL_00A6F1                  ;$078A77 |
     STA.W Obj_TickLoopCallback,Y  ;$078A7A |
     LDA.W #$AB72                  ;$078A7D |
     STA.W Obj_DrawCallback,Y      ;$078A80 |
     %LoadLongToAX($C59AEA)
-    JSL.L CODE_FL_00E1CC          ;$078A89 |
+    JSL.L SetObjSpriteMap          ;$078A89 |
     LDX.W Obj_VAR0,Y              ;$078A8D |
     LDA.L DATA16_078B1F,X         ;$078A90 |
     STA.W Obj_XPosition,Y         ;$078A94 |
     LDA.W #$00B8                  ;$078A97 |
     STA.W Obj_YPosition,Y         ;$078A9A |
     LDA.L DATA16_078B31,X         ;$078A9D |
-    STA.W $6B6E,Y                 ;$078AA1 |
+    STA.W Obj_XSpeed,Y                 ;$078AA1 |
     LDA.W #$FA00                  ;$078AA4 |
-    STA.W $6BE8,Y                 ;$078AA7 |
+    STA.W Obj_YSpeed,Y                 ;$078AA7 |
     LDA.W #$0206                  ;$078AAA |
     JSL.L CODE_FL_00E169          ;$078AAD |
     TYX                           ;$078AB1 |
@@ -339,16 +339,16 @@ CODE_078B43:
     LDA.W #$AB72                  ;$078B49 |
     STA.W Obj_DrawCallback,Y      ;$078B4C |
     %LoadLongToAX($C59AEA)
-    JSL.L CODE_FL_00E1CC          ;$078B55 |
+    JSL.L SetObjSpriteMap          ;$078B55 |
     LDX.W Obj_VAR0,Y              ;$078B59 |
     LDA.L DATA16_078B9A,X         ;$078B5C |
-    STA.W $6B6E,Y                 ;$078B60 |
+    STA.W Obj_XSpeed,Y                 ;$078B60 |
     LDA.L DATA16_078BA2,X         ;$078B63 |
-    STA.W $6BE8,Y                 ;$078B67 |
+    STA.W Obj_YSpeed,Y                 ;$078B67 |
     LDA.L DATA16_078BAA,X         ;$078B6A |
-    STA.W $6C62,Y                 ;$078B6E |
+    STA.W Obj_XAcceleration,Y                 ;$078B6E |
     LDA.L DATA16_078BB2,X         ;$078B71 |
-    STA.W $6CDC,Y                 ;$078B75 |
+    STA.W Obj_YAcceleration,Y                 ;$078B75 |
     LDA.W #$0203                  ;$078B78 |
     JSL.L CODE_FL_00E169          ;$078B7B |
     TYX                           ;$078B7F |
@@ -427,20 +427,20 @@ DATA16_078C3D:
     dw $0054                      ;$078C75 |
 
 CODE_078C77:
-    LDA.W #$A6F1                  ;$078C77 |
+    LDA.W #CODE_FL_00A6F1                  ;$078C77 |
     STA.W Obj_TickLoopCallback,Y  ;$078C7A |
     LDA.W #$AB72                  ;$078C7D |
     STA.W Obj_DrawCallback,Y      ;$078C80 |
     LDA.W #$9AEA                  ;$078C83 |
     LDX.W #$00C5                  ;$078C86 |
-    JSL.L CODE_FL_00E1CC          ;$078C89 |
+    JSL.L SetObjSpriteMap          ;$078C89 |
     LDA.W #$0210                  ;$078C8D |
     JSL.L CODE_FL_00E169          ;$078C90 |
     TYX                           ;$078C94 |
     INC.W Obj_Pose,X              ;$078C95 |
     JSL.L CODE_FL_00E097          ;$078C98 |
     LDA.W #$FA00                  ;$078C9C |
-    STA.W $6B6E,Y                 ;$078C9F |
+    STA.W Obj_XSpeed,Y                 ;$078C9F |
     LDA.W #$0122                  ;$078CA2 |
     JSL.L CODE_FL_00E169          ;$078CA5 |
     TYX                           ;$078CA9 |
@@ -452,12 +452,12 @@ CODE_078C77:
     JML.L DestroyUsedObject       ;$078CB9 |
 
 CODE_078CBD:
-    LDA.W #$A6F1                  ;$078CBD |
+    LDA.W #CODE_FL_00A6F1                  ;$078CBD |
     STA.W Obj_TickLoopCallback,Y  ;$078CC0 |
     LDA.W #$AB72                  ;$078CC3 |
     STA.W Obj_DrawCallback,Y      ;$078CC6 |
     %LoadLongToAX($C59AEA)
-    JSL.L CODE_FL_00E1CC          ;$078CCF |
+    JSL.L SetObjSpriteMap          ;$078CCF |
     LDA.W #$0300                  ;$078CD3 |
     JSL.L CODE_FL_00E169          ;$078CD6 |
     LDA.W #$0303                  ;$078CDA |
@@ -506,16 +506,16 @@ CODE_078D4F:
     STA.W Obj_DrawCallback,Y      ;$078D58 |
     LDA.W #$9AEA                  ;$078D5B |
     LDX.W #$00C5                  ;$078D5E |
-    JSL.L CODE_FL_00E1CC          ;$078D61 |
+    JSL.L SetObjSpriteMap          ;$078D61 |
     LDX.W Obj_VAR0,Y              ;$078D65 |
     LDA.L DATA16_078DB6,X         ;$078D68 |
-    STA.W $6B6E,Y                 ;$078D6C |
+    STA.W Obj_XSpeed,Y                 ;$078D6C |
     LDA.L DATA16_078DC6,X         ;$078D6F |
-    STA.W $6BE8,Y                 ;$078D73 |
+    STA.W Obj_YSpeed,Y                 ;$078D73 |
     LDA.L DATA16_078DD6,X         ;$078D76 |
-    STA.W $6C62,Y                 ;$078D7A |
+    STA.W Obj_XAcceleration,Y                 ;$078D7A |
     LDA.L DATA16_078DE6,X         ;$078D7D |
-    STA.W $6CDC,Y                 ;$078D81 |
+    STA.W Obj_YAcceleration,Y                 ;$078D81 |
     LDA.W #$0002                  ;$078D84 |
     STA.W Obj_VAR8,Y              ;$078D87 |
 
@@ -591,7 +591,7 @@ CODE_878E5C:
     RTL                           ;$078E66 |
 
 CODE_078E67:
-    LDA.W SaveFile_Number         ;$078E67 |
+    LDA.W SaveFile_Index         ;$078E67 |
     AND.W #$00FF                  ;$078E6A |
     CMP.W #$0003                  ;$078E6D |
     BCC CODE_878E75               ;$078E70 |
@@ -661,7 +661,7 @@ CODE_878ED3:
     LDY.B $39                     ;$078EED |
     LDA.W Obj_VAR0,Y              ;$078EEF |
     SEP #$20                      ;$078EF2 |
-    STA.W SaveFile_Number         ;$078EF4 |
+    STA.W SaveFile_Index         ;$078EF4 |
     REP #$20                      ;$078EF7 |
     LDA.W $7A93                   ;$078EF9 |
     STA.W $7A8F                   ;$078EFC |
@@ -806,7 +806,7 @@ CODE_FL_078FEF:
     INY                           ;$078FFE |
 
 CODE_878FFF:
-    STY.B DSP_SRCN                ;$078FFF |
+    STY.B CompressedDataAddr+2                ;$078FFF |
     LDY.W #$0000                  ;$079001 |
 
 CODE_079004:
@@ -820,12 +820,12 @@ CODE_87900F:
     STA.B IdentifySNES            ;$07900F |
     TYA                           ;$079011 |
     BNE CODE_87901B               ;$079012 |
-    LDA.B DSP_SRCN                ;$079014 |
+    LDA.B CompressedDataAddr+2                ;$079014 |
     BNE CODE_87901B               ;$079016 |
     LDY.W #$000A                  ;$079018 |
 
 CODE_87901B:
-    STY.B DSP_P                   ;$07901B |
+    STY.B CompressedDataAddr                   ;$07901B |
     LDA.W #$0009                  ;$07901D |
     STA.B $31                     ;$079020 |
     LDA.W #$0006                  ;$079022 |
@@ -844,12 +844,12 @@ CODE_87901B:
     ASL A                         ;$079041 |
     TAX                           ;$079042 |
     LDA.L DATA8_0790D1,X          ;$079043 |
-    STA.B CameraX_TileMirror      ;$079047 |
+    STA.B Screen_TilePosX      ;$079047 |
     %LoadLongToAX(CODE_879053)
     JML.L SA1_ExecuteSNES         ;$07904F |
 CODE_879053:
     LDY.W #$0006                  ;$079053 |
-    LDA.B DSP_SRCN                ;$079056 |
+    LDA.B CompressedDataAddr+2                ;$079056 |
     BNE CODE_879061               ;$079058 |
     LDA.W #$1B1B                  ;$07905A |
     STA.B [SNES_WaitForCommand_waitForMessage];$07905D |
@@ -865,7 +865,7 @@ CODE_879069:
     INC.B SNES_WaitForCommand_waitForMessage        ;$07906B |
     INC.B SNES_WaitForCommand_waitForMessage        ;$07906D |
     SEP #$20                                        ;$07906F |
-    LDX.B DSP_P                                     ;$079071 |
+    LDX.B CompressedDataAddr                                     ;$079071 |
     LDA.L DATA8_0790D7,X                            ;$079073 |
     STA.B [SNES_WaitForCommand_waitForMessage]      ;$079077 |
     LDA.L DATA8_0790E2,X                            ;$079079 |
@@ -898,10 +898,10 @@ CODE_879069:
     CLC                                             ;$0790BF |
     ADC.W #$0006                                    ;$0790C0 |
     STA.B $34                                       ;$0790C3 |
-    LDA.B CameraX_TileMirror                        ;$0790C5 |
+    LDA.B Screen_TilePosX                        ;$0790C5 |
     CLC                                             ;$0790C7 |
     ADC.W #$0020                                    ;$0790C8 |
-    STA.B CameraX_TileMirror                        ;$0790CB |
+    STA.B Screen_TilePosX                        ;$0790CB |
     JML.L WriteToDMABuffer                          ;$0790CD |
 
 DATA8_0790D1:
@@ -927,7 +927,7 @@ CODE_079103:
     JSL.L CODE_FL_00A8D2          ;$079103 |
     LDA.W #$2200                  ;$079107 |
     SEC                           ;$07910A |
-    SBC.W CameraY_TileMirror      ;$07910B |
+    SBC.W Screen_TilePosY      ;$07910B |
     LDX.W #$0012                  ;$07910E |
   .loop:
     STA.W $7BD4,X                 ;$079111 |
@@ -987,7 +987,7 @@ CODE_07917D:
     STA.B IdentifySNES            ;$079186 |
     LDA.L DATA16_0791E7,X         ;$079188 |
     STA.W Obj_XPositionMirror,Y   ;$07918C |
-    LDA.W CameraY_TileMirror      ;$07918F |
+    LDA.W Screen_TilePosY      ;$07918F |
     CPX.W #$0002                  ;$079192 |
     BEQ CODE_87919B               ;$079195 |
     EOR.W #$FFFF                  ;$079197 |
@@ -1925,6 +1925,7 @@ DATA8_07D5AD:
     db $E0,$06,$B7,$02,$E0,$5E,$40,$5E;$07D5BD |
     db $A5,$5D,$0A,$5D,$91,$58,$09,$34;$07D5C5 |
 
+CODE_87D5CD:
     JSL.L UpdateVramSprSize       ;$07D5CD |
     LDA.W #$0000                  ;$07D5D1 |
     LDX.W #$6000                  ;$07D5D4 |
@@ -1934,14 +1935,14 @@ DATA8_07D5AD:
     LDX.W #$0000                  ;$07D5E2 |
     LDY.W #$3C00                  ;$07D5E5 |
     LDA.W Current_SubGame         ;$07D5E8 |
-    CMP.W #$00!SUBGAME_GCO        ;$07D5EB |
+    CMP.W #!SubGame_GCO           ;$07D5EB |
     BNE CODE_87D5F8               ;$07D5EE |
     LDX.W #$0000                  ;$07D5F0 |
     LDY.W #$4000                  ;$07D5F3 |
     BRA CODE_87D603               ;$07D5F6 |
 
 CODE_87D5F8:
-    CMP.W #$00!SUBGAME_MWW        ;$07D5F8 |
+    CMP.W #!SubGame_MWW           ;$07D5F8 |
     BNE CODE_87D603               ;$07D5FB |
     LDX.W #$0000                  ;$07D5FD |
     LDY.W #$4800                  ;$07D600 |
@@ -2004,14 +2005,14 @@ CODE_87D63F:
     LDA.W $7A89                   ;$07D697 |
     BNE CODE_87D6A5               ;$07D69A |
     LDA.W #$0000                  ;$07D69C |
-    JSL.L PlayMusic          ;$07D69F |
+    JSL.L PlayMusic               ;$07D69F |
     LDY.B $39                     ;$07D6A3 |
 
 CODE_87D6A5:
     LDA.W Current_SubGame         ;$07D6A5 |
-    CMP.W #$00!SUBGAME_GCO        ;$07D6A8 |
+    CMP.W #!SubGame_GCO           ;$07D6A8 |
     BEQ CODE_87D6B5               ;$07D6AB |
-    CMP.W #$00!SUBGAME_MWW        ;$07D6AD |
+    CMP.W #!SubGame_MWW           ;$07D6AD |
     BEQ CODE_87D6B5               ;$07D6B0 |
     STZ.W $7A89                   ;$07D6B2 |
 
@@ -2021,7 +2022,7 @@ CODE_87D6B5:
     STZ.W $7B27                   ;$07D6BF |
     STZ.W $7A31                   ;$07D6C2 |
     LDA.W Current_SubGame         ;$07D6C5 |
-    CMP.W #$00!SUBGAME_SOUNDTEST  ;$07D6C8 |
+    CMP.W #!SubGame_SoundTest     ;$07D6C8 |
 
 CODE_87D6CB:
     BCS CODE_87D6CB               ;$07D6CB |
@@ -2231,7 +2232,7 @@ CODE_07D8A5:
     LDA.W #$0013                  ;$07D8B7 |
     STA.B IdentifySNES            ;$07D8BA |
     LDA.W #$0013                  ;$07D8BC |
-    STA.B DSP_P                   ;$07D8BF |
+    STA.B CompressedDataAddr                   ;$07D8BF |
     LDA.W #$7AF3                  ;$07D8C1 |
     LDX.W #$0000                  ;$07D8C4 |
     JSL.L CODE_FL_07E6F8          ;$07D8C7 |
@@ -2239,7 +2240,7 @@ CODE_07D8A5:
     LDA.W #$0013                  ;$07D8CD |
     STA.B IdentifySNES            ;$07D8D0 |
     LDA.W #$0014                  ;$07D8D2 |
-    STA.B DSP_P                   ;$07D8D5 |
+    STA.B CompressedDataAddr                   ;$07D8D5 |
     LDA.W #$7AF7                  ;$07D8D7 |
     LDX.W #$0000                  ;$07D8DA |
     JSL.L CODE_FL_07E6F8          ;$07D8DD |
@@ -2247,7 +2248,7 @@ CODE_07D8A5:
     LDA.W #$0013                  ;$07D8E3 |
     STA.B IdentifySNES            ;$07D8E6 |
     LDA.W #$0015                  ;$07D8E8 |
-    STA.B DSP_P                   ;$07D8EB |
+    STA.B CompressedDataAddr                   ;$07D8EB |
     LDA.W #$7AFB                  ;$07D8ED |
     LDX.W #$0000                  ;$07D8F0 |
     JSL.L CODE_FL_07E6F8          ;$07D8F3 |
@@ -2609,7 +2610,7 @@ DATA16_07DC1D:
     dw $0000                      ;$07DC1D |
 
 DMA_07DC1F:
-    db $83 : dw $0160 : dl $EBC16C : dw $6000
+    db $83 : dw $0160 : dl $EBC16C : dw ObjVar0_Temp
     db $83 : dw $0140 : dl $EC21A6 : dw $6100
     db $83 : dw $1D00 : dl $E17A0E : dw $0000
     db $83 : dw $0020 : dl $EEFFEE : dw $3000
@@ -2620,7 +2621,7 @@ DMA_07DC1F:
     db $FF
 
 DMA_07DC60:
-    db $83 : dw $0160 : dl $EBC16C : dw $6000
+    db $83 : dw $0160 : dl $EBC16C : dw ObjVar0_Temp
     db $83 : dw $0140 : dl $EC21A6 : dw $6100
     db $06 : dw $1000 : dl $07DC1D : dw $3C00
     db $06 : dw $2000 : dl $07DC1D : dw $5000
@@ -2633,7 +2634,7 @@ DMA_07DC60:
     db $FF
 
 DMA_07DCB1:
-    db $83 : dw $0160 : dl $EBC16C : dw $6000
+    db $83 : dw $0160 : dl $EBC16C : dw ObjVar0_Temp
     db $83 : dw $0140 : dl $EC21A6 : dw $6100
     db $89 : dw $0400 : dl $EA415A : dw $4800
     db $0F : dw $0400 : dl $7E2400 : dw $4800
@@ -2656,7 +2657,7 @@ DMA_07DCF2:
     db $FF
 
 DMA_07DD3B:
-    db $83 : dw $0500 : dl $E9F932 : dw $6000
+    db $83 : dw $0500 : dl $E9F932 : dw ObjVar0_Temp
     db $83 : dw $0100 : dl $EDE402 : dw $6300
     db $83 : dw $3640 : dl $DA71B0 : dw $0000
     db $83 : dw $2400 : dl $DC7035 : dw $2000
@@ -2677,7 +2678,7 @@ DMA_07DD7C:
     db $FF
 
 DMA_07DDB5:
-    db $83 : dw $0500 : dl $E9F932 : dw $6000
+    db $83 : dw $0500 : dl $E9F932 : dw ObjVar0_Temp
     db $83 : dw $0100 : dl $EDE402 : dw $6300
     db $89 : dw $0400 : dl $EA9257 : dw $3C00
     db $0F : dw $0400 : dl $7E2400 : dw $3C00
@@ -2728,7 +2729,7 @@ CODE_87DE4D:
     LDA.W Obj_VAR3,Y              ;$07DE4D |
     BEQ CODE_87DE6D               ;$07DE50 |
     LDA.W Current_SubGame         ;$07DE52 |
-    CMP.W #$00!SUBGAME_GCO        ;$07DE55 |
+    CMP.W #!SubGame_GCO           ;$07DE55 |
     BNE CODE_87DE6C               ;$07DE58 |
     LDA.W P1_Frame                ;$07DE5A |
     AND.W #$C0C0                  ;$07DE5D |
@@ -2791,7 +2792,7 @@ CODE_87DEC5:
     DEC.W $7B29                   ;$07DEC5 |
     BNE CODE_87DED8               ;$07DEC8 |
     LDA.W Current_SubGame         ;$07DECA |
-    CMP.W #$00!SUBGAME_ARENA      ;$07DECD |
+    CMP.W #!SubGame_Arena         ;$07DECD |
     BEQ CODE_87DED8               ;$07DED0 |
     LDA.W #$FFFF                  ;$07DED2 |
     STA.W ReloadRoom              ;$07DED5 |
@@ -2815,7 +2816,7 @@ CODE_87DEE0:
 
 CODE_87DEE7:
     LDA.W Current_SubGame         ;$07DEE7 |
-    CMP.W #$00!SUBGAME_SOUNDTEST  ;$07DEEA |
+    CMP.W #!SubGame_SoundTest     ;$07DEEA |
 
 CODE_87DEED:
     BCS CODE_87DEED               ;$07DEED |
@@ -2997,7 +2998,7 @@ DATA8_07E060:
 CODE_07E069:
     LDA.W #$9549                  ;$07E069 |
     LDX.W #$00CC                  ;$07E06C |
-    JSL.L CODE_FL_00E1CC          ;$07E06F |
+    JSL.L SetObjSpriteMap          ;$07E06F |
     LDA.W #$A89D                  ;$07E073 |
     STA.W Obj_TickLoopCallback,Y   ;$07E076 |
     LDA.W Obj_VAR0,Y              ;$07E079 |
@@ -3023,7 +3024,7 @@ CODE_07E098:
     JSR.W CODE_FN_07E235          ;$07E098 |
     LDY.B $39                     ;$07E09B |
     LDA.W Current_SubGame         ;$07E09D |
-    CMP.W #$00!SUBGAME_SOUNDTEST  ;$07E0A0 |
+    CMP.W #!SubGame_SoundTest     ;$07E0A0 |
 
 CODE_87E0A3:
     BCS CODE_87E0A3               ;$07E0A3 |
@@ -3088,7 +3089,7 @@ CODE_07E118:
 CODE_07E11E:
     LDA.W #$93A1                  ;$07E11E |
     LDX.W #$00CC                  ;$07E121 |
-    JSL.L CODE_FL_00E1CC          ;$07E124 |
+    JSL.L SetObjSpriteMap          ;$07E124 |
     LDA.W #$E18C                  ;$07E128 |
     LDX.W #$0007                  ;$07E12B |
     JSL.L CODE_FL_00E1B7          ;$07E12E |
@@ -3113,7 +3114,7 @@ CODE_07E14E:
 CODE_07E154:
     LDA.W #$9AEA                  ;$07E154 |
     LDX.W #$00C5                  ;$07E157 |
-    JSL.L CODE_FL_00E1CC          ;$07E15A |
+    JSL.L SetObjSpriteMap          ;$07E15A |
     LDA.W #$E18C                  ;$07E15E |
     LDX.W #$0007                  ;$07E161 |
     JSL.L CODE_FL_00E1B7          ;$07E164 |
@@ -3381,13 +3382,13 @@ PTR16_07E37F:
 CODE_07E383:
     LDA.W #$FFFF                  ;$07E383 |
     LDX.W #$00FF                  ;$07E386 |
-    JSL.L CODE_FL_00E1CC          ;$07E389 |
+    JSL.L SetObjSpriteMap          ;$07E389 |
     LDA.W #$FFFF                  ;$07E38D |
     STA.W Obj_Pose,Y              ;$07E390 |
-    LDA.W #$A8BA                  ;$07E393 |
+    LDA.W #CODE_FL_00A8BA         ;$07E393 |
     STA.W Obj_TickLoopCallback,Y  ;$07E396 |
     LDA.W Current_SubGame         ;$07E399 |
-    CMP.W #$00!SUBGAME_SOUNDTEST  ;$07E39C |
+    CMP.W #!SubGame_SoundTest     ;$07E39C |
 
 CODE_87E39F:
     BCS CODE_87E39F               ;$07E39F |
@@ -3416,7 +3417,7 @@ CODE_07E3C3:
     LDA.W #$0100                  ;$07E3C3 |
     STA.W $303B                   ;$07E3C6 |
     STA.W $3041                   ;$07E3C9 |
-    STA.W CameraY_TileMirror                   ;$07E3CC |
+    STA.W Screen_TilePosY         ;$07E3CC |
     LDA.W #$0010                  ;$07E3CF |
     STA.W $733E                   ;$07E3D2 |
     LDA.W #$FFF0                  ;$07E3D5 |
@@ -3426,7 +3427,7 @@ CODE_07E3C3:
     STZ.W $733E                   ;$07E3E0 |
     STZ.W $7346                   ;$07E3E3 |
     JSL.L CODE_FL_00E0BB          ;$07E3E6 |
-    STZ.W CameraY_TileMirror                   ;$07E3EA |
+    STZ.W Screen_TilePosY         ;$07E3EA |
     JML.L DestroyUsedObject       ;$07E3ED |
 
 CODE_07E3F1:
@@ -3444,7 +3445,7 @@ CODE_07E403:
 
 CODE_07E407:
     LDA.W Current_SubGame         ;$07E407 |
-    CMP.W #$00!SUBGAME_SOUNDTEST  ;$07E40A |
+    CMP.W #!SubGame_SoundTest     ;$07E40A |
 
 CODE_87E40D:
     BCS CODE_87E40D               ;$07E40D |
@@ -3672,7 +3673,7 @@ CODE_07E5FE:
 CODE_07E63A:
     LDA.W #$9549                  ;$07E63A |
     LDX.W #$00CC                  ;$07E63D |
-    JSL.L CODE_FL_00E1CC          ;$07E640 |
+    JSL.L SetObjSpriteMap          ;$07E640 |
     LDA.W #$0080                  ;$07E644 |
     JSL.L CODE_FL_00E28E          ;$07E647 |
     LDA.W #$0040                  ;$07E64B |
@@ -3722,7 +3723,7 @@ CODE_FL_07E6A3:
     ASL A                         ;$07E6A6 |
     STA.B IdentifySNES            ;$07E6A7 |
     LDA.W Current_SubGame         ;$07E6A9 |
-    CMP.W #$00!SUBGAME_SOUNDTEST  ;$07E6AC |
+    CMP.W #!SubGame_SoundTest     ;$07E6AC |
 
 CODE_07E6AF:
     BCS CODE_07E6AF               ;$07E6AF |
@@ -3792,8 +3793,8 @@ CODE_FL_07E730:
     ASL A                         ;$07E730 |
     TAX                           ;$07E731 |
     LDA.L DATA8_EFE61A,X          ;$07E732 |
-    STA.B DSP_SRCN                ;$07E736 |
-    LDA.B DSP_P                   ;$07E738 |
+    STA.B CompressedDataAddr+2                ;$07E736 |
+    LDA.B CompressedDataAddr                   ;$07E738 |
     XBA                           ;$07E73A |
     LSR A                         ;$07E73B |
     LSR A                         ;$07E73C |
@@ -3803,7 +3804,7 @@ CODE_FL_07E730:
     CLC                           ;$07E741 |
     ADC.W #$3C00                  ;$07E742 |
     TAX                           ;$07E745 |
-    LDA.B DSP_SRCN                ;$07E746 |
+    LDA.B CompressedDataAddr+2                ;$07E746 |
     JML.L WriteTile               ;$07E748 |
 
 CODE_FN_07E74C:
@@ -3877,7 +3878,7 @@ CODE_07E7E7:
     STZ.W ColorAddition_Settings  ;$07E7F5 |
     STZ.W CGADSUB_Settings        ;$07E7F8 |
     REP #$20                      ;$07E7FB |
-    STZ.W CameraY_TileMirror      ;$07E7FD |
+    STZ.W Screen_TilePosY      ;$07E7FD |
     LDA.W #$0100                  ;$07E800 |
     STA.W $303F                   ;$07E803 |
     JMP.W CODE_JP_07D94D          ;$07E806 |
@@ -3929,7 +3930,7 @@ CODE_07E857:
     STA.W Obj_TickLoopCallback,Y  ;$07E860 |
     LDA.W #$93A1                  ;$07E863 |
     LDX.W #$00CC                  ;$07E866 |
-    JSL.L CODE_FL_00E1CC          ;$07E869 |
+    JSL.L SetObjSpriteMap          ;$07E869 |
     LDA.W #$0020                  ;$07E86D |
     STA.W $64B6,Y                 ;$07E870 |
     LDA.W Obj_VAR1,Y              ;$07E873 |
@@ -3962,19 +3963,19 @@ CODE_07E883:
     LDX.W #$0040                  ;$07E8AF |
     JSL.L CODE_FL_00E55E          ;$07E8B2 |
     LDA.W #$0000                  ;$07E8B6 |
-    STA.W $6BE8,Y                 ;$07E8B9 |
+    STA.W Obj_YSpeed,Y            ;$07E8B9 |
 
 CODE_07E8BC:
-    JSL.L CODE_FL_00E091          ;$07E8BC |	Softlock?
+    JSL.L CODE_FL_00E091          ;$07E8BC |
     BRA CODE_07E8BC               ;$07E8C0 |
 
-    LDA.W #$AB90                  ;$07E8C2 |
+    LDA.W #CODE_FL_00AB90         ;$07E8C2 |
     STA.W Obj_DrawCallback,Y      ;$07E8C5 |
-    LDA.W #$A8BA                  ;$07E8C8 |
+    LDA.W #CODE_FL_00A8BA         ;$07E8C8 |
     STA.W Obj_TickLoopCallback,Y  ;$07E8CB |
     LDA.W #$FFFF                  ;$07E8CE |
     LDX.W #$00FF                  ;$07E8D1 |
-    JSL.L CODE_FL_00E1CC          ;$07E8D4 |
+    JSL.L SetObjSpriteMap          ;$07E8D4 |
     LDA.W #$FFFF                  ;$07E8D8 |
     STA.W Obj_Pose,Y              ;$07E8DB |
     STZ.W $303F                   ;$07E8DE |
@@ -3993,13 +3994,13 @@ CODE_07E8BC:
     STA.W $7B2B                   ;$07E908 |
     JML.L DestroyUsedObject       ;$07E90B |
 
-    LDA.W #$AB90                  ;$07E90F |
+    LDA.W #CODE_FL_00AB90         ;$07E90F |
     STA.W Obj_DrawCallback,Y      ;$07E912 |
-    LDA.W #$A6EC                  ;$07E915 |
-    STA.W Obj_TickLoopCallback,Y   ;$07E918 |
+    LDA.W #EndScript              ;$07E915 |
+    STA.W Obj_TickLoopCallback,Y  ;$07E918 |
     LDA.W #$FFFF                  ;$07E91B |
     LDX.W #$00FF                  ;$07E91E |
-    JSL.L CODE_FL_00E1CC          ;$07E921 |
+    JSL.L SetObjSpriteMap          ;$07E921 |
     LDA.W #$FFFF                  ;$07E925 |
     STA.W Obj_Pose,Y              ;$07E928 |
     %LoadLongToAX(Pal_07E9F5)
@@ -4081,11 +4082,11 @@ Pal_07E9F5:
 
     LDA.W #CODE_FL_00AB90         ;$07EA15 |
     STA.W Obj_DrawCallback,Y      ;$07EA18 |
-    LDA.W #$A6EC                  ;$07EA1B |
+    LDA.W #EndScript                  ;$07EA1B |
     STA.W Obj_TickLoopCallback,Y  ;$07EA1E |
     LDA.W #$FFFF                  ;$07EA21 |
     LDX.W #$00FF                  ;$07EA24 |
-    JSL.L CODE_FL_00E1CC          ;$07EA27 |
+    JSL.L SetObjSpriteMap          ;$07EA27 |
     LDA.W #$FFFF                  ;$07EA2B |
     STA.W Obj_Pose,Y              ;$07EA2E |
     %LoadLongToAX(Pal_07E9F5)
@@ -4227,7 +4228,7 @@ CODE_07EBAE:
     STZ.W ColorAddition_Settings  ;$07EBBC |
     STZ.W CGADSUB_Settings        ;$07EBBF |
     REP #$20                      ;$07EBC2 |
-    STZ.W CameraY_TileMirror      ;$07EBC4 |
+    STZ.W Screen_TilePosY      ;$07EBC4 |
     STZ.W $303F                   ;$07EBC7 |
     JMP.W CODE_JP_07DAE7          ;$07EBCA |
 
@@ -4329,7 +4330,7 @@ CODE_07ECBA:
     STA.W Obj_TickLoopCallback,Y  ;$07ECC3 |
     LDA.W #$9457                  ;$07ECC6 |
     LDX.W #$00CC                  ;$07ECC9 |
-    JSL.L CODE_FL_00E1CC          ;$07ECCC |
+    JSL.L SetObjSpriteMap          ;$07ECCC |
     LDA.W #$0020                  ;$07ECD0 |
     STA.W $64B6,Y                 ;$07ECD3 |
     LDA.W Obj_VAR1,Y              ;$07ECD6 |
@@ -4480,7 +4481,7 @@ CODE_JP_07EDFB:
 CODE_07EE36:
     LDA.W #$9AEA                  ;$07EE36 |
     LDX.W #$00C5                  ;$07EE39 |
-    JSL.L CODE_FL_00E1CC          ;$07EE3C |
+    JSL.L SetObjSpriteMap          ;$07EE3C |
     LDA.W #$0022                  ;$07EE40 |
     STA.W $64B6,Y                 ;$07EE43 |
     LDA.W #$0080                  ;$07EE46 |
@@ -4488,7 +4489,7 @@ CODE_07EE36:
     LDA.W #$0B20                  ;$07EE4D |
     JSL.L CODE_FL_00E298          ;$07EE50 |
     LDA.W #$0060                  ;$07EE54 |
-    STA.W $6BE8,Y                 ;$07EE57 |
+    STA.W Obj_YSpeed,Y                 ;$07EE57 |
     LDA.W #$3CFF                  ;$07EE5A |
     JSL.L CODE_FL_00E169          ;$07EE5D |
     LDA.W #$3C00                  ;$07EE61 |
@@ -4551,12 +4552,12 @@ CODE_07EED4:
     STA.W Obj_DrawCallback,Y      ;$07EEF8 |
     LDA.W #$96FC                  ;$07EEFB |
     LDX.W #$00C7                  ;$07EEFE |
-    JSL.L CODE_FL_00E1CC          ;$07EF01 |
+    JSL.L SetObjSpriteMap          ;$07EF01 |
     LDA.W #$001D                  ;$07EF05 |
     LDX.W #$0004                  ;$07EF08 |
     JSL.L CODE_FL_00E193          ;$07EF0B |
     LDA.W #$FF80                  ;$07EF0F |
-    STA.W $6B6E,Y                 ;$07EF12 |
+    STA.W Obj_XSpeed,Y                 ;$07EF12 |
     LDA.W #$FB00                  ;$07EF15 |
     LDX.W #$0024                  ;$07EF18 |
     LDY.W #$0041                  ;$07EF1B |
@@ -4590,7 +4591,7 @@ CODE_07EED4:
     JSL.L CODE_FL_00E55E          ;$07EF77 |
     JSL.L CODE_FL_00E465          ;$07EF7B |
     LDA.W #$04C0                  ;$07EF7F |
-    STA.W $6B6E,Y                 ;$07EF82 |
+    STA.W Obj_XSpeed,Y                 ;$07EF82 |
     LDA.W #$FF80                  ;$07EF85 |
     LDX.W #$FFF0                  ;$07EF88 |
     LDY.W #$002A                  ;$07EF8B |
@@ -4601,7 +4602,7 @@ CODE_07EED4:
     STA.W Obj_DrawCallback,Y      ;$07EF9D |
     LDA.W #$9AEA                  ;$07EFA0 |
     LDX.W #$00C5                  ;$07EFA3 |
-    JSL.L CODE_FL_00E1CC          ;$07EFA6 |
+    JSL.L SetObjSpriteMap          ;$07EFA6 |
     LDA.W #$00FF                  ;$07EFAA |
     JSL.L CODE_FL_00E28E          ;$07EFAD |
     LDA.W #$0028                  ;$07EFB1 |
@@ -4618,7 +4619,7 @@ CODE_07EED4:
     STA.W Obj_DrawCallback,Y      ;$07EFD6 |
     LDA.W #$96FC                  ;$07EFD9 |
     LDX.W #$00C7                  ;$07EFDC |
-    JSL.L CODE_FL_00E1CC          ;$07EFDF |
+    JSL.L SetObjSpriteMap          ;$07EFDF |
     LDA.W #$0000                  ;$07EFE3 |
     JSL.L CODE_FL_00E28E          ;$07EFE6 |
     LDA.W #$0068                  ;$07EFEA |
@@ -4713,7 +4714,7 @@ CODE_07F0F7:
     STA.W Obj_DrawCallback,Y      ;$07F0FA |
     LDA.W #$9AEA                  ;$07F0FD |
     LDX.W #$00C5                  ;$07F100 |
-    JSL.L CODE_FL_00E1CC          ;$07F103 |
+    JSL.L SetObjSpriteMap          ;$07F103 |
     LDA.W #$0021                  ;$07F107 |
     STA.W $64B6,Y                 ;$07F10A |
     LDX.W Obj_VAR3,Y              ;$07F10D |
@@ -4803,11 +4804,11 @@ CODE_07F1CC:
 CODE_07F207:
     LDA.W #$A72A                  ;$07F207 |
     STA.W Obj_TickLoopCallback,Y   ;$07F20A |
-    LDA.W #$AB90                  ;$07F20D |
+    LDA.W #CODE_FL_00AB90                  ;$07F20D |
     STA.W Obj_DrawCallback,Y      ;$07F210 |
     LDA.W #$FFFF                  ;$07F213 |
     LDX.W #$00FF                  ;$07F216 |
-    JSL.L CODE_FL_00E1CC          ;$07F219 |
+    JSL.L SetObjSpriteMap          ;$07F219 |
     LDA.W #$FFFF                  ;$07F21D |
     STA.W Obj_Pose,Y              ;$07F220 |
     LDA.W #$0000                  ;$07F223 |
@@ -4855,7 +4856,7 @@ CODE_07F276:
     STA.W Obj_DrawCallback,Y      ;$07F27F |
     LDA.W #$FFFF                  ;$07F282 |
     LDX.W #$00FF                  ;$07F285 |
-    JSL.L CODE_FL_00E1CC          ;$07F288 |
+    JSL.L SetObjSpriteMap          ;$07F288 |
     LDA.W #$FFFF                  ;$07F28C |
     STA.W Obj_Pose,Y              ;$07F28F |
     LDA.W #$0000                  ;$07F292 |
@@ -4895,7 +4896,7 @@ CODE_07F2EB:
     STA.W Obj_DrawCallback,Y      ;$07F2EE |
     LDA.W #$9AEA                  ;$07F2F1 |
     LDX.W #$00C5                  ;$07F2F4 |
-    JSL.L CODE_FL_00E1CC          ;$07F2F7 |
+    JSL.L SetObjSpriteMap          ;$07F2F7 |
     LDX.W Obj_VAR3,Y              ;$07F2FB |
     JMP.W (PTR16_07F301,X)        ;$07F2FE |
 PTR16_07F301:
@@ -4947,7 +4948,7 @@ CODE_07F35D:
 CODE_07F379:
     LDA.W #$FFFF                  ;$07F379 |
     LDX.W #$00FF                  ;$07F37C |
-    JSL.L CODE_FL_00E1CC          ;$07F37F |
+    JSL.L SetObjSpriteMap          ;$07F37F |
     LDA.W #$FFFF                  ;$07F383 |
     STA.W Obj_Pose,Y              ;$07F386 |
     TYX                           ;$07F389 |
@@ -4968,7 +4969,7 @@ CODE_07F38D:
 CODE_07F3AB:
     LDA.W #$9AEA                  ;$07F3AB |
     LDX.W #$00C5                  ;$07F3AE |
-    JSL.L CODE_FL_00E1CC          ;$07F3B1 |
+    JSL.L SetObjSpriteMap          ;$07F3B1 |
     LDA.W #$0080                  ;$07F3B5 |
     JSL.L CODE_FL_00E28E          ;$07F3B8 |
     LDA.W #$0B1E                  ;$07F3BC |
@@ -5168,13 +5169,13 @@ CODE_07F5BD:
     JML.L DestroyUsedObject       ;$07F5EC |
 
 CODE_07F5F0:
-    LDA.W #$AB90                  ;$07F5F0 |
+    LDA.W #CODE_FL_00AB90                  ;$07F5F0 |
     STA.W Obj_DrawCallback,Y      ;$07F5F3 |
-    LDA.W #$A6EC                  ;$07F5F6 |
+    LDA.W #EndScript                  ;$07F5F6 |
     STA.W Obj_TickLoopCallback,Y   ;$07F5F9 |
     LDA.W #$FFFF                  ;$07F5FC |
     LDX.W #$00FF                  ;$07F5FF |
-    JSL.L CODE_FL_00E1CC          ;$07F602 |
+    JSL.L SetObjSpriteMap          ;$07F602 |
     LDA.W #$FFFF                  ;$07F606 |
     STA.W Obj_Pose,Y              ;$07F609 |
     LDA.W #$00FF                  ;$07F60C |
@@ -5228,13 +5229,13 @@ CODE_FL_07F65D:
     RTL                           ;$07F67A |
 
 CODE_07F67B:
-    LDA.W #$AB90                  ;$07F67B |
+    LDA.W #CODE_FL_00AB90                  ;$07F67B |
     STA.W Obj_DrawCallback,Y      ;$07F67E |
-    LDA.W #$A6EC                  ;$07F681 |
+    LDA.W #EndScript                  ;$07F681 |
     STA.W Obj_TickLoopCallback,Y   ;$07F684 |
     LDA.W #$FFFF                  ;$07F687 |
     LDX.W #$00FF                  ;$07F68A |
-    JSL.L CODE_FL_00E1CC          ;$07F68D |
+    JSL.L SetObjSpriteMap          ;$07F68D |
     LDA.W #$FFFF                  ;$07F691 |
     STA.W Obj_Pose,Y              ;$07F694 |
 
@@ -5267,13 +5268,13 @@ CODE_07F6C5:
     BRA CODE_07F697               ;$07F6C5 |
 
 CODE_07F6C7:
-    LDA.W #$AB90                  ;$07F6C7 |
+    LDA.W #CODE_FL_00AB90                  ;$07F6C7 |
     STA.W Obj_DrawCallback,Y      ;$07F6CA |
-    LDA.W #$A6EC                  ;$07F6CD |
+    LDA.W #EndScript                  ;$07F6CD |
     STA.W Obj_TickLoopCallback,Y   ;$07F6D0 |
     LDA.W #$FFFF                  ;$07F6D3 |
     LDX.W #$00FF                  ;$07F6D6 |
-    JSL.L CODE_FL_00E1CC          ;$07F6D9 |
+    JSL.L SetObjSpriteMap          ;$07F6D9 |
     LDA.W #$FFFF                  ;$07F6DD |
     STA.W Obj_Pose,Y              ;$07F6E0 |
 
@@ -5306,13 +5307,13 @@ CODE_07F711:
     BRA CODE_07F6E3               ;$07F711 |
 
 CODE_07F713:
-    LDA.W #$AB90                  ;$07F713 |
+    LDA.W #CODE_FL_00AB90                  ;$07F713 |
     STA.W Obj_DrawCallback,Y      ;$07F716 |
-    LDA.W #$A6EC                  ;$07F719 |
+    LDA.W #EndScript                  ;$07F719 |
     STA.W Obj_TickLoopCallback,Y   ;$07F71C |
     LDA.W #$FFFF                  ;$07F71F |
     LDX.W #$00FF                  ;$07F722 |
-    JSL.L CODE_FL_00E1CC          ;$07F725 |
+    JSL.L SetObjSpriteMap          ;$07F725 |
     LDA.W #$FFFF                  ;$07F729 |
     STA.W Obj_Pose,Y              ;$07F72C |
 
@@ -5334,13 +5335,13 @@ CODE_07F74A:
     BRA CODE_07F72F               ;$07F74A |
 
 CODE_07F74C:
-    LDA.W #$AB90                  ;$07F74C |
+    LDA.W #CODE_FL_00AB90                  ;$07F74C |
     STA.W Obj_DrawCallback,Y      ;$07F74F |
-    LDA.W #$A6EC                  ;$07F752 |
+    LDA.W #EndScript                  ;$07F752 |
     STA.W Obj_TickLoopCallback,Y   ;$07F755 |
     LDA.W #$FFFF                  ;$07F758 |
     LDX.W #$00FF                  ;$07F75B |
-    JSL.L CODE_FL_00E1CC          ;$07F75E |
+    JSL.L SetObjSpriteMap          ;$07F75E |
     LDA.W #$FFFF                  ;$07F762 |
     STA.W Obj_Pose,Y              ;$07F765 |
 
@@ -5445,13 +5446,13 @@ CODE_07F820:
     JMP.W CODE_JP_07F768          ;$07F820 |
 
 CODE_07F823:
-    LDA.W #$AB90                  ;$07F823 |
+    LDA.W #CODE_FL_00AB90                  ;$07F823 |
     STA.W Obj_DrawCallback,Y      ;$07F826 |
-    LDA.W #$A6EC                  ;$07F829 |
+    LDA.W #EndScript                  ;$07F829 |
     STA.W Obj_TickLoopCallback,Y  ;$07F82C |
     LDA.W #$FFFF                  ;$07F82F |
     LDX.W #$00FF                  ;$07F832 |
-    JSL.L CODE_FL_00E1CC          ;$07F835 |
+    JSL.L SetObjSpriteMap          ;$07F835 |
     LDA.W #$FFFF                  ;$07F839 |
     STA.W Obj_Pose,Y              ;$07F83C |
     LDA.W #$00FF                  ;$07F83F |
@@ -5494,11 +5495,11 @@ CODE_FL_07F87C:
     RTL                           ;$07F899 |
 
 CODE_07F89A:
-    LDA.W #$A6EC                  ;$07F89A |
+    LDA.W #EndScript                  ;$07F89A |
     STA.W Obj_TickLoopCallback,Y   ;$07F89D |
     LDA.W #$FFFF                  ;$07F8A0 |
     LDX.W #$00FF                  ;$07F8A3 |
-    JSL.L CODE_FL_00E1CC          ;$07F8A6 |
+    JSL.L SetObjSpriteMap          ;$07F8A6 |
     LDA.W #$FFFF                  ;$07F8AA |
     STA.W Obj_Pose,Y              ;$07F8AD |
     LDA.W #$F991                  ;$07F8B0 |
@@ -5507,7 +5508,7 @@ CODE_07F89A:
     TYX                           ;$07F8BA |
     STZ.W Obj_VAR0,X              ;$07F8BB |
     LDA.W #$0AF8                  ;$07F8BE |
-    STA.W CameraY_TileMirror                   ;$07F8C1 |
+    STA.W Screen_TilePosY                   ;$07F8C1 |
     STA.W $303F                   ;$07F8C4 |
     LDX.W #$05EA                  ;$07F8C7 |
     LDA.W #$000E                  ;$07F8CA |
@@ -5549,7 +5550,7 @@ CODE_JP_07F90A:
     JMP.W CODE_JP_07F90A          ;$07F92D |
 
 CODE_07F930:
-    STZ.W CameraY_TileMirror      ;$07F930 |
+    STZ.W Screen_TilePosY      ;$07F930 |
     STZ.W $7342                   ;$07F933 |
     STZ.W $7352                   ;$07F936 |
     %LoadLongToAX(DMA_07FA7F)

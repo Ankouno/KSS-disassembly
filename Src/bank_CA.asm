@@ -211,6 +211,8 @@ CODE_1581AD:
 CODE_9581D3:
     STX.W $7A79                   ;$CA81D3 |
     RTL                           ;$CA81D6 |
+
+CODE_FL_CA81D7:
     LDA.W #$7D94                  ;$CA81D7 |
     LDY.W #$00CA                  ;$CA81DA |
     LDX.B $39                     ;$CA81DD |
@@ -351,7 +353,7 @@ AS_CA8337:
 
 AS_CA834B:
     db $C0                        ;$CA834B |
-    dl CODE_FL_009B65                ;$CA834C |
+    dl Preset_CreateChildObject2                ;$CA834C |
     db $18,$40                    ;$CA834F |
     dw $0010,$0034,$00A2,$0000    ;$CA8351 |
     dw $0006                      ;$CA8359 |
@@ -361,7 +363,7 @@ AS_CA834B:
 
 AS_CA8362:
     db $C0                        ;$CA8362 |
-    dl CODE_FL_009B65                ;$CA8363 |
+    dl Preset_CreateChildObject2                ;$CA8363 |
     db $18,$40                    ;$CA8366 |
     dw $0010,$0034,$00A2,$0000    ;$CA8368 |
     dw $0007                      ;$CA8370 |
@@ -371,7 +373,7 @@ AS_CA8362:
 
 AS_CA8379:
     db $C0                        ;$CA8379 |
-    dl CODE_FL_009B65                ;$CA837A |
+    dl Preset_CreateChildObject2                ;$CA837A |
     db $18,$40                    ;$CA837D |
     dw $0010,$0034,$00A2,$0000    ;$CA837F |
     dw $0008                      ;$CA8387 |
@@ -381,7 +383,7 @@ AS_CA8379:
 
 AS_CA8390:
     db $C0                        ;$CA8390 |
-    dl CODE_FL_009B65                ;$CA8391 |
+    dl Preset_CreateChildObject2                ;$CA8391 |
     db $18,$40                    ;$CA8394 |
     dw $0010,$0034,$00A2,$0000    ;$CA8396 |
     dw $0009                      ;$CA839E |
@@ -1823,13 +1825,13 @@ CODE_159F0B:
     LDA.W #$4000                  ;$CA9F0D |
     STA.W Obj_VAR1,X              ;$CA9F10 |
     LDA.W #$0008                  ;$CA9F13 |
-    STA.W $6C62,X                 ;$CA9F16 |
-    LDA.W $6B6E,X                 ;$CA9F19 |
+    STA.W Obj_XAcceleration,X                 ;$CA9F16 |
+    LDA.W Obj_XSpeed,X                 ;$CA9F19 |
     BMI CODE_159F29               ;$CA9F1C |
     CMP.W #$0100                  ;$CA9F1E |
     BMI CODE_159F29               ;$CA9F21 |
     LDA.W #$0100                  ;$CA9F23 |
-    STA.W $6B6E,X                 ;$CA9F26 |
+    STA.W Obj_XSpeed,X                 ;$CA9F26 |
 
 CODE_159F29:
     JSL.L CODE_FL_CAA185          ;$CA9F29 |
@@ -1841,13 +1843,13 @@ CODE_159F34:
     LDA.W #$C000                  ;$CA9F36 |
     STA.W Obj_VAR1,X              ;$CA9F39 |
     LDA.W #$FFF8                  ;$CA9F3C |
-    STA.W $6C62,X                 ;$CA9F3F |
-    LDA.W $6B6E,X                 ;$CA9F42 |
+    STA.W Obj_XAcceleration,X                 ;$CA9F3F |
+    LDA.W Obj_XSpeed,X                 ;$CA9F42 |
     BPL CODE_159F52               ;$CA9F45 |
     CMP.W #$FF00                  ;$CA9F47 |
     BPL CODE_159F52               ;$CA9F4A |
     LDA.W #$FF00                  ;$CA9F4C |
-    STA.W $6B6E,X                 ;$CA9F4F |
+    STA.W Obj_XSpeed,X                 ;$CA9F4F |
 
 CODE_159F52:
     JSL.L CODE_FL_CAA185          ;$CA9F52 |
@@ -1859,13 +1861,13 @@ CODE_159F5D:
     LDA.W #$8000                  ;$CA9F5F |
     STA.W Obj_VAR1,X              ;$CA9F62 |
     LDA.W #$0008                  ;$CA9F65 |
-    STA.W $6CDC,X                 ;$CA9F68 |
-    LDA.W $6BE8,X                 ;$CA9F6B |
+    STA.W Obj_YAcceleration,X                 ;$CA9F68 |
+    LDA.W Obj_YSpeed,X                 ;$CA9F6B |
     BMI CODE_159F7B               ;$CA9F6E |
     CMP.W #$0100                  ;$CA9F70 |
     BMI CODE_159F7B               ;$CA9F73 |
     LDA.W #$0100                  ;$CA9F75 |
-    STA.W $6BE8,X                 ;$CA9F78 |
+    STA.W Obj_YSpeed,X                 ;$CA9F78 |
 
 CODE_159F7B:
     JSL.L CODE_FL_CAA161          ;$CA9F7B |
@@ -1877,22 +1879,22 @@ CODE_159F86:
     LDA.W #$6000                  ;$CA9F88 |
     STA.W Obj_VAR1,X              ;$CA9F8B |
     LDA.W #$0008                  ;$CA9F8E |
-    STA.W $6C62,X                 ;$CA9F91 |
-    STA.W $6CDC,X                 ;$CA9F94 |
-    LDA.W $6B6E,X                 ;$CA9F97 |
+    STA.W Obj_XAcceleration,X                 ;$CA9F91 |
+    STA.W Obj_YAcceleration,X                 ;$CA9F94 |
+    LDA.W Obj_XSpeed,X                 ;$CA9F97 |
     BMI CODE_159FA7               ;$CA9F9A |
     CMP.W #$00B0                  ;$CA9F9C |
     BMI CODE_159FA7               ;$CA9F9F |
     LDA.W #$00B0                  ;$CA9FA1 |
-    STA.W $6B6E,X                 ;$CA9FA4 |
+    STA.W Obj_XSpeed,X                 ;$CA9FA4 |
 
 CODE_159FA7:
-    LDA.W $6BE8,X                 ;$CA9FA7 |
+    LDA.W Obj_YSpeed,X                 ;$CA9FA7 |
     BMI CODE_159FB7               ;$CA9FAA |
     CMP.W #$00B0                  ;$CA9FAC |
     BMI CODE_159FB7               ;$CA9FAF |
     LDA.W #$00B0                  ;$CA9FB1 |
-    STA.W $6BE8,X                 ;$CA9FB4 |
+    STA.W Obj_YSpeed,X                 ;$CA9FB4 |
 
 CODE_159FB7:
     JSL.L CODE_FL_CAA126          ;$CA9FB7 |
@@ -1903,23 +1905,23 @@ CODE_159FBE:
     LDA.W #$A000                  ;$CA9FC0 |
     STA.W Obj_VAR1,X              ;$CA9FC3 |
     LDA.W #$FFF8                  ;$CA9FC6 |
-    STA.W $6C62,X                 ;$CA9FC9 |
+    STA.W Obj_XAcceleration,X                 ;$CA9FC9 |
     LDA.W #$0008                  ;$CA9FCC |
-    STA.W $6CDC,X                 ;$CA9FCF |
-    LDA.W $6B6E,X                 ;$CA9FD2 |
+    STA.W Obj_YAcceleration,X                 ;$CA9FCF |
+    LDA.W Obj_XSpeed,X                 ;$CA9FD2 |
     BPL CODE_159FE2               ;$CA9FD5 |
     CMP.W #$FF50                  ;$CA9FD7 |
     BPL CODE_159FE2               ;$CA9FDA |
     LDA.W #$FF50                  ;$CA9FDC |
-    STA.W $6B6E,X                 ;$CA9FDF |
+    STA.W Obj_XSpeed,X                 ;$CA9FDF |
 
 CODE_159FE2:
-    LDA.W $6BE8,X                 ;$CA9FE2 |
+    LDA.W Obj_YSpeed,X                 ;$CA9FE2 |
     BMI CODE_159FF2               ;$CA9FE5 |
     CMP.W #$00B0                  ;$CA9FE7 |
     BMI CODE_159FF2               ;$CA9FEA |
     LDA.W #$00B0                  ;$CA9FEC |
-    STA.W $6BE8,X                 ;$CA9FEF |
+    STA.W Obj_YSpeed,X                 ;$CA9FEF |
 
 CODE_159FF2:
     JSL.L CODE_FL_CAA126          ;$CA9FF2 |
@@ -1930,13 +1932,13 @@ CODE_159FF9:
     LDA.W #$0000                  ;$CA9FFB |
     STA.W Obj_VAR1,X              ;$CA9FFE |
     LDA.W #$FFF8                  ;$CAA001 |
-    STA.W $6CDC,X                 ;$CAA004 |
-    LDA.W $6BE8,X                 ;$CAA007 |
+    STA.W Obj_YAcceleration,X                 ;$CAA004 |
+    LDA.W Obj_YSpeed,X                 ;$CAA007 |
     BPL CODE_15A017               ;$CAA00A |
     CMP.W #$FF00                  ;$CAA00C |
     BPL CODE_15A017               ;$CAA00F |
     LDA.W #$FF00                  ;$CAA011 |
-    STA.W $6BE8,X                 ;$CAA014 |
+    STA.W Obj_YSpeed,X                 ;$CAA014 |
 
 CODE_15A017:
     JSL.L CODE_FL_CAA161          ;$CAA017 |
@@ -1948,23 +1950,23 @@ CODE_15A022:
     LDA.W #$2000                  ;$CAA024 |
     STA.W Obj_VAR1,X              ;$CAA027 |
     LDA.W #$0008                  ;$CAA02A |
-    STA.W $6C62,X                 ;$CAA02D |
+    STA.W Obj_XAcceleration,X                 ;$CAA02D |
     LDA.W #$FFF8                  ;$CAA030 |
-    STA.W $6CDC,X                 ;$CAA033 |
-    LDA.W $6B6E,X                 ;$CAA036 |
+    STA.W Obj_YAcceleration,X                 ;$CAA033 |
+    LDA.W Obj_XSpeed,X                 ;$CAA036 |
     BMI CODE_15A046               ;$CAA039 |
     CMP.W #$00B0                  ;$CAA03B |
     BMI CODE_15A046               ;$CAA03E |
     LDA.W #$00B0                  ;$CAA040 |
-    STA.W $6B6E,X                 ;$CAA043 |
+    STA.W Obj_XSpeed,X                 ;$CAA043 |
 
 CODE_15A046:
-    LDA.W $6BE8,X                 ;$CAA046 |
+    LDA.W Obj_YSpeed,X                 ;$CAA046 |
     BPL CODE_15A056               ;$CAA049 |
     CMP.W #$FF50                  ;$CAA04B |
     BPL CODE_15A056               ;$CAA04E |
     LDA.W #$FF50                  ;$CAA050 |
-    STA.W $6BE8,X                 ;$CAA053 |
+    STA.W Obj_YSpeed,X                 ;$CAA053 |
 
 CODE_15A056:
     JSL.L CODE_FL_CAA126          ;$CAA056 |
@@ -1975,22 +1977,22 @@ CODE_15A05D:
     LDA.W #$E000                  ;$CAA05F |
     STA.W Obj_VAR1,X              ;$CAA062 |
     LDA.W #$FFF8                  ;$CAA065 |
-    STA.W $6C62,X                 ;$CAA068 |
-    STA.W $6CDC,X                 ;$CAA06B |
-    LDA.W $6B6E,X                 ;$CAA06E |
+    STA.W Obj_XAcceleration,X                 ;$CAA068 |
+    STA.W Obj_YAcceleration,X                 ;$CAA06B |
+    LDA.W Obj_XSpeed,X                 ;$CAA06E |
     BPL CODE_15A07E               ;$CAA071 |
     CMP.W #$FF50                  ;$CAA073 |
     BPL CODE_15A07E               ;$CAA076 |
     LDA.W #$FF50                  ;$CAA078 |
-    STA.W $6B6E,X                 ;$CAA07B |
+    STA.W Obj_XSpeed,X                 ;$CAA07B |
 
 CODE_15A07E:
-    LDA.W $6BE8,X                 ;$CAA07E |
+    LDA.W Obj_YSpeed,X                 ;$CAA07E |
     BPL CODE_15A08E               ;$CAA081 |
     CMP.W #$FF50                  ;$CAA083 |
     BPL CODE_15A08E               ;$CAA086 |
     LDA.W #$FF50                  ;$CAA088 |
-    STA.W $6BE8,X                 ;$CAA08B |
+    STA.W Obj_YSpeed,X                 ;$CAA08B |
 
 CODE_15A08E:
     JSL.L CODE_FL_CAA126          ;$CAA08E |
@@ -2008,6 +2010,8 @@ CODE_15A0A4:
     LDX.B $39                     ;$CAA0A4 |
     STA.W Obj_VAR4,X              ;$CAA0A6 |
     RTL                           ;$CAA0A9 |
+
+CODE_FL_CAA0AA:
     LDA.W Obj_XPosition,X         ;$CAA0AA |
     SEC                           ;$CAA0AD |
     SBC.W #$0080                  ;$CAA0AE |
@@ -2037,11 +2041,13 @@ CODE_15A0D1:
 CODE_15A0D9:
     STA.W $7360                   ;$CAA0D9 |
     RTL                           ;$CAA0DC |
+
+CODE_FL_CAA0DD:
     LDA.W Obj_XPosition,X         ;$CAA0DD |
     CMP.W #$0170                  ;$CAA0E0 |
     BMI CODE_15A0F0               ;$CAA0E3 |
-    STZ.W $6B6E,X                 ;$CAA0E5 |
-    STZ.W $6C62,X                 ;$CAA0E8 |
+    STZ.W Obj_XSpeed,X                 ;$CAA0E5 |
+    STZ.W Obj_XAcceleration,X                 ;$CAA0E8 |
     LDA.W #$0170                  ;$CAA0EB |
     BRA CODE_15A0FE               ;$CAA0EE |
 
@@ -2049,8 +2055,8 @@ CODE_15A0D9:
 CODE_15A0F0:
     CMP.W #$0010                  ;$CAA0F0 |
     BPL CODE_15A0FE               ;$CAA0F3 |
-    STZ.W $6B6E,X                 ;$CAA0F5 |
-    STZ.W $6C62,X                 ;$CAA0F8 |
+    STZ.W Obj_XSpeed,X                 ;$CAA0F5 |
+    STZ.W Obj_XAcceleration,X                 ;$CAA0F8 |
     LDA.W #$0010                  ;$CAA0FB |
 
 CODE_15A0FE:
@@ -2058,8 +2064,8 @@ CODE_15A0FE:
     LDA.W Obj_YPosition,X         ;$CAA101 |
     CMP.W #$0150                  ;$CAA104 |
     BMI CODE_15A114               ;$CAA107 |
-    STZ.W $6BE8,X                 ;$CAA109 |
-    STZ.W $6CDC,X                 ;$CAA10C |
+    STZ.W Obj_YSpeed,X                 ;$CAA109 |
+    STZ.W Obj_YAcceleration,X                 ;$CAA10C |
     LDA.W #$0150                  ;$CAA10F |
     BRA CODE_15A122               ;$CAA112 |
 
@@ -2067,13 +2073,15 @@ CODE_15A0FE:
 CODE_15A114:
     CMP.W #$0010                  ;$CAA114 |
     BPL CODE_15A122               ;$CAA117 |
-    STZ.W $6BE8,X                 ;$CAA119 |
-    STZ.W $6CDC,X                 ;$CAA11C |
+    STZ.W Obj_YSpeed,X                 ;$CAA119 |
+    STZ.W Obj_YAcceleration,X                 ;$CAA11C |
     LDA.W #$0010                  ;$CAA11F |
 
 CODE_15A122:
     STA.W Obj_YPosition,X         ;$CAA122 |
     RTL                           ;$CAA125 |
+
+CODE_FL_CAA126:
     LDA.W Obj_XPosition,X         ;$CAA126 |
     SEC                           ;$CAA129 |
     SBC.W #$0080                  ;$CAA12A |
@@ -2107,7 +2115,9 @@ CODE_15A159:
     INC A                         ;$CAA15C |
     STA.W $305D                   ;$CAA15D |
     RTL                           ;$CAA160 |
-    LDA.W $6B6E,X                 ;$CAA161 |
+
+CODE_FL_CAA161:
+    LDA.W Obj_XSpeed,X                 ;$CAA161 |
     BEQ CODE_15A17D               ;$CAA164 |
     BMI CODE_15A172               ;$CAA166 |
     LDA.W Obj_VAR1,X              ;$CAA168 |
@@ -2121,16 +2131,18 @@ CODE_15A172:
     LDA.W #$0006                  ;$CAA177 |
 
 CODE_15A17A:
-    STA.W $6C62,X                 ;$CAA17A |
+    STA.W Obj_XAcceleration,X                 ;$CAA17A |
 
 CODE_15A17D:
     RTL                           ;$CAA17D |
 
 CODE_15A17E:
-    STZ.W $6B6E,X                 ;$CAA17E |
-    STZ.W $6C62,X                 ;$CAA181 |
+    STZ.W Obj_XSpeed,X                 ;$CAA17E |
+    STZ.W Obj_XAcceleration,X                 ;$CAA181 |
     RTL                           ;$CAA184 |
-    LDA.W $6BE8,X                 ;$CAA185 |
+
+CODE_FL_CAA185:
+    LDA.W Obj_YSpeed,X                 ;$CAA185 |
     BEQ CODE_15A1A9               ;$CAA188 |
     BMI CODE_15A19A               ;$CAA18A |
     LDA.W Obj_VAR1,X              ;$CAA18C |
@@ -2148,14 +2160,14 @@ CODE_15A19A:
     LDA.W #$0006                  ;$CAA1A3 |
 
 CODE_15A1A6:
-    STA.W $6CDC,X                 ;$CAA1A6 |
+    STA.W Obj_YAcceleration,X                 ;$CAA1A6 |
 
 CODE_15A1A9:
     RTL                           ;$CAA1A9 |
 
 CODE_15A1AA:
-    STZ.W $6BE8,X                 ;$CAA1AA |
-    STZ.W $6CDC,X                 ;$CAA1AD |
+    STZ.W Obj_YSpeed,X                 ;$CAA1AA |
+    STZ.W Obj_YAcceleration,X                 ;$CAA1AD |
     RTL                           ;$CAA1B0 |
     LDY.B $39                     ;$CAA1B1 |
     LDA.W MWW_Current_Planet      ;$CAA1B3 |
@@ -2166,6 +2178,8 @@ CODE_15A1AA:
     LDA.L DATA8_CAA750,X          ;$CAA1BF |
     STA.W Obj_YPosition,Y         ;$CAA1C3 |
     RTL                           ;$CAA1C6 |
+
+CODE_FL_CAA1C7:
     PHY                           ;$CAA1C7 |
     PHX                           ;$CAA1C8 |
     PHA                           ;$CAA1C9 |
@@ -2173,7 +2187,7 @@ CODE_15A1AA:
     LDA.W Obj_XPosition,Y         ;$CAA1CC |
     STA.B IdentifySNES            ;$CAA1CF |
     LDA.W Obj_YPosition,Y         ;$CAA1D1 |
-    STA.B DSP_P                   ;$CAA1D4 |
+    STA.B CompressedDataAddr                   ;$CAA1D4 |
     LDA.W #$001C                  ;$CAA1D6 |
     STA.W ObjSlotMinimum          ;$CAA1D9 |
     LDA.W #$0026                  ;$CAA1DC |
@@ -2185,7 +2199,7 @@ CODE_15A1AA:
     LDA.W #$0001                  ;$CAA1EE |
     STA.W ObjVar3_Temp            ;$CAA1F1 |
     STZ.W ObjVar4_Temp            ;$CAA1F4 |
-    LDY.B DSP_P                   ;$CAA1F7 |
+    LDY.B CompressedDataAddr                   ;$CAA1F7 |
     LDX.B IdentifySNES            ;$CAA1F9 |
     LDA.W #$0010                  ;$CAA1FB |
     JSL.L CreateNewObject         ;$CAA1FE |
@@ -2477,6 +2491,8 @@ CODE_15A67C:
 
 CODE_15A691:
     RTL                           ;$CAA691 |
+
+CODE_FL_CAA692:
     LDX.B $39                     ;$CAA692 |
     STZ.W Obj_VAR0,X              ;$CAA694 |
     LDY.W #$0002                  ;$CAA697 |
@@ -2537,10 +2553,10 @@ CODE_15A70C:
     STA.W MWW_Current_Planet      ;$CAA70C |
     STZ.W $7A73                   ;$CAA70F |
     LDX.W #$0002                  ;$CAA712 |
-    STZ.W $6B6E,X                 ;$CAA715 |
-    STZ.W $6BE8,X                 ;$CAA718 |
-    STZ.W $6C62,X                 ;$CAA71B |
-    STZ.W $6CDC,X                 ;$CAA71E |
+    STZ.W Obj_XSpeed,X                 ;$CAA715 |
+    STZ.W Obj_YSpeed,X                 ;$CAA718 |
+    STZ.W Obj_XAcceleration,X                 ;$CAA71B |
+    STZ.W Obj_YAcceleration,X                 ;$CAA71E |
     LDA.W #$9EC6                  ;$CAA721 |
     LDY.W #$00CA                  ;$CAA724 |
     JSL.L CODE_FL_008F64          ;$CAA727 |
@@ -2556,9 +2572,13 @@ CODE_15A72C:
 
 CODE_15A73B:
     RTL                           ;$CAA73B |
+
+DATA8_CAA73C:
     db $28,$00,$18,$01,$C8,$00,$F0,$00;$CAA73C |
     db $88,$00,$50,$01,$E8,$00,$C8,$00;$CAA744 |
-    db $50,$01,$48,$00,$48,$00,$10,$01;$CAA74C |
+    db $50,$01,$48,$00                ;$CAA74C |
+DATA8_CAA750:
+    db $48,$00,$10,$01
     db $00,$01,$B0,$00,$68,$00,$A8,$00;$CAA754 |
     db $40,$00,$C8,$00,$34,$00,$A8,$00;$CAA75C |
     db $C0,$E6,$5F,$CA,$26,$50,$01,$27;$CAA764 |
@@ -2702,10 +2722,10 @@ CODE_15A73B:
     BNE CODE_15AB81               ;$CAAB60 |
     LDX.W #$0002                  ;$CAAB62 |
     STZ.W $7A73                   ;$CAAB65 |
-    STZ.W $6B6E,X                 ;$CAAB68 |
-    STZ.W $6BE8,X                 ;$CAAB6B |
-    STZ.W $6C62,X                 ;$CAAB6E |
-    STZ.W $6CDC,X                 ;$CAAB71 |
+    STZ.W Obj_XSpeed,X                 ;$CAAB68 |
+    STZ.W Obj_YSpeed,X                 ;$CAAB6B |
+    STZ.W Obj_XAcceleration,X                 ;$CAAB6E |
+    STZ.W Obj_YAcceleration,X                 ;$CAAB71 |
     LDA.W #$9EC6                  ;$CAAB74 |
     LDY.W #$00CA                  ;$CAAB77 |
     LDX.W #$0002                  ;$CAAB7A |
@@ -2713,6 +2733,8 @@ CODE_15A73B:
 
 CODE_15AB81:
     RTL                           ;$CAAB81 |
+
+CODE_FL_CAAB82:
     PHX                           ;$CAAB82 |
     PHY                           ;$CAAB83 |
     PHA                           ;$CAAB84 |
@@ -2721,7 +2743,7 @@ CODE_15AB81:
     PLA                           ;$CAAB8A |
     XBA                           ;$CAAB8B |
     AND.W #$00FF                  ;$CAAB8C |
-    STA.B DSP_P                   ;$CAAB8F |
+    STA.B CompressedDataAddr                   ;$CAAB8F |
     LDA.W Obj_XPositionMirror,X   ;$CAAB91 |
     SEC                           ;$CAAB94 |
     SBC.W Obj_XPositionMirror,Y   ;$CAAB95 |
@@ -2740,7 +2762,7 @@ CODE_15AB9E:
     INC A                         ;$CAABAE |
 
 CODE_15ABAF:
-    CMP.B DSP_P                   ;$CAABAF |
+    CMP.B CompressedDataAddr                   ;$CAABAF |
     BCS CODE_15ABB8               ;$CAABB1 |
     LDA.W #$0000                  ;$CAABB3 |
     BRA CODE_15ABBB               ;$CAABB6 |
@@ -2862,7 +2884,7 @@ CODE_95AE54:
     LDA.W #$0004                  ;$CAAE62 |
     JML.L CODE_FL_CABD7D          ;$CAAE65 |
     LDA.W #$0030                  ;$CAAE69 |
-    STA.B DSP_P                   ;$CAAE6C |
+    STA.B CompressedDataAddr                   ;$CAAE6C |
     LDX.W #$000E                  ;$CAAE6E |
 
 CODE_95AE71:
@@ -2875,7 +2897,7 @@ CODE_95AE71:
 CODE_95AE7C:
     INX                           ;$CAAE7C |
     INX                           ;$CAAE7D |
-    CMP.B DSP_P                   ;$CAAE7E |
+    CMP.B CompressedDataAddr                   ;$CAAE7E |
     BCC CODE_95AE71               ;$CAAE80 |
     RTL                           ;$CAAE82 |
     LDA.W #$FFFF                  ;$CAAE83 |
@@ -3262,8 +3284,12 @@ CODE_15B1E9:
     CMP.W #$0007                  ;$CAB200 |
     BNE CODE_15B1E9               ;$CAB203 |
     JML.L CODE_JL_CAB35F          ;$CAB205 |
+
+DATA8_CAB209:
     db $C0,$58,$C0,$64,$C0,$70,$C0,$7C;$CAB209 |
     db $C0,$88,$C0,$94,$C0,$A0    ;$CAB211 |
+
+CODE_CAB217:
     LDA.W $7A93                   ;$CAB217 |
     AND.W #$0010                  ;$CAB21A |
     BEQ CODE_15B229               ;$CAB21D |
@@ -3328,6 +3354,8 @@ CODE_95B26B:
 
 CODE_15B2C2:
     JML.L CODE_JL_CAB35F          ;$CAB2C2 |
+
+DATA8_CAB2C6:
     db $D4,$B2,$E5,$B2,$F6,$B2,$07,$B3;$CAB2C6 |
     db $18,$B3,$29,$B3,$3A,$B3,$89,$00;$CAB2CE |
     db $04,$9A,$B6,$EA,$00,$40,$0F,$00;$CAB2D6 |
@@ -3345,6 +3373,8 @@ CODE_15B2C2:
     db $7E,$00,$40,$FF,$89,$00,$04,$38;$CAB336 |
     db $8D,$EA,$00,$40,$0F,$00,$04,$00;$CAB33E |
     db $24,$7E,$00,$40,$FF        ;$CAB346 |
+
+CODE_FL_CAB34B:
     LDA.W $7A6B                   ;$CAB34B |
     AND.W #$007F                  ;$CAB34E |
     LDX.W #$0000                  ;$CAB351 |
@@ -3359,17 +3389,19 @@ CODE_95B358:
     BNE CODE_95B354               ;$CAB35B |
     TXA                           ;$CAB35D |
     RTL                           ;$CAB35E |
+
+CODE_JL_CAB35F:
     LDA.W #$3000                  ;$CAB35F |
     STA.B IdentifySNES            ;$CAB362 |
     LDA.W #$007E                  ;$CAB364 |
-    STA.B DSP_P                   ;$CAB367 |
+    STA.B CompressedDataAddr                   ;$CAB367 |
     LDA.W $7A91                   ;$CAB369 |
     ASL A                         ;$CAB36C |
     ASL A                         ;$CAB36D |
     TAX                           ;$CAB36E |
     LDA.L DATA8_CAB3CA,X          ;$CAB36F |
     PHA                           ;$CAB373 |
-    LDA.L DATA8_CAB3CC,X          ;$CAB374 |
+    LDA.L DATA8_CAB3CA+2,X          ;$CAB374 |
     PLX                           ;$CAB378 |
     JSL.L CODE_FL_CFA8B8          ;$CAB379 |
     LDA.W $7A91                   ;$CAB37D |
@@ -3377,7 +3409,7 @@ CODE_95B358:
     ASL A                         ;$CAB381 |
     TAX                           ;$CAB382 |
     LDA.L DATA8_CAB3ED,X          ;$CAB383 |
-    STA.B DSP_SRCN                ;$CAB387 |
+    STA.B CompressedDataAddr+2                ;$CAB387 |
     LDA.W #$3000                  ;$CAB389 |
     STA.B $06                     ;$CAB38C |
     PLX                           ;$CAB38E |
@@ -3396,13 +3428,13 @@ CODE_95B396:
     LDA.B #$7E                    ;$CAB3A7 |
     STA.B P1_ResetRepeat          ;$CAB3A9 |
     REP #$20                      ;$CAB3AB |
-    LDA.B DSP_SRCN                ;$CAB3AD |
-    STA.B CameraX_TileMirror                     ;$CAB3AF |
+    LDA.B CompressedDataAddr+2                ;$CAB3AD |
+    STA.B Screen_TilePosX                     ;$CAB3AF |
     JSL.L WriteToDMABuffer     ;$CAB3B1 |
-    LDA.B DSP_SRCN                ;$CAB3B5 |
+    LDA.B CompressedDataAddr+2                ;$CAB3B5 |
     CLC                           ;$CAB3B7 |
     ADC.W #$0020                  ;$CAB3B8 |
-    STA.B DSP_SRCN                ;$CAB3BB |
+    STA.B CompressedDataAddr+2                ;$CAB3BB |
     LDA.B $06                     ;$CAB3BD |
     CLC                           ;$CAB3BF |
     ADC.W #$002C                  ;$CAB3C0 |
@@ -3411,13 +3443,21 @@ CODE_95B396:
     DEC A                         ;$CAB3C6 |
     BNE CODE_95B396               ;$CAB3C7 |
     RTL                           ;$CAB3C9 |
+
+DATA8_CAB3CA:
     db $05,$D5,$EA,$00,$22,$14,$EB,$00;$CAB3CA |
     db $C6,$C9,$EB,$00,$4C,$23,$EC,$00;$CAB3D2 |
     db $BF,$0F,$EC,$00,$54,$A0,$EC,$00;$CAB3DA |
-    db $8A,$BF,$EB,$00,$10,$0E,$0D,$0B;$CAB3E2 |
-    db $0D,$0D,$0D,$42,$49,$82,$49,$22;$CAB3EA |
+    db $8A,$BF,$EB,$00                ;$CAB3E2 |
+DATA8_CAB3E6:
+    db $10,$0E,$0D,$0B
+    db $0D,$0D,$0D                    ;$CAB3EA |
+DATA8_CAB3ED:
+    db $42,$49,$82,$49,$22
     db $49,$62,$49,$62,$49,$82,$49,$82;$CAB3F2 |
     db $49                        ;$CAB3FA |
+
+CODE_FL_CAB3FB:
     STX.B RAM_CommandWaitLoop     ;$CAB3FB |
     ASL A                         ;$CAB3FD |
     ASL A                         ;$CAB3FE |
@@ -3430,7 +3470,7 @@ CODE_95B396:
     ADC.W #$4000                  ;$CAB406 |
     STA.B RAM_CommandWaitLoop     ;$CAB409 |
     LDY.W #$0000                  ;$CAB40B |
-    LDA.B DSP_P                   ;$CAB40E |
+    LDA.B CompressedDataAddr                   ;$CAB40E |
     BNE CODE_95B41D               ;$CAB410 |
     CPY.W #$0000                  ;$CAB412 |
     BNE CODE_95B41D               ;$CAB415 |
@@ -3447,7 +3487,7 @@ CODE_95B426:
     LDX.B RAM_CommandWaitLoop     ;$CAB426 |
     JSL.L WriteTile               ;$CAB428 |
     INC.B RAM_CommandWaitLoop     ;$CAB42C |
-    LDA.B DSP_SRCN                ;$CAB42E |
+    LDA.B CompressedDataAddr+2                ;$CAB42E |
     BNE CODE_95B43D               ;$CAB430 |
     CPY.W #$0000                  ;$CAB432 |
     BNE CODE_95B43D               ;$CAB435 |
@@ -3481,7 +3521,7 @@ CODE_95B466:
     LDX.B RAM_CommandWaitLoop     ;$CAB466 |
     JSL.L WriteTile               ;$CAB468 |
     INC.B RAM_CommandWaitLoop     ;$CAB46C |
-    LDA.B DSP_ENVX                ;$CAB46E |
+    LDA.B DecompressDest+1                ;$CAB46E |
     BNE CODE_95B47D               ;$CAB470 |
     CPY.W #$0000                  ;$CAB472 |
     BNE CODE_95B47D               ;$CAB475 |
@@ -3498,7 +3538,7 @@ CODE_95B486:
     LDX.B RAM_CommandWaitLoop     ;$CAB486 |
     JSL.L WriteTile               ;$CAB488 |
     INC.B RAM_CommandWaitLoop     ;$CAB48C |
-    LDA.B $0A                     ;$CAB48E |
+    LDA.B Execute_AlreadyOnSNES                     ;$CAB48E |
     BNE CODE_95B49D               ;$CAB490 |
     CPY.W #$0000                  ;$CAB492 |
     BNE CODE_95B49D               ;$CAB495 |
@@ -3515,7 +3555,7 @@ CODE_95B4A6:
     LDX.B RAM_CommandWaitLoop     ;$CAB4A6 |
     JSL.L WriteTile               ;$CAB4A8 |
     INC.B RAM_CommandWaitLoop     ;$CAB4AC |
-    LDA.B DSP_MVOLL               ;$CAB4AE |
+    LDA.B Execute_AlreadyOnSNES+2               ;$CAB4AE |
     BNE CODE_95B4BD               ;$CAB4B0 |
     CPY.W #$0000                  ;$CAB4B2 |
     BNE CODE_95B4BD               ;$CAB4B5 |
@@ -3534,6 +3574,8 @@ CODE_95B4C6:
     INC.B RAM_CommandWaitLoop     ;$CAB4CC |
     LDY.B $39                     ;$CAB4CE |
     RTL                           ;$CAB4D0 |
+
+CODE_FL_CAB4D1:
     STX.B RAM_CommandWaitLoop     ;$CAB4D1 |
     ASL A                         ;$CAB4D3 |
     ASL A                         ;$CAB4D4 |
@@ -3546,7 +3588,7 @@ CODE_95B4C6:
     ADC.W #$4000                  ;$CAB4DC |
     STA.B RAM_CommandWaitLoop     ;$CAB4DF |
     LDY.W #$0000                  ;$CAB4E1 |
-    LDA.B DSP_SRCN                ;$CAB4E4 |
+    LDA.B CompressedDataAddr+2                ;$CAB4E4 |
     BNE CODE_15B4F3               ;$CAB4E6 |
     CPY.W #$0000                  ;$CAB4E8 |
     BNE CODE_15B4F3               ;$CAB4EB |
@@ -3582,7 +3624,7 @@ CODE_15B51C:
     LDX.B RAM_CommandWaitLoop     ;$CAB51C |
     JSL.L WriteTile               ;$CAB51E |
     INC.B RAM_CommandWaitLoop     ;$CAB522 |
-    LDA.B DSP_ENVX                ;$CAB524 |
+    LDA.B DecompressDest+1                ;$CAB524 |
     BNE CODE_15B533               ;$CAB526 |
     CPY.W #$0000                  ;$CAB528 |
     BNE CODE_15B533               ;$CAB52B |
@@ -3600,7 +3642,7 @@ CODE_15B53C:
     LDX.B RAM_CommandWaitLoop     ;$CAB53C |
     JSL.L WriteTile               ;$CAB53E |
     INC.B RAM_CommandWaitLoop     ;$CAB542 |
-    LDA.B $0A                     ;$CAB544 |
+    LDA.B Execute_AlreadyOnSNES                     ;$CAB544 |
     BNE CODE_15B553               ;$CAB546 |
     CPY.W #$0000                  ;$CAB548 |
     BNE CODE_15B553               ;$CAB54B |
@@ -3618,7 +3660,7 @@ CODE_15B55C:
     LDX.B RAM_CommandWaitLoop     ;$CAB55C |
     JSL.L WriteTile               ;$CAB55E |
     INC.B RAM_CommandWaitLoop     ;$CAB562 |
-    LDA.B DSP_MVOLL               ;$CAB564 |
+    LDA.B Execute_AlreadyOnSNES+2               ;$CAB564 |
     BNE CODE_15B573               ;$CAB566 |
     CPY.W #$0000                  ;$CAB568 |
     BNE CODE_15B573               ;$CAB56B |
@@ -3638,8 +3680,10 @@ CODE_15B57C:
     INC.B RAM_CommandWaitLoop     ;$CAB582 |
     LDY.B $39                     ;$CAB584 |
     RTL                           ;$CAB586 |
-    STA.B DSP_P                   ;$CAB587 |
-    STX.B DSP_SRCN                ;$CAB589 |
+
+CODE_FL_CAB587:
+    STA.B CompressedDataAddr                   ;$CAB587 |
+    STX.B CompressedDataAddr+2                ;$CAB589 |
     TYA                           ;$CAB58B |
     ASL A                         ;$CAB58C |
     ASL A                         ;$CAB58D |
@@ -3647,14 +3691,14 @@ CODE_15B57C:
     ASL A                         ;$CAB58F |
     ASL A                         ;$CAB590 |
     CLC                           ;$CAB591 |
-    ADC.B DSP_SRCN                ;$CAB592 |
+    ADC.B CompressedDataAddr+2                ;$CAB592 |
     CLC                           ;$CAB594 |
     ADC.W #$4000                  ;$CAB595 |
     DEC.B IdentifySNES            ;$CAB598 |
     CLC                           ;$CAB59A |
     ADC.B IdentifySNES            ;$CAB59B |
-    STA.B DSP_SRCN                ;$CAB59D |
-    LDA.B DSP_P                   ;$CAB59F |
+    STA.B CompressedDataAddr+2                ;$CAB59D |
+    LDA.B CompressedDataAddr                   ;$CAB59F |
 
 CODE_95B5A1:
     LDX.W #$000A                  ;$CAB5A1 |
@@ -3663,10 +3707,10 @@ CODE_95B5A1:
     ASL A                         ;$CAB5AB |
     TAX                           ;$CAB5AC |
     LDA.L DATA8_EFE604,X          ;$CAB5AD |
-    LDX.B DSP_SRCN                ;$CAB5B1 |
+    LDX.B CompressedDataAddr+2                ;$CAB5B1 |
     JSL.L WriteTile               ;$CAB5B3 |
     LDA.W $32E4                   ;$CAB5B7 |
-    DEC.B DSP_SRCN                ;$CAB5BA |
+    DEC.B CompressedDataAddr+2                ;$CAB5BA |
     DEC.B IdentifySNES            ;$CAB5BC |
     BPL CODE_95B5A1               ;$CAB5BE |
     LDY.B $39                     ;$CAB5C0 |
@@ -3989,6 +4033,8 @@ CODE_95B89C:
     LDA.B IdentifySNES            ;$CAB89C |
     STA.W $7A85                   ;$CAB89E |
     RTL                           ;$CAB8A1 |
+
+CODE_FL_CAB8A2:
     JSR.W CODE_FN_15B92A          ;$CAB8A2 |
     JSL.L CODE_FL_CAB90B          ;$CAB8A5 |
     RTL                           ;$CAB8A9 |
@@ -4043,6 +4089,7 @@ CODE_15B8E1:
     JSR.W CODE_FN_15B92A          ;$CAB902 |
     LDA.W $7A91                   ;$CAB905 |
     JSR.W CODE_FN_15B92A          ;$CAB908 |
+CODE_FL_CAB90B:
     SEP #$20                      ;$CAB90B |
     LDA.B #$03                    ;$CAB90D |
     STA.B $31                     ;$CAB90F |
@@ -4054,7 +4101,7 @@ CODE_15B8E1:
     LDA.W #$7000                  ;$CAB91C |
     STA.B $34                     ;$CAB91F |
     LDA.W #$5C00                  ;$CAB921 |
-    STA.B CameraX_TileMirror                     ;$CAB924 |
+    STA.B Screen_TilePosX                     ;$CAB924 |
     JML.L WriteToDMABuffer     ;$CAB926 |
 
 CODE_FN_15B92A:
@@ -4156,16 +4203,18 @@ CODE_95BD27:
     LDX.W #$0009                  ;$CABD2A |
     LDY.W #$0014                  ;$CABD2D |
     JML.L CODE_JL_CABD34          ;$CABD30 |
+
+CODE_JL_CABD34:
     PHA                           ;$CABD34 |
     AND.W #$00FF                  ;$CABD35 |
     STA.B $06                     ;$CABD38 |
     PLA                           ;$CABD3A |
     XBA                           ;$CABD3B |
     AND.W #$00FF                  ;$CABD3C |
-    STA.B DSP_SRCN                ;$CABD3F |
+    STA.B CompressedDataAddr+2                ;$CABD3F |
     DEC A                         ;$CABD41 |
     ASL A                         ;$CABD42 |
-    STA.B DSP_ENVX                ;$CABD43 |
+    STA.B DecompressDest+1                ;$CABD43 |
     TYA                           ;$CABD45 |
     ASL A                         ;$CABD46 |
     ASL A                         ;$CABD47 |
@@ -4185,7 +4234,7 @@ CODE_95BD27:
     STA.B $1A                     ;$CABD5C |
 
 CODE_95BD5E:
-    LDY.B DSP_ENVX                ;$CABD5E |
+    LDY.B DecompressDest+1                ;$CABD5E |
 
 CODE_95BD60:
     LDA.B [SNES_WaitForCommand_waitForMessage],Y;$CABD60 |
@@ -4193,7 +4242,7 @@ CODE_95BD60:
     DEY                           ;$CABD64 |
     DEY                           ;$CABD65 |
     BPL CODE_95BD60               ;$CABD66 |
-    LDA.B DSP_SRCN                ;$CABD68 |
+    LDA.B CompressedDataAddr+2                ;$CABD68 |
     ASL A                         ;$CABD6A |
     CLC                           ;$CABD6B |
     ADC.B SNES_WaitForCommand_waitForMessage;$CABD6C |
@@ -4205,6 +4254,8 @@ CODE_95BD60:
     DEC.B $06                     ;$CABD78 |
     BNE CODE_95BD5E               ;$CABD7A |
     RTL                           ;$CABD7C |
+
+CODE_FL_CABD7D:
     STA.W ObjVar0_Temp            ;$CABD7D |
     STY.W ObjSlotMinimum          ;$CABD80 |
     TYA                           ;$CABD83 |
@@ -4212,6 +4263,7 @@ CODE_95BD60:
     INC A                         ;$CABD85 |
     STA.W ObjSlotMaximum          ;$CABD86 |
     BRA CODE_95BD9A               ;$CABD89 |
+CODE_FL_CABD8B:
     STA.W ObjVar0_Temp            ;$CABD8B |
     LDA.W #$0010                  ;$CABD8E |
     STA.W ObjSlotMinimum          ;$CABD91 |
@@ -4535,6 +4587,7 @@ CODE_15C589:
     JSL.L CODE_FL_00E1BF          ;$CAC58B |
     RTL                           ;$CAC58F |
 
+DATA8_CAC590:
     db $60,$B6,$40,$B6,$20,$B6,$00,$B6;$CAC590 |
     db $E0,$B5,$26,$D8,$00,$27,$10,$00;$CAC598 |
     db $02,$AA,$E0,$E4,$02,$1E,$80,$80;$CAC5A0 |
@@ -4703,6 +4756,7 @@ CODE_15C8CB:
     STA.W Obj_Pose,Y              ;$CAC94B |
     JMP.W CODE_JP_15C63B          ;$CAC94E |
 
+DATA8_CAC951:
     db $1E,$00,$1F,$00,$21,$00,$20,$00;$CAC951 |
     db $16,$EC,$A6,$03,$6C,$C9,$CA,$2A;$CAC959 |
     db $01,$80,$00,$2B,$01,$00,$00,$80;$CAC961 |
@@ -4818,6 +4872,7 @@ CODE_15C8CB:
 CODE_15CC74:
     RTL                           ;$CACC74 |
 
+DATA8_CACC75:
     db $1C,$00,$1E,$00,$72,$00,$73,$00;$CACC75 |
     db $7C,$00,$7D,$00,$00,$00,$01,$00;$CACC7D |
     db $76,$00,$77,$00,$80,$00,$81,$00;$CACC85 |
@@ -4838,6 +4893,7 @@ CODE_15CC74:
     db $C0,$EF,$9B,$00,$C0,$4F,$CD,$CA;$CACCFD |
     db $0D,$78,$A7,$CA            ;$CACD05 |
 
+CODE_FL_CACD09:
     LDA.W Obj_VAR5,Y              ;$CACD09 |
     CLC                           ;$CACD0C |
     ADC.W Obj_VAR4,Y              ;$CACD0D |
@@ -4848,9 +4904,9 @@ CODE_15CC74:
     STA.W Obj_VAR1,Y              ;$CACD1A |
     LDX.W Obj_VAR4,Y              ;$CACD1D |
     JSL.L CODE_FL_059CC6          ;$CACD20 |
-    STA.W $6B6E,Y                 ;$CACD24 |
+    STA.W Obj_XSpeed,Y                 ;$CACD24 |
     TXA                           ;$CACD27 |
-    STA.W $6BE8,Y                 ;$CACD28 |
+    STA.W Obj_YSpeed,Y                 ;$CACD28 |
     RTL                           ;$CACD2B |
     JSL.L AS_ReadWord_L           ;$CACD2C |
     TAX                           ;$CACD30 |
@@ -5259,6 +5315,8 @@ CODE_FL_CAD608:
 CODE_15D625:
     STA.W $6438                   ;$CAD625 |
     RTL                           ;$CAD628 |
+
+CODE_FL_CAD629:
     PHY                           ;$CAD629 |
     LDY.B $39                     ;$CAD62A |
     STA.W ObjVar0_Temp            ;$CAD62C |
@@ -5440,13 +5498,13 @@ CODE_15D9AA:
     LDY.B $39                     ;$CAD9D1 |
     RTL                           ;$CAD9D3 |
 
-    LDA.W $738E                   ;$CAD9D4 |
+    LDA.W Current_Continues                   ;$CAD9D4 |
     DEC A                         ;$CAD9D7 |
-    STA.W $738E                   ;$CAD9D8 |
+    STA.W Current_Continues                   ;$CAD9D8 |
     LDA.W #$0001                  ;$CAD9DB |
     STA.W ReloadMapOnUnpause      ;$CAD9DE |
     LDA.W #$0003                  ;$CAD9E1 |
-    STA.W Lives                   ;$CAD9E4 |
+    STA.W Current_Lives                   ;$CAD9E4 |
     INC.W $75EF                   ;$CAD9E7 |
     JSL.L CODE_FL_0599E9          ;$CAD9EA |
     RTL                           ;$CAD9EE |
@@ -5516,13 +5574,13 @@ CODE_15DA70:
     LDA.W P1_Frame                ;$CADA7F |
     AND.W #$C0C0                  ;$CADA82 |
     BEQ CODE_15DAA6               ;$CADA85 |
-    LDA.W $738E                   ;$CADA87 |
+    LDA.W Current_Continues                   ;$CADA87 |
     DEC A                         ;$CADA8A |
-    STA.W $738E                   ;$CADA8B |
+    STA.W Current_Continues                   ;$CADA8B |
     LDA.W #$0000                  ;$CADA8E |
     STA.W ReloadMapOnUnpause      ;$CADA91 |
     LDA.W #$0003                  ;$CADA94 |
-    STA.W Lives                   ;$CADA97 |
+    STA.W Current_Lives                   ;$CADA97 |
     LDA.W #$D950                  ;$CADA9A |
     LDY.W #$00CA                  ;$CADA9D |
     LDX.B $39                     ;$CADAA0 |
@@ -5595,10 +5653,10 @@ CODE_15DABB:
     db $00,$F8,$B0,$20,$00,$02,$40,$00;$CADC19 |
     LDY.B $39                     ;$CADC21 |
     LDA.W Obj_YPosition,Y         ;$CADC23 |
-    STA.W CameraY_TileMirror                   ;$CADC26 |
+    STA.W Screen_TilePosY                   ;$CADC26 |
     LDA.W Obj_VAR3,Y              ;$CADC29 |
     BNE CODE_15DC48               ;$CADC2C |
-    LDA.W CameraY_TileMirror                   ;$CADC2E |
+    LDA.W Screen_TilePosY                   ;$CADC2E |
     CMP.W #$FF00                  ;$CADC31 |
     BPL CODE_15DC48               ;$CADC34 |
     LDA.W #$DCCC                  ;$CADC36 |
@@ -6253,9 +6311,9 @@ CODE_95E39C:
     JSR.W CODE_FN_15F3A6          ;$CAE407 |
     JSL.L CODE_FL_00E0A3          ;$CAE40A |
     LDA.W #$F700                  ;$CAE40E |
-    STA.W $6B6E,Y                 ;$CAE411 |
+    STA.W Obj_XSpeed,Y                 ;$CAE411 |
     TYX                           ;$CAE414 |
-    STZ.W $6CDC,X                 ;$CAE415 |
+    STZ.W Obj_YAcceleration,X                 ;$CAE415 |
     LDA.W #$0080                  ;$CAE418 |
     STA.W $778E                   ;$CAE41B |
     LDA.W #$0020                  ;$CAE41E |
@@ -6301,9 +6359,9 @@ CODE_95E457:
     LDX.W #$0007                  ;$CAE48F |
     JSL.L CODE_FL_00A49D          ;$CAE492 |
     RTL                           ;$CAE496 |
-    LDA.W CameraX_TileMirror                   ;$CAE497 |
+    LDA.W Screen_TilePosX                   ;$CAE497 |
     STA.W Mode7_CenterX           ;$CAE49A |
-    LDA.W CameraY_TileMirror                   ;$CAE49D |
+    LDA.W Screen_TilePosY                   ;$CAE49D |
     STA.W Mode7_CenterY           ;$CAE4A0 |
     JSR.W CODE_FN_15E5B3          ;$CAE4A3 |
     LDA.W $307F                   ;$CAE4A6 |
@@ -6319,11 +6377,11 @@ CODE_95E457:
     LDA.W $307D                   ;$CAE4BC |
     JML.L CODE_FL_00A66C          ;$CAE4BF |
     JSR.W CODE_FN_15E5B3          ;$CAE4C3 |
-    LDA.W CameraX_TileMirror                   ;$CAE4C6 |
+    LDA.W Screen_TilePosX                   ;$CAE4C6 |
     CLC                           ;$CAE4C9 |
     ADC.W #$0080                  ;$CAE4CA |
     STA.W Mode7_CenterX           ;$CAE4CD |
-    LDA.W CameraY_TileMirror                   ;$CAE4D0 |
+    LDA.W Screen_TilePosY                   ;$CAE4D0 |
     CLC                           ;$CAE4D3 |
     ADC.W #$00E0                  ;$CAE4D4 |
     STA.W Mode7_CenterY           ;$CAE4D7 |
@@ -6342,7 +6400,7 @@ CODE_95E457:
 
 CODE_95E4F7:
     LDA.W #$FFFC                  ;$CAE4F7 |
-    STA.B DSP_P                   ;$CAE4FA |
+    STA.B CompressedDataAddr                   ;$CAE4FA |
     JSR.W CODE_FN_15E529          ;$CAE4FC |
     LDA.W #$E57D                  ;$CAE4FF |
     LDX.W #$00CA                  ;$CAE502 |
@@ -6355,7 +6413,7 @@ CODE_95E4F7:
     ASL A                         ;$CAE513 |
     CMP.W #$01B0                  ;$CAE514 |
     BCS CODE_95E51B               ;$CAE517 |
-    STA.B DSP_P                   ;$CAE519 |
+    STA.B CompressedDataAddr                   ;$CAE519 |
 
 CODE_95E51B:
     JSR.W CODE_FN_15E529          ;$CAE51B |
@@ -6400,7 +6458,7 @@ CODE_95E52C:
     DEX                           ;$CAE575 |
     DEX                           ;$CAE576 |
     DEX                           ;$CAE577 |
-    CPX.B DSP_P                   ;$CAE578 |
+    CPX.B CompressedDataAddr                   ;$CAE578 |
     BNE CODE_95E52C               ;$CAE57A |
     RTS                           ;$CAE57C |
     PHB                           ;$CAE57D |
@@ -6498,7 +6556,7 @@ CODE_95E5C1:
     STA.W $64B6,Y                 ;$CAE766 |
     LDA.W #$9693                  ;$CAE769 |
     LDX.W #$00CC                  ;$CAE76C |
-    JSL.L CODE_FL_00E1CC          ;$CAE76F |
+    JSL.L SetObjSpriteMap          ;$CAE76F |
     LDX.W Obj_VAR0,Y              ;$CAE773 |
     JMP.W (DATA8_15E779,X)        ;$CAE776 |
 
@@ -6552,7 +6610,7 @@ CODE_95E817:
     LDA.W #$000C                  ;$CAE831 |
     STA.W Obj_Pose,Y              ;$CAE834 |
     LDA.W #$FFF0                  ;$CAE837 |
-    STA.W $6B6E,Y                 ;$CAE83A |
+    STA.W Obj_XSpeed,Y                 ;$CAE83A |
 
 CODE_95E83D:
     JSL.L CODE_FL_00E091          ;$CAE83D |
@@ -6566,13 +6624,13 @@ CODE_95E83D:
     LDA.W #$000D                  ;$CAE857 |
     STA.W Obj_Pose,Y              ;$CAE85A |
     LDA.W #$FFF8                  ;$CAE85D |
-    STA.W $6B6E,Y                 ;$CAE860 |
+    STA.W Obj_XSpeed,Y                 ;$CAE860 |
 
 CODE_95E863:
     JSL.L CODE_FL_00E091          ;$CAE863 |
     BRA CODE_95E863               ;$CAE867 |
     LDX.W Obj_VAR2,Y              ;$CAE869 |
-    LDA.W $6B6E,X                 ;$CAE86C |
+    LDA.W Obj_XSpeed,X                 ;$CAE86C |
     BMI CODE_95E884               ;$CAE86F |
     LDA.W Obj_XPositionMirror,Y   ;$CAE871 |
     BMI CODE_95E884               ;$CAE874 |
@@ -6583,7 +6641,7 @@ CODE_95E863:
     STA.W Obj_XPosition,Y         ;$CAE881 |
 
 CODE_95E884:
-    LDA.W $6BE8,X                 ;$CAE884 |
+    LDA.W Obj_YSpeed,X                 ;$CAE884 |
     BPL CODE_95E89C               ;$CAE887 |
     LDA.W Obj_YPositionMirror,Y   ;$CAE889 |
     BPL CODE_95E89C               ;$CAE88C |
@@ -6621,7 +6679,7 @@ CODE_95E89C:
 CODE_95E8E5:
     LDA.W #$9AEA                  ;$CAE8E5 |
     LDX.W #$00C5                  ;$CAE8E8 |
-    JSL.L CODE_FL_00E1CC          ;$CAE8EB |
+    JSL.L SetObjSpriteMap          ;$CAE8EB |
     LDA.W #$0006                  ;$CAE8EF |
     STA.W Obj_VAR8,Y              ;$CAE8F2 |
 
@@ -6661,7 +6719,7 @@ CODE_95E94B:
     JSL.L CODE_FL_05E5D2          ;$CAE94F |
     LDA.W #$9AEA                  ;$CAE953 |
     LDX.W #$00C5                  ;$CAE956 |
-    JSL.L CODE_FL_00E1CC          ;$CAE959 |
+    JSL.L SetObjSpriteMap          ;$CAE959 |
     LDA.W #$0200                  ;$CAE95D |
     LDX.W #$FE00                  ;$CAE960 |
     JSL.L CODE_FL_00E539          ;$CAE963 |
@@ -6703,7 +6761,7 @@ CODE_95E9CF:
     STA.W $64B6,Y                 ;$CAE9D2 |
     LDA.W #$9AEA                  ;$CAE9D5 |
     LDX.W #$00C5                  ;$CAE9D8 |
-    JSL.L CODE_FL_00E1CC          ;$CAE9DB |
+    JSL.L SetObjSpriteMap          ;$CAE9DB |
     LDA.W #$0003                  ;$CAE9DF |
     STA.W Obj_VAR8,Y              ;$CAE9E2 |
 
@@ -7069,7 +7127,7 @@ CODE_95ED67:
     LDX.W #$001E                  ;$CAEDA7 |
     JSL.L CODE_FL_00E55E          ;$CAEDAA |
     LDA.W #$0080                  ;$CAEDAE |
-    STA.W $6CDC,Y                 ;$CAEDB1 |
+    STA.W Obj_YAcceleration,Y                 ;$CAEDB1 |
     LDA.W #$F700                  ;$CAEDB4 |
     LDX.W #$0030                  ;$CAEDB7 |
     JSL.L CODE_FL_00E55E          ;$CAEDBA |
@@ -7230,7 +7288,7 @@ CODE_95EF49:
     STA.W Obj_DrawCallback,Y      ;$CAEF50 |
     LDA.W #$9AEA                  ;$CAEF53 |
     LDX.W #$00C5                  ;$CAEF56 |
-    JSL.L CODE_FL_00E1CC          ;$CAEF59 |
+    JSL.L SetObjSpriteMap          ;$CAEF59 |
     LDA.W #$003F                  ;$CAEF5D |
     STA.W $64B6,Y                 ;$CAEF60 |
     LDA.W #$0302                  ;$CAEF63 |
@@ -7252,7 +7310,7 @@ CODE_95EF49:
     STA.W $64B6,Y                 ;$CAEF98 |
     LDA.W #$9AEA                  ;$CAEF9B |
     LDX.W #$00C5                  ;$CAEF9E |
-    JSL.L CODE_FL_00E1CC          ;$CAEFA1 |
+    JSL.L SetObjSpriteMap          ;$CAEFA1 |
     LDA.W #$0800                  ;$CAEFA5 |
     LDX.W #$F800                  ;$CAEFA8 |
     JSL.L CODE_FL_00E539          ;$CAEFAB |
@@ -7315,7 +7373,7 @@ CODE_95F03D:
     STA.W Obj_DrawCallback,Y      ;$CAF048 |
     LDA.W #$9AEA                  ;$CAF04B |
     LDX.W #$00C5                  ;$CAF04E |
-    JSL.L CODE_FL_00E1CC          ;$CAF051 |
+    JSL.L SetObjSpriteMap          ;$CAF051 |
     LDA.W #$0043                  ;$CAF055 |
     STA.W $64B6,Y                 ;$CAF058 |
     LDA.W #$0800                  ;$CAF05B |
@@ -7341,7 +7399,7 @@ CODE_95F03D:
     STA.W Obj_DrawCallback,Y      ;$CAF09E |
     LDA.W #$9AEA                  ;$CAF0A1 |
     LDX.W #$00C5                  ;$CAF0A4 |
-    JSL.L CODE_FL_00E1CC          ;$CAF0A7 |
+    JSL.L SetObjSpriteMap          ;$CAF0A7 |
     LDA.W #$0043                  ;$CAF0AB |
     STA.W $64B6,Y                 ;$CAF0AE |
     LDA.W #$0000                  ;$CAF0B1 |
@@ -7369,7 +7427,7 @@ CODE_95F03D:
     STA.W $64B6,Y                 ;$CAF0FA |
     LDA.W #$9AEA                  ;$CAF0FD |
     LDX.W #$00C5                  ;$CAF100 |
-    JSL.L CODE_FL_00E1CC          ;$CAF103 |
+    JSL.L SetObjSpriteMap          ;$CAF103 |
     LDA.W #$0A00                  ;$CAF107 |
     LDX.W #$0100                  ;$CAF10A |
     JSL.L CODE_FL_00E539          ;$CAF10D |
@@ -7437,11 +7495,11 @@ CODE_95F1B7:
     JML.L DestroyUsedObject       ;$CAF1B7 |
     LDA.W Obj_XPosition,Y         ;$CAF1BB |
     SEC                           ;$CAF1BE |
-    SBC.W CameraX_TileMirror                   ;$CAF1BF |
+    SBC.W Screen_TilePosX                   ;$CAF1BF |
     STA.W Obj_XPositionMirror,Y   ;$CAF1C2 |
     LDA.W Obj_YPosition,Y         ;$CAF1C5 |
     SEC                           ;$CAF1C8 |
-    SBC.W CameraY_TileMirror                   ;$CAF1C9 |
+    SBC.W Screen_TilePosY                   ;$CAF1C9 |
     STA.W Obj_YPositionMirror,Y   ;$CAF1CC |
     RTL                           ;$CAF1CF |
     LDX.W #$01C0                  ;$CAF1D0 |
@@ -7527,7 +7585,7 @@ CODE_95F259:
 CODE_95F2B5:
     LDA.W #$9AEA                  ;$CAF2B5 |
     LDX.W #$00C5                  ;$CAF2B8 |
-    JSL.L CODE_FL_00E1CC          ;$CAF2BB |
+    JSL.L SetObjSpriteMap          ;$CAF2BB |
     LDA.W #$003F                  ;$CAF2BF |
     STA.W $64B6,Y                 ;$CAF2C2 |
     LDA.W #$0003                  ;$CAF2C5 |
@@ -7569,7 +7627,7 @@ CODE_95F2F1:
 CODE_95F325:
     LDA.W #$9AEA                  ;$CAF325 |
     LDX.W #$00C5                  ;$CAF328 |
-    JSL.L CODE_FL_00E1CC          ;$CAF32B |
+    JSL.L SetObjSpriteMap          ;$CAF32B |
     LDA.W #$003F                  ;$CAF32F |
     STA.W $64B6,Y                 ;$CAF332 |
     JSL.L CODE_FL_05E5D2          ;$CAF335 |
@@ -7585,8 +7643,8 @@ CODE_95F325:
     JML.L DestroyUsedObject       ;$CAF356 |
 
 CODE_FN_15F35A:
-    STA.W CameraX_TileMirror                   ;$CAF35A |
-    STX.W CameraY_TileMirror                   ;$CAF35D |
+    STA.W Screen_TilePosX                   ;$CAF35A |
+    STX.W Screen_TilePosY                   ;$CAF35D |
     RTS                           ;$CAF360 |
 
 CODE_FN_15F361:
@@ -7654,12 +7712,12 @@ CODE_95F3D2:
     RTL                           ;$CAF3D8 |
     STZ.B IdentifySNES            ;$CAF3D9 |
     LDA.W $778C                   ;$CAF3DB |
-    STA.B DSP_P                   ;$CAF3DE |
+    STA.B CompressedDataAddr                   ;$CAF3DE |
     LDA.W $7794                   ;$CAF3E0 |
     CLC                           ;$CAF3E3 |
     ADC.W #$0008                  ;$CAF3E4 |
     STA.W $7794                   ;$CAF3E7 |
-    STA.B DSP_SRCN                ;$CAF3EA |
+    STA.B CompressedDataAddr+2                ;$CAF3EA |
     JSL.L CODE_FL_CAF449          ;$CAF3EC |
     LDA.B IdentifySNES            ;$CAF3F0 |
     STA.W Standard_Palette        ;$CAF3F2 |
@@ -7682,7 +7740,7 @@ CODE_95F40F:
     STA.B IdentifySNES            ;$CAF412 |
     TYX                           ;$CAF414 |
     LDA.L DATA8_EFDE72,X          ;$CAF415 |
-    STA.B DSP_P                   ;$CAF419 |
+    STA.B CompressedDataAddr                   ;$CAF419 |
     JSL.L CODE_FL_CAF449          ;$CAF41B |
     LDA.B IdentifySNES            ;$CAF41F |
     STA.W $0602,Y                 ;$CAF421 |
@@ -7692,16 +7750,18 @@ CODE_95F40F:
     JML.L WaitForSnesNMI          ;$CAF428 |
     LDA.W $778C                   ;$CAF42C |
     STA.B IdentifySNES            ;$CAF42F |
-    STZ.B DSP_P                   ;$CAF431 |
+    STZ.B CompressedDataAddr                   ;$CAF431 |
     LDA.W $778E                   ;$CAF433 |
     CLC                           ;$CAF436 |
     ADC.W #$0010                  ;$CAF437 |
     STA.W $778E                   ;$CAF43A |
-    STA.B DSP_SRCN                ;$CAF43D |
+    STA.B CompressedDataAddr+2                ;$CAF43D |
     JSL.L CODE_FL_CAF449          ;$CAF43F |
     LDA.B IdentifySNES            ;$CAF443 |
     STA.W Standard_Palette        ;$CAF445 |
     RTL                           ;$CAF448 |
+
+CODE_FL_CAF449:
     BIT.W IdentifySNES            ;$CAF449 |
     BMI CODE_95F458               ;$CAF44C |
     LDA.W #$F458                  ;$CAF44E |
@@ -7713,7 +7773,7 @@ CODE_95F458:
     STZ.W $2250                   ;$CAF458 |
     LDA.W #$0100                  ;$CAF45B |
     SEC                           ;$CAF45E |
-    SBC.B DSP_SRCN                ;$CAF45F |
+    SBC.B CompressedDataAddr+2                ;$CAF45F |
     STA.W HW_MA                   ;$CAF461 |
     LDA.B IdentifySNES            ;$CAF464 |
     AND.W #$7C00                  ;$CAF466 |
@@ -7730,15 +7790,15 @@ CODE_95F458:
     STA.W HW_MB                   ;$CAF481 |
     CLC                           ;$CAF484 |
     LDY.W $2307                   ;$CAF485 |
-    LDA.B DSP_SRCN                ;$CAF488 |
+    LDA.B CompressedDataAddr+2                ;$CAF488 |
     STA.W HW_MA                   ;$CAF48A |
-    LDA.B DSP_P                   ;$CAF48D |
+    LDA.B CompressedDataAddr                   ;$CAF48D |
     AND.W #$001F                  ;$CAF48F |
     STA.W HW_MB                   ;$CAF492 |
     TYA                           ;$CAF495 |
     ADC.W $2307                   ;$CAF496 |
     STA.B IdentifySNES            ;$CAF499 |
-    LDA.B DSP_P                   ;$CAF49B |
+    LDA.B CompressedDataAddr                   ;$CAF49B |
     AND.W #$03E0                  ;$CAF49D |
     STA.W HW_MB                   ;$CAF4A0 |
     PLA                           ;$CAF4A3 |
@@ -7746,7 +7806,7 @@ CODE_95F458:
     AND.W #$03E0                  ;$CAF4A7 |
     ORA.B IdentifySNES            ;$CAF4AA |
     STA.B IdentifySNES            ;$CAF4AC |
-    LDA.B DSP_P                   ;$CAF4AE |
+    LDA.B CompressedDataAddr                   ;$CAF4AE |
     AND.W #$7C00                  ;$CAF4B0 |
     STA.W HW_MB                   ;$CAF4B3 |
     PLA                           ;$CAF4B6 |
@@ -7913,8 +7973,12 @@ CODE_95F5DA:
     TSB.W HDMA_Enable             ;$CAF63E |
     REP #$20                      ;$CAF641 |
     JMP.W CODE_JP_15ECD1          ;$CAF643 |
+
+DATA8_CAF646:
     db $F0,$70,$71,$F0,$30,$73,$00,$F0;$CAF646 |
-    db $F0,$74,$F0,$B0,$76,$00,$00,$01;$CAF64E |
+    db $F0,$74,$F0,$B0,$76,$00        ;$CAF64E |
+DATA8_CAF654:
+    db $00,$01
     db $01,$01,$02,$01,$03,$01,$04,$01;$CAF656 |
     db $05,$01,$06,$01,$07,$01,$08,$01;$CAF65E |
     db $09,$01,$0A,$01,$0B,$01,$0C,$01;$CAF666 |

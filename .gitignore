@@ -1,4 +1,5 @@
-/Tools
+/Tools/exhal
+/Tools/__pycache__
 *.sym
 *.sfc
 *.smc

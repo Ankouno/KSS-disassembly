@@ -1,6 +1,7 @@
 ; --== Work RAM ==--
 
 ORG $000000
+WorkRAM_Start:
 
 ; === $7E0000 ===
 ; 2 bytes
@@ -9,8 +10,31 @@ ORG $000000
 ; (The SA-1 would return 0xFFFF instead)
 IdentifySNES: skip 2
 
-; Unidentified
-skip $7E000E-$7E0002
+; === $7E0002 ===
+; 3 bytes
+; The starting address of the compressed data block
+CompressedDataAddr: skip 3
+
+; === $7E0005 ===
+; 2 bytes
+; Decompression loop amount. Used by the decompression algorithm.
+DecompressLoop: skip 2
+
+; === $7E0007 ===
+; 2 bytes
+; The address of the destination for the decompressed data.
+DecompressDest: skip 2
+
+; === $7E0009 ===
+; 1 byte
+; Used to store the backreference for backref commands
+DecompressBackref: skip 1
+
+; === $7E000A ===
+; 4 bytes
+; Used as a 24-bit pointer by the SNES if SA1_ExecuteSNES was called from the SNES CPU.
+; This just jumps the SNES to the code that was passed in.
+Execute_AlreadyOnSNES: skip 4
 
 ; === $7E000E ===
 ; 24 bytes
@@ -130,7 +154,8 @@ skip $9D-$98
 
 ; === $7E009D ===
 ; 1 byte
-; This value is used as an offset to load values from $ECB177,X (sfx index) and $ECB21C,X (bank index) 
+; This value is used as an offset to load values from $ECB177,X (sfx index) and $ECB21C,X (bank index)
+; Only read for a subset of SFX 
 SFX_ID: skip 1
 
 ; Unidentified
@@ -323,7 +348,20 @@ StatusBar_TileMap: skip 224
 StatusBar_YXPCCCTT: skip 224
 
 ; Unidentified
-skip 1833
+skip $1871-$17D7
+
+; === $7E1871 ===
+; 2 bytes
+; Inputs used when playing a title screen demo.
+TitleDemo_CurrentInputs: skip 2
+
+; === $7E1873 ===
+; 2 bytes
+; Timer for how long a set of inputs lasts for when in a demo.
+TitleDemo_InputTimer: skip 2
+
+; Unidentified
+skip $1F00-$1875
 
 ; === $7E1F00 ===
 ; 256 bytes
@@ -437,6 +475,7 @@ VWF_Buffer: skip 1024
 ; --== SA-1 RAM ==--
 
 ORG $003000
+SA1_Start:
 
 ; === $003000 ===
 ; 2 bytes
@@ -528,7 +567,7 @@ skip $3037-$3020
 ; 2 bytes
 ; Mirror of address $3350, which is the current camera X position.
 ; Used for calculating tile positions on screen.
-CameraX_TileMirror: skip 2
+Screen_TilePosX: skip 2
 
 ; Unidentified
 skip $303D-$3039
@@ -537,7 +576,7 @@ skip $303D-$3039
 ; 2 bytes
 ; Mirror of address $3354, which is the current camera Y position.
 ; Used for calculating tile positions on screen.
-CameraY_TileMirror: skip 2
+Screen_TilePosY: skip 2
 
 ; Unidentified
 skip $304F-$303F
@@ -981,15 +1020,15 @@ skip 6
 ; 2 bytes
 ; Currently active subgame.
 ; Valid subgames:
-!SUBGAME_SPRINGBREEZE   = 00
-!SUBGAME_DYNABLADE      = 01
-!SUBGAME_GOURMETRACE    = 02
-!SUBGAME_GCO            = 03
-!SUBGAME_ROMK           = 04
-!SUBGAME_MWW            = 05
-!SUBGAME_ARENA          = 06
-!SUBGAME_SOUNDTEST      = 07
-!SUBGAME_MEGATONSAMURAI = 08
+!SubGame_SpringBreeze   = $00
+!SubGame_DynaBlade      = $01
+!SubGame_GourmetRace    = $02
+!SubGame_GCO            = $03
+!SubGame_RoMK           = $04
+!SubGame_MWW            = $05
+!SubGame_Arena          = $06
+!SubGame_SoundTest      = $07
+!SubGame_MegatonSamurai = $08
 Current_SubGame: skip 2
 
 ; === $0032EC ===
@@ -1016,7 +1055,7 @@ Current_Level: skip 2
 
 ; === $0032F0 ===
 ; 2 bytes
-; Written as a double of $32EE whenever a room is being loaded
+; Written as a double of Current_Level whenever a room is being loaded
 ; Used to calculate offsets for loading room data
 Current_Level_x2: skip 2
 
@@ -1036,7 +1075,7 @@ Current_Room_x4: skip 2
 ; 4 bytes
 ; Long pointer to room data. 
 ; The address written here is read from the start of bank $FF.
-skip 4
+RoomDataAddr: skip 4
 
 ; 32FA - 3308 are all 4-byte-long pointers to data.
 
@@ -1339,17 +1378,31 @@ skip 2
 Kirby_FacingDirection: skip 2
 Helper_FacingDirection: skip 2
 
-; $003700 is the start of several temp RAM addresses that the SA-1 uses
+; $003700 onward is the start of several temp RAM addresses that the SA-1 uses
 
-; Unidentified
-skip $3714-$3700
+; === $003700 - $00370F ===
+; 2 bytes each
+; Scratch RAM?
+Scratch0: skip 2
+Scratch1: skip 2
+Scratch2: skip 2
+Scratch3: skip 2
+Scratch4: skip 2
+Scratch5: skip 2
+Scratch6: skip 2
+Scratch7: skip 2
+
+; === $003710 - $003713 ===
+; Used to calculate something with Kirby's X and Y positions?
+; Read/written at $06E878
+skip 4
 
 ; === $003714 - $00371C ===
 ; 4 bytes each
 ; Scrap RAM for, in most use cases, indirect pointers to other tables.
-SA1_ScrapPointer1: skip 4
-SA1_ScrapPointer2: skip 4
-SA1_ScrapPointer3: skip 4
+ScrapPointer1: skip 4
+ScrapPointer2: skip 4
+ScrapPointer3: skip 4
 
 ; Unidentified
 skip $3731-$3720
@@ -1364,18 +1417,24 @@ skip $3731-$3720
 ; $3737 - 16-bit destination VRAM address
 DMA_Buffer_TempStorage: skip 8
 
-; Undefined
-skip 4
+; === $003739 ===
+; 2 bytes
+; The current object slot that is being processed in the queue.
+ObjCurrent: skip 2
 
-; 3739 is labeled as "Track" in the music debug text thing.
+; === $00373B ===
+AS_LoopIndex: skip 2
 
 ; === $00373D ===
-; 3 bytes
+; 4 bytes
 ; Current location of the program counter for executing ActionScript
-AS_PC: skip 3
+; Also includes the script execution mode at $3740
+AS_PC: skip 4
 
-; Unidentified
-skip 3
+; === $003741 ===
+; 2 bytes
+; Stores the last instruction written by the alternative ActionScript interpreter
+AS_LastAltInstr: skip 2
 
 ; === $003743 ===
 ; 2 bytes
@@ -1383,13 +1442,32 @@ skip 3
 Current_RNG: skip 2
 
 ; === $003745 ===
-; 10 bytes
-; Scratch RAM.
-; $3749, $374B, and $374D are often used for storing arguments from A/X/Y passed into function calls.
-SA1_Scratch_AXY: skip 10
+; 4 bytes
+; The "program counter" for VWF text data.
+Text_PC: skip 3
+
+; === $003748 ===
+; 1 byte
+; Temp byte used for the SA-1 to tell the CPU what data bank to switch to when decompressing data?
+Stash_DB: skip 1
+
+; === $003749 ===
+; Often used for storing arguments for A/X/Y between the S-CPU and SA-1.
+Stash_A: skip 2
+Stash_X: skip 2
+Stash_Y: skip 2
 
 ; Unidentified
-skip $37D0-$3745
+skip $379C-$374F
+
+; === $00379C ===
+; 2 bytes
+; Pointer to the table that determines Kirby/Helper's physics properties.
+Kirby_CurrentPhysics: skip 2
+Helper_CurrentPhysics: skip 2
+
+; Unidentified
+skip $37D0-$37A0
 
 ; === $0037D0 ===
 ; SA-1 program stack
@@ -1415,8 +1493,9 @@ ObjVar4_Temp: skip 2
 
 ; === $00600A ===
 ; 2 bytes
-; Unsure, reads from undocumented table $623C
-skip 2
+; The index of the default script in AS_Init_Pointers
+; Written to Obj_Category, activating the object slot
+ObjID_Temp: skip 2
 
 ; === $00600C - $00600E ===
 ; 2 bytes each
@@ -1455,16 +1534,17 @@ skip $6028-$601A
 
 ; === $006028 ===
 ; 3 bytes
-; Scratch RAM intended for 24-bit pointers.
-; Used for the LongCall_6028 subroutine.
-LongCallPointer: skip 3
+; Scratch RAM for pointing to script addresses to be jumped to at $009258
+; Used for the JumpToScript subroutine.
+CurrentScriptPointer: skip 4
+
 
 ; Unidentified
-skip $603C-$602B
+skip $603C-$602C
 
 ; The following are all tables for every object currently being executed.
 ; The size of each table is dependent on the maximum number of objects.
-!Max_Obj_Count = 61
+; See constants.asm for object count
 
 ; === $00603C ===
 ; Next object in the linked list.
@@ -1507,9 +1587,12 @@ skip 2
 skip 2
 
 ; === $00623C ===
-; Undocumented table
+; 2 Bytes
+; Can be understood as the object's category
+; Index for the object's default script in AS_Init_Pointers
+; Also determines if an object slot is in use (FFFF means it's free)
 ; Part of the object variable pointer table at $008D6F
-Obj_Table623C: skip !Max_Obj_Count*2
+Obj_Category: skip !Max_Obj_Count*2
 ; 62B6  ?
 skip 2
 ; 62B8  ?
@@ -1598,9 +1681,9 @@ Obj_ScriptAddress: skip !Max_Obj_Count*2
 ; === $006818 ===
 ; Script program bank
 ; Extra flags in high byte: 
-; - 80: skip a bunch of processing
-; - 40: "Script" is actually "native ASM" (directly calls routines to wait/yield, etc)
-; - 20: ActionScript/ASM runs on the S-CPU
+!AS_RunOnSCPU       = %00100000     ; - 20: ActionScript/ASM runs on the S-CPU
+!AS_RunAsASM        = %01000000     ; - 40: "Script" is actually "native ASM" (directly calls routines to wait/yield, etc)
+!AS_SkipProcessing  = %10000000     ; - 80: skip a bunch of processing
 Obj_ScriptBank: skip !Max_Obj_Count*2
 
 ; === $006892 ===
@@ -1654,11 +1737,21 @@ Obj_YAcceleration: skip !Max_Obj_Count*2
 ; === $006D56 - $0071A0 ===
 ; All object variable tables
 ; == $006D56 ==
+; Object ID and Object Parameter. High byte is parameter, low byte is ID.
+; The Object ID is the index of the group the object is in
+; The Object Parameter is the "type of object"
+;  (i.e. what movement an enemy should take, what ability is a Copy Essence, etc.)
 Obj_VAR0: skip !Max_Obj_Count*2
 ; == $006DD0 ==
 ; Used exclusively for determining facing direction of all objects.
-; 0xC0 = facing left 
+; 0x00 = facing up
+; 0x20 = facing up and right
 ; 0x40 = facing right
+; 0x60 = facing down and right
+; 0x80 = facing down
+; 0xA0 = facing down and left
+; 0xC0 = facing left 
+; 0xE0 = facing up and left
 Obj_VAR1: skip !Max_Obj_Count*2
 ; == $006E4A ==
 ; Animation timers/frames?
@@ -1679,32 +1772,80 @@ Obj_VAR8: skip !Max_Obj_Count*2
 Obj_VAR9: skip !Max_Obj_Count*2
 
 ; === $00721A ===
-; Unidentified table?
-skip 48
+; The index of the LoopInfo table entry that this object is using.
+Obj_LoopIndex: skip 48
 
 ; === $00724A ===
-Obj_ScriptWorkRegister: skip !Max_Obj_Count*2
+; Used for various ActionScript routines, such as JSL, JSR, ASMCall, or anything that uses REG.
+Obj_ScriptWorkRegister: skip 48
 
-; Unidentified
-skip $7368-$72C4
+; === $00727A ===
+; Each entry is three bytes long and does not correlate with object slots, rather the LoopIndex table.
+; First two bytes are the start address of the loop to return back to when the loop reaches the end.
+; The third byte is the amount of iterations left in the loop.
+; Size of table is uncertain.
+Obj_LoopInfo: skip 224
+
+; === $00735A - $00735C ===
+; 2 bytes each
+; The RAM addresses to use to calculate the object positions on screen.
+; These are written to usually point to $3037 and $303D, the addresses used to calculate the tile positions.
+Screen_ObjPosTileRefX: skip 2
+Screen_ObjPosTileRefY: skip 2
+
+; === $00735E - $007364 ===
+; 2 bytes each
+; Mirrors of the values of the addresses in $735A and $735C
+; "Enemy" refers to Kirby, Helper, Enemies, anything that "moves" with logic.
+; "Entity" refers to static objects such as Copy Essences, Food, particles, projectiles, etc.
+Screen_EntityPosX: skip 2
+Screen_EntityPosY: skip 2
+Screen_EnemyPosX: skip 2
+Screen_EnemyPosY: skip 2
+
+; === $007366 ===
+; 2 bytes
+; Screen shake type.
+Screen_Shake: skip 2
 
 ; === $007368 ===
 ; 2 bytes
-; Locks the camera in place if set to anything greater than 0x0000
-CameraLock: skip 2
+; Set to 0x0001 if the game is paused. Whether it be the actual pause menu or the "quick pause".
+; This also includes during cutscenes and during the boss defeat screen flash.
+; Will lock the camera in place if set to anything greater than 0x0000
+GamePaused: skip 2
 
-; Unidentified
-skip $7376-$736A
+; Unused
+skip 4
+
+; === $00736E ===
+; 2 bytes
+; Mirror of the current object but never actually read from?
+; Only interacted with a single time in the entire ROM at $009014 where it is written to.
+ObjCurrent_Mirror: skip 2
+
+; === $007370 ===
+; 2 bytes
+; Last object that a script was ran from?
+; Written to at the end of RunObjectScript.
+; Seems to be the same as the above where it is never actually read from.
+ObjLastScript: skip 2
+
+; === $007372 ===
+; 2 bytes
+; Mirror of the current score?
+; Unsure of its usage, needs more research.
+CurrentScore_Mirror: skip 4
 
 ; === $007376 ===
 ; 4 bytes
 ; Current score
-PlayerScore: skip 4
+Current_Score: skip 4
 
 ; === $00737A ===
 ; 2 bytes
 ; Current lives count
-Lives: skip 2
+Current_Lives: skip 2
 
 ; === $00737C - $00737E ===
 ; 2 bytes each
@@ -1783,30 +1924,34 @@ HelperAbilityTempPanelIndex: skip 1
 ; Same as above, except written to a frame after $738C has changed
 HelperAbilityTempPanelIndexUpdate: skip 1
 
-; Unidentified
-skip 2
+; === $00738E ===
+; 2 bytes
+; Seems to be an unused value for number of continues remaining.
+; Initialized to 0x0003, and decrements each time you continue from a Game Over.
+; This value will overflow to 0xFFFF past 0x0000.
+Current_Continues: skip 2
 
 ; === $007390 ===
 ; 2 bytes
 ; Current game state.
 ; The game state can be one of the below values:
-!GAMESTATE_TITLESCREEN             = 00
-!GAMESTATE_CORKBOARD               = 01
-!GAMESTATE_TUTORIAL                = 02
-!GAMESTATE_MAINLEVEL               = 03
-!GAMESTATE_GAMEOVER                = 04
-!GAMESTATE_SUBGAMETITLE            = 05
-!GAMESTATE_SUBGAMEMAP              = 06
-!GAMESTATE_SUBGAMEOPENING          = 07
-!GAMESTATE_SUBGAMECREDITS          = 08
-!GAMESTATE_DYNAGOAL                = 09
-!GAMESTATE_SOUNDTEST               = 0A
-!GAMESTATE_MINIGAME                = 0B
-!GAMESTATE_ARENA                   = 0C
-!GAMESTATE_DYNASECRET              = 0D
-!GAMESTATE_DYNAMAPFIGHT            = 0E
-!GAMESTATE_TITLESUBGAMEPREVIEW     = 0F
-!GAMESTATE_TITLEMINIGAMEPREVIEW    = 10
+!GameState_TitleScreen             = $00
+!GameState_Corkboard               = $01
+!GameState_Tutorial                = $02
+!GameState_MainLevel               = $03
+!GameState_GameOver                = $04
+!GameState_SubGameTitle            = $05
+!GameState_SubGameMap              = $06
+!GameState_SubGameOpening          = $07
+!GameState_SubGameCredits          = $08
+!GameState_DynaGoal                = $09
+!GameState_SoundTest               = $0A
+!GameState_Minigame                = $0B
+!GameState_Arena                   = $0C
+!GameState_DynaSecret              = $0D
+!GameState_DynaMapFight            = $0E
+!GameState_TitleSubGamePreview     = $0F
+!GameState_TitleMinigamePreview    = $10
 CurrentGameState: skip 2
 
 ; === $007392 ===
@@ -1817,11 +1962,11 @@ ReloadRoom: skip 2
 ; === $007394 ===
 ; 2 bytes
 ; A byte that is set to indicate if a warp will take you to a special area
-; 01 - Dyna Blade map (regardless of subgame)
-; 02 - Game Over
-; 03 - Dyna/MWW Goal
-; 04 - Clear Subgame
-LoadSpecialWarpDest: skip 2
+!Warp_DynaMap   = $01   ; Dyna Blade map (regardless of subgame)
+!Warp_GameOver  = $02   ; Game Over screen
+!Warp_LevelGoal = $03   ; Dyna/MWW Goal
+!Warp_GameClear = $04   ; Clear Subgame
+WarpType: skip 2
 
 ; === $007396 ===
 ; 2 bytes
@@ -1854,8 +1999,10 @@ TitleDemo_CurrentDemo: skip 1
 
 ; === $00739D ===
 ; 1 byte
-; 0x02 is written to this value but otherwise never used?
-skip 1
+; Current title demo cycle
+; Decrements when CycleComplete is triggered at the end of a demo.
+; Once the cycle count is zero, it will stop looping and proceed to the next demos. 
+TitleDemo_CurrentCycle: skip 1
 
 ; === $00739E ===
 ; 2 bytes
@@ -1874,11 +2021,31 @@ RoMK_Timer: skip 2
 ; Main RoMK timer slows down once it is below 0x00BF as noted at $00C278.
 RoMK_SlowTimer: skip 2
 
+; === $0073A4 ===
+; 2 bytes
+; Flag for if RoMK timer is active.
+; Set to 0x0000 to enable RoMK timer. Anything greater will set it to off.
+RoMK_TimerEnable: skip 2
+
+; === $0073A6 ===
+; 2 bytes
+; Flag for something to do with initializing Kirby or the game state?
+Maybe_InitKirby: skip 2
+
 ; 744B 2b state when you are intangible to items/cant fully pause the game
 ; 744D 2b state above but for helper
 
 ; Unidentified
-skip $749D-$73A4
+skip $74C8-$73A8
+
+; === $0074C8 - $0074CA ===
+; 2 bytes each
+; Kirby/Helper's speed multiplier. Used when collecting Invincibility Candy.
+KirbySpeed_Mult: skip 2
+HelperSpeed_Mult: skip 2
+
+; Unidentified
+skip $749D-$74CC
 
 ; === $00749D ===
 ; 2 bytes
@@ -1893,32 +2060,32 @@ AbilityTable: skip 2
 Kirby_Ability: skip 2
 Helper_Ability: skip 2
 ; Valid abilities:
-!ABILITY_NORMAL   = 00
-!ABILITY_CUTTER   = 01
-!ABILITY_BEAM     = 02
-!ABILITY_YOYO     = 03
-!ABILITY_NINJA    = 04
-!ABILITY_WING     = 05
-!ABILITY_FIGHTER  = 06
-!ABILITY_JET      = 07
-!ABILITY_SWORD    = 08
-!ABILITY_FIRE     = 09
-!ABILITY_STONE    = 0A
-!ABILITY_BOMB     = 0B
-!ABILITY_PLASMA   = 0C
-!ABILITY_WHEEL    = 0D
-!ABILITY_ICE      = 0E
-!ABILITY_MIRROR   = 0F
-!ABILITY_COPY     = 10
-!ABILITY_SUPLEX   = 11
-!ABILITY_HAMMER   = 12
-!ABILITY_PARASOL  = 13
+!Ability_Normal   = $00
+!Ability_Cutter   = $01
+!Ability_Beam     = $02
+!Ability_Yoyo     = $03
+!Ability_Ninja    = $04
+!Ability_Wing     = $05
+!Ability_Fighter  = $06
+!Ability_Jet      = $07
+!Ability_Sword    = $08
+!Ability_Fire     = $09
+!Ability_Stone    = $0A
+!Ability_Bomb     = $0B
+!Ability_Plasma   = $0C
+!Ability_Wheel    = $0D
+!Ability_Ice      = $0E
+!Ability_Mirror   = $0F
+!Ability_Copy     = $10
+!Ability_Suplex   = $11
+!Ability_Hammer   = $12
+!Ability_Parasol  = $13
 ; Kirby only:
-!ABILITY_MIKE     = 14
-!ABILITY_SLEEP    = 15
-!ABILITY_PAINT    = 16
-!ABILITY_COOK     = 17
-!ABILITY_CRASH    = 18
+!Ability_Mike     = $14
+!Ability_Sleep    = $15
+!Ability_Paint    = $16
+!Ability_Cook     = $17
+!Ability_Crash    = $18
 
 ; Unidentified
 skip $7569-$74A3
@@ -1939,7 +2106,15 @@ skip $7577-$756B
 Shooting_State: skip 2
 
 ; Unidentified
-skip $7735-$7579
+skip $75B1-$7579
+
+; === $0075B1 - $0075B3 ===
+; 2 bytes
+Kirby_Inv_Flash: skip 2
+Helper_Inv_Flash: skip 2
+
+; Unidentified
+skip $771D-$75B5
 
 ; 757B: obtained an ability? (this doesn't increment/decrement in every circumstance though?)
 ; when this is set to 1 while an ability hat or ability star is in play, the hat/star will disappear
@@ -1949,6 +2124,14 @@ skip $7735-$7579
 ; it also makes you go through enemies when you dash attack with yoyo?
 
 ; 75BB,X if set to D088, Kirby's sprite flashes in a similar way to shielding
+
+; === $00771D ===
+; 3 bytes
+; Persists across rooms. Marks when a cutscene has been completed.
+RoMK_Cutscenes_Done: skip 3
+
+; Unidentified
+skip $7735-$7720
 
 ; === $007735 ===
 ; 32 bytes
@@ -1983,6 +2166,9 @@ skip $7A04-$7755
 ; === $007838 ===
 ; object script action timer?? controls ninja enemy in gco wind room. Managed near code $D32E1F
 
+; 78AE: 2b i frames for reactor. probably a part of the aforementioned object tables (table starts at $7896)
+; Reactor code: $D4BF90
+
 ; === $007A04 ===
 ; 1 byte
 ; Number of enemies to be defeated before the chance of rolling a random food drop
@@ -2007,12 +2193,54 @@ HUD_BossHP: skip 2
 ; Max HP for the Boss HP Meter. This is shared between all bosses, including minibosses.
 HUD_BossMaxHP: skip 2
 
-; 78AE: 2b i frames for reactor. probably a part of the aforementioned object tables (table starts at $7896)
-; Reactor code: $D4BF90
+; Unidentified
+skip $7A2B-$7A1F
 
-; 7a19: 2b boss hp
-; 7a1b: 2b boss max hp
-; 7a1d: 2b current boss hp
+; === $007A2B - $007A2D ===
+; Gourmet Race Timer
+Timer_Milliseconds: skip 1
+Timer_Seconds: skip 1
+Timer_Minutes: skip 1
+
+; Unidentified
+skip $7AE3-$7A2E
+
+; === $007AE3 ===
+; 2 bytes
+; Offset used to read each save file's table of data
+; 0x00 for File 1, 0x4F for File 2, 0x9E for File 3
+SaveFile_Offset: skip 2
+
+; === $007AE5 ===
+; 2 bytes
+; Each bit is used to mark the defeat of a boss from Spring Breeze or Great Cave
+; TODO: mark which bits correspond to each boss
+SB_GCO_Boss_Status: skip 2
+
+; Unidentified
+skip $7F00-$7AE7
+
+; The following is addressed for Save File 1
+; === $007F00 ===
+; 2 bytes
+; Save file index
+; 0x00 for File 1, 0x01 for File 2, 0x02 for File 3
+SaveFile_Index: skip 2
+
+skip 4
+
+; === $007F06 ===
+; 2 bytes
+; Subgame to be displayed on the file select screen
+SaveFile_Subgame: skip 2
+
+skip 2
+
+; === $007F0A ===
+; 2 bytes
+; The subgames that have been completed in the save file
+SaveFile_GamesFinished: skip 2
+
 ; 7a1f: 2b boss hp meter
 ; 7a23: 1 byte, MetaKnight cutscene portrait (only used in RoMK). Next byte is frame copy
 ; 7a28: 1b controls the HUD visibility and layering
@@ -2034,7 +2262,9 @@ HUD_BossMaxHP: skip 2
 ; 7AC1: setting to 0000 makes 2P a CPU
 ; 7ACB: 2b ducking timer?
 ; 7AD1: 2b timer for shielding, or also holding up on the Dpad? (influenced by 7AC3: 08 shield, 05 up, )
-; 7B0F: 4b treasure count
+
+; 7B05: 8b flags for every treasure.
+; 7B0F: 4b gold count
+; 7B13: 2b? might be 1b. treasure quantity collected, 3C means all treasures. unsure what the other byte does
 ; 7B25: 2b subgame menu cursor option
 ; 7B27: 2b romk chapter to load when pressing continue (but this address could be used on other subgames, worth checking)
-; 7B29: 2b subgame timer to start cutscene

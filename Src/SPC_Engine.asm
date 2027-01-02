@@ -1,5 +1,6 @@
 ; TODO - This would be better if it had labels...
 
+; Written to bank $E4
 spcblock $0700 nspc
 
 SPCEngine_Start:

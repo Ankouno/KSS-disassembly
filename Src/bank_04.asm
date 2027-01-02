@@ -2,7 +2,7 @@
     ORG $048000
 
 
-DATA8_048000:
+AS_Init_HelperSpawn:
     db $16,$EC,$A6,$40,$FF,$1B,$86,$73;$048000 |
     db $00,$FF,$02,$01,$03,$11,$80,$04;$048008 |
     db $01                        ;$048010 |
@@ -88,7 +88,7 @@ DATA8_0480E6:
     STA.W Obj_TickCallbackAddr,Y  ;$0480F9 |
     RTL                           ;$0480FC |
 
-DATA8_0480FD:
+AS_Init_Helper:
     db $33,$7C,$00,$18,$0B,$74,$11,$0B;$0480FD |
     db $81,$03,$E2,$81,$04,$01,$03,$51;$048105 |
     db $8A,$03,$01,$C0,$22,$81,$04,$15;$04810D |
@@ -102,7 +102,7 @@ DATA8_0480FD:
     STA.W Obj_YAcceleration,Y     ;$048131 |
     LDA.W $36FA,Y                 ;$048134 |
     STA.W Obj_VAR1,Y              ;$048137 |
-    LDA.W Lives,Y                 ;$04813A |
+    LDA.W Current_Lives,Y         ;$04813A |
     BEQ CODE_048166               ;$04813D |
     BMI CODE_048166               ;$04813F |
     LDA.W Wheelie_Rider           ;$048141 |
@@ -142,7 +142,7 @@ CODE_048177:
 
 CODE_FL_048184:
     LDY.W #$0004                  ;$048184 |
-    LDA.W Obj_Table623C,Y         ;$048187 |
+    LDA.W Obj_Category,Y          ;$048187 |
     BMI CODE_0481E1               ;$04818A |
     CMP.W #$0002                  ;$04818C |
     BEQ CODE_04819B               ;$04818F |
@@ -227,7 +227,7 @@ CODE_FL_04821F:
     JSL.L CODE_FL_03AD1A          ;$048252 |
     JSL.L CODE_FL_03AD32          ;$048256 |
     JSL.L CODE_FL_03ACF8          ;$04825A |
-    LDA.W #$A6EC                  ;$04825E |
+    LDA.W #EndScript                  ;$04825E |
     STA.W Obj_TickLoopCallback,Y  ;$048261 |
     LDA.W #$B19E                  ;$048264 |
     STA.W Obj_DrawCallback,Y      ;$048267 |
@@ -243,19 +243,19 @@ CODE_JP_04827B:
     LDA.W AbilityTable,X          ;$04827D |
     ASL A                         ;$048280 |
     TAX                           ;$048281 |
-    LDA.L DATA8_C4E048,X          ;$048282 |
-    STA.W LongCallPointer         ;$048286 |
-    LDA.L DATA8_C4E06E,X          ;$048289 |
+    LDA.L DATA16_C4E048,X         ;$048282 |
+    STA.W CurrentScriptPointer    ;$048286 |
+    LDA.L DATA16_C4E06E,X         ;$048289 |
     AND.W #$00FF                  ;$04828D |
     STA.W $602A                   ;$048290 |
     TYX                           ;$048293 |
-    JML.W [LongCallPointer]       ;$048294 |
+    JML.W [CurrentScriptPointer]  ;$048294 |
     LDX.B $39                     ;$048297 |
     LDA.W AbilityTable,X          ;$048299 |
     ASL A                         ;$04829C |
     TAX                           ;$04829D |
     SEP #$20                      ;$04829E |
-    LDA.L DATA8_C4E06E,X          ;$0482A0 |
+    LDA.L DATA16_C4E06E,X         ;$0482A0 |
     STA.W $63BA                   ;$0482A4 |
     REP #$20                      ;$0482A7 |
     JMP.W CODE_JP_0482AF          ;$0482A9 |
@@ -299,11 +299,11 @@ CODE_JP_0482E7:
 CODE_JP_0482EA:
     LDA.B [$99],Y                 ;$0482EA |
     STA.W $6340                   ;$0482EC |
-    STA.W LongCallPointer         ;$0482EF |
+    STA.W CurrentScriptPointer    ;$0482EF |
     LDA.W $63BA                   ;$0482F2 |
     STA.W $602A                   ;$0482F5 |
     LDY.B $39                     ;$0482F8 |
-    JML.W [LongCallPointer]       ;$0482FA |
+    JML.W [CurrentScriptPointer]  ;$0482FA |
 
 CODE_FL_0482FD:
     LDA.W $748D,Y                 ;$0482FD |
@@ -546,7 +546,7 @@ CODE_FN_0484CA:
 CODE_0484E8:
     LDA.W $745D,Y                 ;$0484E8 |
     BNE CODE_0484F4               ;$0484EB |
-    LDA.W Lives,Y                 ;$0484ED |
+    LDA.W Current_Lives,Y         ;$0484ED |
     BEQ CODE_0484F9               ;$0484F0 |
 
 CODE_0484F2:
@@ -571,7 +571,7 @@ CODE_048507:
     LDA.B $39                     ;$04850C |
     EOR.W #$0006                  ;$04850E |
     TAX                           ;$048511 |
-    STZ.W Lives,X                 ;$048512 |
+    STZ.W Current_Lives,X         ;$048512 |
     LDA.W #$866E                  ;$048515 |
     STA.W Obj_TickCallbackAddr,X  ;$048518 |
     LDA.W #$0003                  ;$04851B |
@@ -707,7 +707,7 @@ CODE_048699:
     LDA.W AbilityTable,Y          ;$04869D |
     ASL A                         ;$0486A0 |
     TAX                           ;$0486A1 |
-    LDA.L UNREACH_C4E19E,X        ;$0486A2 |
+    LDA.L DATA16_C4E19E,X         ;$0486A2 |
     JSL.L CODE_FL_03AD56          ;$0486A6 |
 
 CODE_0486AA:
@@ -985,7 +985,7 @@ CODE_JP_048958:
     LDA.W AbilityTable,Y          ;$04895F |
     ASL A                         ;$048962 |
     TAX                           ;$048963 |
-    LDA.L UNREACH_C41052,X        ;$048964 |
+    LDA.L DATA8_C41052,X          ;$048964 |
     STA.W Obj_Pose,Y              ;$048968 |
     LDA.W #$8971                  ;$04896B |
     STA.W Obj_TickCallbackAddr,Y  ;$04896E |
@@ -1043,7 +1043,7 @@ CODE_0489C9:
     LDA.W AbilityTable,Y          ;$0489C9 |
     ASL A                         ;$0489CC |
     TAX                           ;$0489CD |
-    LDA.L UNREACH_C4E12C,X        ;$0489CE |
+    LDA.L DATA16_C4E12C,X         ;$0489CE |
     STA.W $37A2,Y                 ;$0489D2 |
     JSL.L CODE_FL_03AC54          ;$0489D5 |
     LDY.W #$0012                  ;$0489D9 |
@@ -1052,7 +1052,7 @@ CODE_0489C9:
     LDA.W AbilityTable,Y          ;$0489DE |
     ASL A                         ;$0489E1 |
     TAX                           ;$0489E2 |
-    LDA.L UNREACH_C4E152,X        ;$0489E3 |
+    LDA.L DATA16_C4E152,X         ;$0489E3 |
     STA.W Obj_YSpeed,Y            ;$0489E7 |
     JSL.L CODE_FL_03A4A4          ;$0489EA |
     JSL.L CODE_FL_03B420          ;$0489EE |
@@ -1075,7 +1075,7 @@ CODE_048A05:
     LDA.W AbilityTable,Y          ;$048A0A |
     ASL A                         ;$048A0D |
     TAX                           ;$048A0E |
-    LDA.L UNREACH_C4E178,X        ;$048A0F |
+    LDA.L DATA16_C4E178,X         ;$048A0F |
     STA.W Obj_YSpeed,Y            ;$048A13 |
     JSL.L CODE_FL_03A4A4          ;$048A16 |
     JSL.L CODE_FL_03B420          ;$048A1A |
@@ -1112,7 +1112,7 @@ CODE_FL_048A52:
     LDA.W AbilityTable,Y          ;$048A52 |
     ASL A                         ;$048A55 |
     TAX                           ;$048A56 |
-    LDA.L DATA8_C4E106,X          ;$048A57 |
+    LDA.L PTR16_C4E106,X          ;$048A57 |
     TAX                           ;$048A5B |
     JML.L CODE_JL_039683          ;$048A5C |
 
@@ -1120,7 +1120,7 @@ CODE_FL_048A60:
     LDA.W AbilityTable,Y          ;$048A60 |
     ASL A                         ;$048A63 |
     TAX                           ;$048A64 |
-    LDA.L DATA8_C4E106,X          ;$048A65 |
+    LDA.L PTR16_C4E106,X          ;$048A65 |
     TAX                           ;$048A69 |
     JML.L CODE_JL_039649          ;$048A6A |
 
@@ -1465,7 +1465,7 @@ CODE_048DDE:
     LDA.W #$8DEC                  ;$048DE6 |
     STA.W Obj_TickCallbackAddr,Y  ;$048DE9 |
     JSL.L AS_BeginAltInterpreter  ;$048DEC |
-    LDA.W $3739                   ;$048DF0 |
+    LDA.W ObjCurrent              ;$048DF0 |
     EOR.W #$0006                  ;$048DF3 |
     TAX                           ;$048DF6 |
     LDA.W Obj_XPosition,X         ;$048DF7 |
@@ -1596,7 +1596,7 @@ CODE_048EEC:
     LDA.W #$0003                  ;$048F1B |
     LDX.W #$0046                  ;$048F1E |
     JSL.L CODE_FL_009AEB          ;$048F21 |
-    LDA.W Lives,Y                 ;$048F25 |
+    LDA.W Current_Lives,Y         ;$048F25 |
     BEQ CODE_048F2C               ;$048F28 |
     BPL CODE_048F33               ;$048F2A |
 
@@ -1643,11 +1643,11 @@ CODE_048F94:
     JML.L DestroyObject_L         ;$048F9C |
     LDA.W Obj_XPositionMirror,Y   ;$048FA0 |
     SEC                           ;$048FA3 |
-    SBC.W $735E                   ;$048FA4 |
+    SBC.W Screen_EntityPosX       ;$048FA4 |
     TAX                           ;$048FA7 |
     LDA.W Obj_YPositionMirror,Y   ;$048FA8 |
     SEC                           ;$048FAB |
-    SBC.W $7360                   ;$048FAC |
+    SBC.W Screen_EntityPosY       ;$048FAC |
     TAY                           ;$048FAF |
     LDA.W #$0024                  ;$048FB0 |
     JML.L CODE_FL_05E690          ;$048FB3 |
@@ -1805,13 +1805,13 @@ CODE_JL_0490FD:
 
 CODE_049112:
     LDA.B [$99],Y                 ;$049112 |
-    STA.W LongCallPointer         ;$049114 |
+    STA.W CurrentScriptPointer    ;$049114 |
     LDA.B $9B                     ;$049117 |
     AND.W #$00FF                  ;$049119 |
     STA.W Obj_TickCallbackBank,X  ;$04911C |
     STA.W $602A                   ;$04911F |
     TXY                           ;$049122 |
-    JML.W [LongCallPointer]       ;$049123 |
+    JML.W [CurrentScriptPointer]  ;$049123 |
     LDX.W #$002A                  ;$049126 |
     JSL.L CODE_FL_039414          ;$049129 |
     LDA.W $74ED,Y                 ;$04912D |
@@ -2116,17 +2116,17 @@ CODE_0493D8:
     db $F2,$36                    ;$0493E1 |
     BNE CODE_049407               ;$0493E3 |
     LDX.W $760F,Y                 ;$0493E5 |
-    LDA.L DATA8_C4E35D,X          ;$0493E8 |
+    LDA.L DATA16_C4E35D,X         ;$0493E8 |
     RTS                           ;$0493EC |
     LDA.W $36F2,Y                 ;$0493ED |
     BNE CODE_049407               ;$0493F0 |
     LDX.W $760F,Y                 ;$0493F2 |
-    LDA.L UNREACH_C4E369,X        ;$0493F5 |
+    LDA.L DATA16_C4E369,X         ;$0493F5 |
     RTS                           ;$0493F9 |
     LDA.W $36F2,Y                 ;$0493FA |
     BNE CODE_049407               ;$0493FD |
     LDX.W $760F,Y                 ;$0493FF |
-    LDA.L DATA8_C4E375,X          ;$049402 |
+    LDA.L DATA16_C4E375,X         ;$049402 |
     RTS                           ;$049406 |
 
 CODE_049407:
@@ -2135,7 +2135,7 @@ CODE_049407:
     PLA                           ;$04940B |
     JMP.W CODE_JP_04992E          ;$04940C |
     LDX.W $7607,Y                 ;$04940F |
-    LDA.L UNREACH_C4E381,X        ;$049412 |
+    LDA.L DATA16_C4E381,X         ;$049412 |
     LDX.W #$00C4                  ;$049416 |
     JSL.L SetScriptPointer        ;$049419 |
     LDA.W #$0004                  ;$04941D |
@@ -2145,7 +2145,7 @@ CODE_049407:
     LDA.W #$0002                  ;$04942A |
     STA.W $74ED,Y                 ;$04942D |
     LDX.W $7607,Y                 ;$049430 |
-    LDA.L DATA8_C4E389,X          ;$049433 |
+    LDA.L DATA16_C4E389,X         ;$049433 |
     LDX.W #$00C4                  ;$049437 |
     JSL.L SetScriptPointer        ;$04943A |
     LDA.W #$0004                  ;$04943E |
@@ -2194,7 +2194,7 @@ CODE_JP_0494A1:
     JMP.W CODE_JP_049517          ;$0494AD |
 
 CODE_0494B0:
-    LDA.L DATA8_C4E391,X          ;$0494B0 |
+    LDA.L DATA16_C4E391,X         ;$0494B0 |
     LDX.W #$00C4                  ;$0494B4 |
     JSL.L SetScriptPointer        ;$0494B7 |
     LDA.W #$9976                  ;$0494BB |
@@ -2221,9 +2221,9 @@ CODE_0494DD:
     STA.W $762F,Y                 ;$0494EB |
     LDA.L UNREACH_C4E829,X        ;$0494EE |
     STA.W $74BD,Y                 ;$0494F2 |
-    LDA.L UNREACH_C4E875,X        ;$0494F5 |
+    LDA.L DATA8_C4E875,X          ;$0494F5 |
     STA.W Obj_YSpeed,Y            ;$0494F9 |
-    LDA.L UNREACH_C4E84F,X        ;$0494FC |
+    LDA.L DATA8_C4E84F,X          ;$0494FC |
     JSL.L CODE_FL_03ACCC          ;$049500 |
     LDA.W #$E42A                  ;$049504 |
     LDX.W #$00C4                  ;$049507 |
@@ -2245,7 +2245,7 @@ CODE_JP_04951B:
     STA.W $762B,Y                 ;$049529 |
     LDA.W #$0010                  ;$04952C |
     STA.W $762F,Y                 ;$04952F |
-    LDA.L UNREACH_C4E89B,X        ;$049532 |
+    LDA.L DATA8_C4E89B,X          ;$049532 |
     STA.W $74BD,Y                 ;$049536 |
     LDA.L DATA8_C4E8E7,X          ;$049539 |
     STA.W Obj_YSpeed,Y            ;$04953D |
@@ -2278,9 +2278,9 @@ CODE_JP_04956D:
     STA.W $762F,Y                 ;$049585 |
     LDA.L DATA8_C4E90D,X          ;$049588 |
     STA.W $74BD,Y                 ;$04958C |
-    LDA.L DATA8_C4E959,X          ;$04958F |
+    LDA.L UNREACH_C4E959,X        ;$04958F |
     STA.W Obj_YSpeed,Y            ;$049593 |
-    LDA.L DATA8_C4E933,X          ;$049596 |
+    LDA.L UNREACH_C4E933,X        ;$049596 |
     JSL.L CODE_FL_03ACCC          ;$04959A |
     LDA.W #$E40D                  ;$04959E |
     LDX.W #$00C4                  ;$0495A1 |
@@ -2376,9 +2376,9 @@ CODE_049688:
     STA.W $762F,Y                 ;$049696 |
     LDA.L UNREACH_C4E829,X        ;$049699 |
     STA.W $74BD,Y                 ;$04969D |
-    LDA.L UNREACH_C4E875,X        ;$0496A0 |
+    LDA.L DATA8_C4E875,X          ;$0496A0 |
     STA.W Obj_YSpeed,Y            ;$0496A4 |
-    LDA.L UNREACH_C4E84F,X        ;$0496A7 |
+    LDA.L DATA8_C4E84F,X          ;$0496A7 |
     JSL.L CODE_FL_03ACCC          ;$0496AB |
     LDA.W #$E577                  ;$0496AF |
     LDX.W #$00C4                  ;$0496B2 |
@@ -2401,7 +2401,7 @@ CODE_JP_0496CF:
     STA.W $762B,Y                 ;$0496DD |
     LDA.W #$0018                  ;$0496E0 |
     STA.W $762F,Y                 ;$0496E3 |
-    LDA.L DATA8_C4E97F,X          ;$0496E6 |
+    LDA.L UNREACH_C4E97F,X        ;$0496E6 |
     STA.W $74BD,Y                 ;$0496EA |
     LDA.L DATA8_C4E9CB,X          ;$0496ED |
     STA.W Obj_YSpeed,Y            ;$0496F1 |
@@ -2522,9 +2522,9 @@ CODE_049805:
     STA.W $762F,Y                 ;$049813 |
     LDA.L UNREACH_C4E829,X        ;$049816 |
     STA.W $74BD,Y                 ;$04981A |
-    LDA.L UNREACH_C4E875,X        ;$04981D |
+    LDA.L DATA8_C4E875,X          ;$04981D |
     STA.W Obj_YSpeed,Y            ;$049821 |
-    LDA.L UNREACH_C4E84F,X        ;$049824 |
+    LDA.L DATA8_C4E84F,X          ;$049824 |
     JSL.L CODE_FL_03ACCC          ;$049828 |
     LDA.W #$0008                  ;$04982C |
     STA.W Obj_VAR2,Y              ;$04982F |
@@ -2559,7 +2559,7 @@ CODE_JP_049862:
     STA.W $762B,Y                 ;$049870 |
     LDA.W #$0010                  ;$049873 |
     STA.W $762F,Y                 ;$049876 |
-    LDA.L UNREACH_C4E89B,X        ;$049879 |
+    LDA.L DATA8_C4E89B,X          ;$049879 |
     STA.W $74BD,Y                 ;$04987D |
     LDA.L DATA8_C4E8E7,X          ;$049880 |
     STA.W Obj_YSpeed,Y            ;$049884 |
@@ -2936,7 +2936,7 @@ CODE_049BDD:
     JMP.W CODE_JP_049C34          ;$049BDD |
 
 CODE_JP_049BE0:
-    LDA.W Lives,Y                 ;$049BE0 |
+    LDA.W Current_Lives,Y         ;$049BE0 |
     BEQ CODE_049C1C               ;$049BE3 |
     LDA.W #$00D7                  ;$049BE5 |
     JSL.L PlaySFX                 ;$049BE8 |
@@ -3831,7 +3831,7 @@ CODE_04A574:
     LDA.W #$A5A0                  ;$04A588 |
     STA.W Obj_TickCallbackAddr,Y  ;$04A58B |
     LDA.W #$0000                  ;$04A58E |
-    STA.B IdentifySNES            ;$04A591 |
+    STA.B WorkRAM_Start           ;$04A591 |
     LDA.W #$0000                  ;$04A593 |
     LDX.W #$0000                  ;$04A596 |
     LDY.W #$0000                  ;$04A599 |
@@ -4405,7 +4405,7 @@ CODE_04ABA3:
     RTL                           ;$04ABA9 |
 
 CODE_04ABAA:
-    LDA.W $7360                   ;$04ABAA |
+    LDA.W Screen_EntityPosY       ;$04ABAA |
     SEC                           ;$04ABAD |
     SBC.W Obj_YPosition,Y         ;$04ABAE |
     STA.W $76AF,Y                 ;$04ABB1 |
@@ -6663,7 +6663,7 @@ CODE_04C433:
 CODE_04C436:
     JML.L CODE_JL_0490FD          ;$04C436 |
     LDA.W #$0000                  ;$04C43A |
-    STA.B IdentifySNES            ;$04C43D |
+    STA.B WorkRAM_Start           ;$04C43D |
     LDA.W #$0008                  ;$04C43F |
     LDX.W #$0000                  ;$04C442 |
     LDY.W #$0006                  ;$04C445 |
@@ -7103,7 +7103,7 @@ CODE_04C8DA:
 
 CODE_04C8EA:
     LDA.W #$0000                  ;$04C8EA |
-    STA.B IdentifySNES            ;$04C8ED |
+    STA.B WorkRAM_Start           ;$04C8ED |
     LDA.W #$0000                  ;$04C8EF |
     LDX.W #$0000                  ;$04C8F2 |
     LDY.W #$0008                  ;$04C8F5 |
@@ -7411,7 +7411,7 @@ CODE_04CBF8:
     RTL                           ;$04CBFE |
 
 CODE_04CBFF:
-    LDA.W $7360                   ;$04CBFF |
+    LDA.W Screen_EntityPosY       ;$04CBFF |
     SEC                           ;$04CC02 |
     SBC.W Obj_YPosition,Y         ;$04CC03 |
     STA.W $76AF,Y                 ;$04CC06 |
@@ -7498,7 +7498,7 @@ CODE_JP_04CCCA:
     LDX.W #$0030                  ;$04CCCA |
     JSL.L CODE_FL_038DBA          ;$04CCCD |
     LDA.W #$0000                  ;$04CCD1 |
-    STA.B IdentifySNES            ;$04CCD4 |
+    STA.B WorkRAM_Start           ;$04CCD4 |
     LDA.W #$0000                  ;$04CCD6 |
     LDX.W #$0000                  ;$04CCD9 |
     LDY.W #$0008                  ;$04CCDC |
@@ -9825,7 +9825,7 @@ CODE_FL_04E589:
     LDA.W $36F6,Y                 ;$04E5A4 |
 
 CODE_04E5A7:
-    STA.B IdentifySNES            ;$04E5A7 |
+    STA.B WorkRAM_Start           ;$04E5A7 |
     LDA.W $368E,Y                 ;$04E5A9 |
     AND.W ButtonMap_P2Attack,Y    ;$04E5AC |
     SEC                           ;$04E5AF |
@@ -9833,7 +9833,7 @@ CODE_04E5A7:
     CLC                           ;$04E5B2 |
 
 CODE_04E5B3:
-    LDA.B IdentifySNES            ;$04E5B3 |
+    LDA.B WorkRAM_Start           ;$04E5B3 |
     BCS CODE_04E5BB               ;$04E5B5 |
     CLC                           ;$04E5B7 |
     ADC.W #$0008                  ;$04E5B8 |
@@ -10506,7 +10506,7 @@ CODE_04ED37:
     JSL.L AS_BeginAltInterpreter  ;$04ED5E |
     BCS CODE_04ED73               ;$04ED62 |
     LDX.W $7519,Y                 ;$04ED64 |
-    LDA.W Obj_Table623C,X         ;$04ED67 |
+    LDA.W Obj_Category,X          ;$04ED67 |
     BMI CODE_04ED73               ;$04ED6A |
     JSL.L CODE_FL_03BA8D          ;$04ED6C |
     JMP.W CODE_JL_04830C          ;$04ED70 |
@@ -10546,7 +10546,7 @@ CODE_JP_04ED97:
     JSL.L AS_BeginAltInterpreter  ;$04EDBE |
     BCS CODE_04EDDD               ;$04EDC2 |
     LDX.W $7519,Y                 ;$04EDC4 |
-    LDA.W Obj_Table623C,X         ;$04EDC7 |
+    LDA.W Obj_Category,X          ;$04EDC7 |
     BMI CODE_04EDD3               ;$04EDCA |
     JSL.L CODE_FL_03BA5E          ;$04EDCC |
     JMP.W CODE_JL_04830C          ;$04EDD0 |
@@ -10808,7 +10808,7 @@ CODE_04F0B5:
     LDA.W AbilityTable,Y          ;$04F0B9 |
     ASL A                         ;$04F0BC |
     TAX                           ;$04F0BD |
-    LDA.L UNREACH_C4E19E,X        ;$04F0BE |
+    LDA.L DATA16_C4E19E,X         ;$04F0BE |
     JSL.L CODE_FL_03AD56          ;$04F0C2 |
     JML.L CODE_JL_049098          ;$04F0C6 |
 

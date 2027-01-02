@@ -16,24 +16,20 @@
     db $C9,$3A,$00,$F0,$07,$C9,$26,$00;$068060 |
     db $F0,$02,$38,$6B            ;$068068 |
 
-UNREACH_06806C:
-    db $18,$6B                    ;$06806C |
-    db $6B,$B6,$C1,$B6            ;$06806E |
-    db $61,$B6                    ;$068072 |
+DATA8_06806C:
+    db $18,$6B,$6B,$B6,$C1,$B6,$61,$B6;$06806C |
 
-UNREACH_068074:
-    db $B7,$B6                    ;$068074 |
-    db $2B,$B6                    ;$068076 |
+DATA8_068074:
+    db $B7,$B6,$2B,$B6            ;$068074 |
 
 DATA8_068078:
     db $81,$B6,$1F,$B6,$75,$B6    ;$068078 |
 
-DATA8_06807E:
+AS_Init_KirbyProj:
     db $15,$84,$AB,$16,$EC,$A6,$C0,$06;$06807E |
     db $81,$06,$21,$03,$0F,$3D,$12,$81;$068086 |
     db $2A,$AD,$06,$88,$3B,$8A,$B1,$8B;$06808E |
-    db $95,$93,$14,$81,$06,$94    ;$068096 |
-    db $51,$94                    ;$06809C |
+    db $95,$93,$14,$81,$06,$94,$51,$94;$068096 |
     db $8C,$96,$EC,$A1,$F3,$A1,$A4,$A2;$06809E |
     db $3B,$8C,$31,$86,$80,$86,$D8,$86;$0680A6 |
     db $2F,$85,$57,$92,$35,$99,$43,$93;$0680AE |
@@ -42,22 +38,24 @@ DATA8_06807E:
     db $D3,$8C,$55,$8D,$0C,$9B,$28,$8F;$0680C6 |
     db $BA,$8F,$25,$97,$7F,$90,$2B,$91;$0680CE |
     db $EC,$91,$2A,$A4,$E1,$9C,$64,$A3;$0680D6 |
-    db $D3,$AA                    ;$0680DE |
-    db $3C,$AC                    ;$0680E0 |
-    db $AF,$9D,$BA,$9D,$DF,$83,$EA,$83;$0680E2 |
-    db $77,$83,$6C,$9E,$F0,$9F,$69,$A0;$0680EA |
-    db $CC,$A0,$4D,$A1,$A0,$A3,$07,$AB;$0680F2 |
-    db $D7,$8E,$1D,$9C,$C1,$B1,$94,$B2;$0680FA |
-    db $24,$B3,$DF,$B3            ;$068102 |
+    db $D3,$AA,$3C,$AC,$AF,$9D,$BA,$9D;$0680DE |
+    db $DF,$83,$EA,$83,$77,$83,$6C,$9E;$0680E6 |
+    db $F0,$9F,$69,$A0,$CC,$A0,$4D,$A1;$0680EE |
+    db $A0,$A3,$07,$AB,$D7,$8E,$1D,$9C;$0680F6 |
+    db $C1,$B1,$94,$B2,$24,$B3,$DF,$B3;$0680FE |
     JSL.L CODE_FL_058725          ;$068106 |
     RTL                           ;$06810A |
-    db $A9,$C9,$AF,$99,$3C,$63,$6B;$06810B |
+
+    LDA.W #$AFC9                  ;$06810B |
+    STA.W Obj_TickCallbackAddr,Y  ;$06810E |
+    RTL                           ;$068111 |
+
     db $00,$6B,$03,$2B,$82,$06,$14,$F0;$068112 |
     db $5B,$C5,$33,$A0,$00,$C0,$2F,$81;$06811A |
     db $06,$C0,$40,$81,$06,$0F,$03,$66;$068122 |
     db $81,$AD,$81,$EC,$81        ;$06812A |
     LDX.W Obj_VAR2,Y              ;$06812F |
-    LDA.L UNREACH_068074,X        ;$068132 |
+    LDA.L DATA8_068074,X          ;$068132 |
     STA.W Obj_DrawCallback,Y      ;$068136 |
     LDA.W #$0010                  ;$068139 |
     STA.W Obj_VAR5,Y              ;$06813C |
@@ -148,11 +146,11 @@ CODE_068282:
 
 CODE_068289:
     JSL.L CODE_FL_05E5D2          ;$068289 |
-    LDA.W #$A6FB                  ;$06828D |
+    LDA.W #CODE_FL_00A6FB                  ;$06828D |
     STA.W Obj_TickLoopCallback,Y  ;$068290 |
     LDA.W #$5BF0                  ;$068293 |
     LDX.W #$00C5                  ;$068296 |
-    JSL.L CODE_FL_00E1CC          ;$068299 |
+    JSL.L SetObjSpriteMap          ;$068299 |
     LDA.W #$009F                  ;$06829D |
     STA.W Obj_ZLayer,Y            ;$0682A0 |
     LDA.W #$834E                  ;$0682A3 |
@@ -399,7 +397,8 @@ CODE_068608:
     JSL.L CODE_FL_00A6F7          ;$06861C |
     JSL.L CODE_FL_06AF85          ;$068620 |
     BCC CODE_068629               ;$068624 |
-    db $4C,$2A,$86                ;$068626 |
+    JMP.W CODE_JP_06862A          ;$068626 |
+
 
 CODE_068629:
     RTL                           ;$068629 |
@@ -473,21 +472,28 @@ CODE_068769:
     BNE CODE_0687C3               ;$06877A |
     LDA.W Obj_VAR0,Y              ;$06877C |
     LSR A                         ;$06877F |
-    BCS UNREACH_0687F0            ;$068780 |
+    BCS CODE_0687F0               ;$068780 |
     LDA.W #$2730                  ;$068782 |
     JSL.L CODE_FL_058738          ;$068785 |
     LDY.B $39                     ;$068789 |
     JSL.L CODE_FL_059483          ;$06878B |
     BRA CODE_0687C3               ;$06878F |
-    db $B9,$D1,$76,$D0,$2D,$B9,$56,$6D;$068791 |
-    db $4A,$B0,$54,$A9,$38,$27,$22,$38;$068799 |
-    db $87,$05,$A4,$39,$22,$83,$94,$05;$0687A1 |
-    db $80,$18                    ;$0687A9 |
+    LDA.W $76D1,Y                 ;$068791 |
+    BNE CODE_0687C3               ;$068794 |
+    LDA.W Obj_VAR0,Y              ;$068796 |
+    LSR A                         ;$068799 |
+    BCS CODE_0687F0               ;$06879A |
+    LDA.W #$2738                  ;$06879C |
+    JSL.L CODE_FL_058738          ;$06879F |
+    LDY.B $39                     ;$0687A3 |
+    JSL.L CODE_FL_059483          ;$0687A5 |
+    BRA CODE_0687C3               ;$0687A9 |
+
     LDA.W $76D1,Y                 ;$0687AB |
     BNE CODE_0687C3               ;$0687AE |
     LDA.W Obj_VAR0,Y              ;$0687B0 |
     LSR A                         ;$0687B3 |
-    BCS UNREACH_0687F0            ;$0687B4 |
+    BCS CODE_0687F0               ;$0687B4 |
     LDA.W #$2734                  ;$0687B6 |
     JSL.L CODE_FL_058738          ;$0687B9 |
     LDY.B $39                     ;$0687BD |
@@ -515,8 +521,11 @@ CODE_0687EB:
     TYX                           ;$0687EB |
     JML.L DestroyObject_L         ;$0687EC |
 
-UNREACH_0687F0:
-    db $A9,$C9,$AF,$99,$3C,$63,$6B;$0687F0 |
+CODE_0687F0:
+    LDA.W #$AFC9                  ;$0687F0 |
+    STA.W Obj_TickCallbackAddr,Y  ;$0687F3 |
+    RTL                           ;$0687F6 |
+
     db $03,$40,$89,$06,$C0,$AD,$88,$06;$0687F7 |
     db $26,$00,$00,$27,$00,$00,$01,$C0;$0687FF |
     db $E7,$AD,$06,$11,$F7,$87,$03,$BC;$068807 |
@@ -527,21 +536,19 @@ UNREACH_0687F0:
     db $88,$44,$06,$44,$09,$44,$07,$44;$06882F |
     db $08,$0E,$30,$88,$14,$EA,$9A,$C5;$068837 |
     db $33,$A0,$00,$03,$BC,$88,$06,$C0;$06883F |
-    db $EF,$AD,$06,$11,$58,$88    ;$068847 |
-    db $48,$06,$48,$08,$48,$07,$48,$09;$06884D |
-    db $0E,$4D,$88                ;$068855 |
-    db $48,$06,$48,$09,$48,$07,$48,$08;$068858 |
-    db $0E                        ;$068860 |
-    db $58,$88                    ;$068861 |
+    db $EF,$AD,$06,$11,$58,$88,$48,$06;$068847 |
+    db $48,$08,$48,$07,$48,$09,$0E,$4D;$06884F |
+    db $88,$48,$06,$48,$09,$48,$07,$48;$068857 |
+    db $08,$0E,$58,$88            ;$06885F |
     LDA.W #$0000                  ;$068863 |
     STA.W Obj_VAR6,Y              ;$068866 |
     LDA.W #$0004                  ;$068869 |
     LDX.W #$0000                  ;$06886C |
     JSR.W CODE_FN_06AE6E          ;$06886F |
     LDX.W $76D1,Y                 ;$068872 |
-    LDA.L DATA8_0688B4,X          ;$068875 |
+    LDA.L DATA16_0688B4,X         ;$068875 |
     STA.W Obj_VAR5,Y              ;$068879 |
-    LDA.L DATA8_0688B8,X          ;$06887C |
+    LDA.L DATA16_0688B8,X         ;$06887C |
     JSR.W CODE_FN_06AF04          ;$068880 |
     LDA.W $76E1,Y                 ;$068883 |
     BNE CODE_0688AC               ;$068886 |
@@ -564,11 +571,11 @@ CODE_0688AC:
     STA.W Obj_VAR2,Y              ;$0688B0 |
     RTL                           ;$0688B3 |
 
-DATA8_0688B4:
-    db $40,$00,$40,$00            ;$0688B4 |
+DATA16_0688B4:
+    dw $0040,$0040                ;$0688B4 |
 
-DATA8_0688B8:
-    db $00,$04,$00,$06            ;$0688B8 |
+DATA16_0688B8:
+    dw $0400,$0600                ;$0688B8 |
     LDA.W Obj_VAR0,Y              ;$0688BC |
     LSR A                         ;$0688BF |
     BCC CODE_0688C5               ;$0688C0 |
@@ -590,7 +597,8 @@ CODE_0688DA:
     JSL.L CODE_FL_059483          ;$0688DC |
     LDA.W Obj_XSpeed,Y            ;$0688E0 |
     BNE CODE_0688E8               ;$0688E3 |
-    db $4C,$25,$8A                ;$0688E5 |
+    JMP.W CODE_JP_068A25          ;$0688E5 |
+
 
 CODE_0688E8:
     JSL.L CODE_FL_00A817          ;$0688E8 |
@@ -629,18 +637,20 @@ CODE_068929:
 CODE_06892D:
     JSL.L CODE_FL_06B171          ;$06892D |
     BNE CODE_068936               ;$068931 |
-    db $4C,$F8,$89                ;$068933 |
+    JMP.W CODE_JP_0689F8          ;$068933 |
+
 
 CODE_068936:
     TYX                           ;$068936 |
     DEC.W Obj_VAR5,X              ;$068937 |
     BNE CODE_06893F               ;$06893A |
-    db $4C,$F8,$89                ;$06893C |
+    JMP.W CODE_JP_0689F8          ;$06893C |
+
 
 CODE_06893F:
     RTL                           ;$06893F |
     LDX.W Obj_VAR2,Y              ;$068940 |
-    LDA.W Obj_Table623C,X         ;$068943 |
+    LDA.W Obj_Category,X          ;$068943 |
     BPL CODE_06894B               ;$068946 |
     JMP.W CODE_JP_0689B9          ;$068948 |
 
@@ -654,13 +664,14 @@ CODE_068953:
     LSR A                         ;$068956 |
     BCS CODE_068979               ;$068957 |
     LDA.W $76D1,Y                 ;$068959 |
-    BNE UNREACH_068967            ;$06895C |
+    BNE CODE_068967               ;$06895C |
     LDA.W #$26E8                  ;$06895E |
     JSL.L CODE_FL_058738          ;$068961 |
     BRA CODE_06896E               ;$068965 |
 
-UNREACH_068967:
-    db $A9,$F0,$26,$22,$38,$87,$05;$068967 |
+CODE_068967:
+    LDA.W #$26F0                  ;$068967 |
+    JSL.L CODE_FL_058738          ;$06896A |
 
 CODE_06896E:
     LDY.B $39                     ;$06896E |
@@ -679,13 +690,13 @@ CODE_068985:
     SEC                           ;$068985 |
     SBC.W #$0100                  ;$068986 |
     BPL CODE_06898E               ;$068989 |
-    db $A9,$00,$00                ;$06898B |
+    LDA.W #$0000                  ;$06898B |
 
 CODE_06898E:
-    STA.B IdentifySNES            ;$06898E |
+    STA.B WorkRAM_Start           ;$06898E |
     LDA.W Obj_XSpeed,X            ;$068990 |
     PHP                           ;$068993 |
-    LDA.B IdentifySNES            ;$068994 |
+    LDA.B WorkRAM_Start           ;$068994 |
     PLP                           ;$068996 |
     BPL CODE_06899D               ;$068997 |
     EOR.W #$FFFF                  ;$068999 |
@@ -736,9 +747,15 @@ CODE_0689EA:
     LDA.W #$0010                  ;$0689F1 |
     STA.W Obj_YAcceleration,Y     ;$0689F4 |
     RTL                           ;$0689F7 |
-    db $B9,$92,$68,$8D,$0C,$60,$B9,$0C;$0689F8 |
-    db $69,$8D,$0E,$60,$A9,$00,$00,$A2;$068A00 |
-    db $43,$00,$22,$EB,$9A,$00    ;$068A08 |
+
+CODE_JP_0689F8:
+    LDA.W Obj_XPositionMirror,Y   ;$0689F8 |
+    STA.W ObjXPos_Temp            ;$0689FB |
+    LDA.W Obj_YPositionMirror,Y   ;$0689FE |
+    STA.W ObjYPos_Temp            ;$068A01 |
+    LDA.W #$0000                  ;$068A04 |
+    LDX.W #$0043                  ;$068A07 |
+    JSL.L CODE_FL_009AEB          ;$068A0A |
 
 CODE_JP_068A0E:
     LDA.W #$FFFF                  ;$068A0E |
@@ -746,6 +763,7 @@ CODE_JP_068A0E:
     LDA.W #$AFC9                  ;$068A14 |
     STA.W Obj_TickCallbackAddr,Y  ;$068A17 |
     RTL                           ;$068A1A |
+
 
 CODE_JP_068A1B:
     LDA.W #$0000                  ;$068A1B |
@@ -763,29 +781,29 @@ CODE_JP_068A2E:
     LDA.W #$AFCF                  ;$068A34 |
     STA.W Obj_TickCallbackAddr,Y  ;$068A37 |
     RTL                           ;$068A3A |
-    db $15,$78,$AB,$14,$EA,$9A,$C5,$33;$068A3B |
-    db $A0,$00,$03,$F8,$8A,$06,$C0,$A4;$068A43 |
-    db $8A,$06,$E0,$4A,$C0,$EF,$AD,$06;$068A4B |
-    db $11,$65,$8A,$42,$06,$42,$08,$41;$068A53 |
-    db $19,$42,$07,$42,$09,$41,$19,$0E;$068A5B |
-    db $56,$8A,$42,$06,$42,$09,$41,$19;$068A63 |
-    db $42,$07,$42,$08,$41,$19,$0E,$65;$068A6B |
-    db $8A                        ;$068A73 |
-    db $14,$EA,$9A,$C5,$33,$A0,$00,$03;$068A74 |
-    db $F8,$8A,$06,$C0,$EF,$AD,$06,$11;$068A7C |
-    db $95,$8A,$44,$06,$44,$08,$42,$19;$068A84 |
-    db $44,$07,$44,$09,$42,$19,$0E,$86;$068A8C |
-    db $8A,$44,$06,$44,$09,$42,$19,$44;$068A94 |
-    db $07,$44,$08,$42,$19,$0E,$95,$8A;$068A9C |
+    dw $7815,$14AB,$9AEA,$33C5    ;$068A3B |
+    dw $00A0,$F803,$068A,$A4C0    ;$068A43 |
+    dw $068A,$4AE0,$EFC0,$06AD    ;$068A4B |
+    dw $6511,$428A,$4206,$4108    ;$068A53 |
+    dw $4219,$4207,$4109,$0E19    ;$068A5B |
+    dw $8A56,$0642,$0942,$1941    ;$068A63 |
+    dw $0742,$0842,$1941,$650E    ;$068A6B |
+    dw $148A,$9AEA,$33C5,$00A0    ;$068A73 |
+    dw $F803,$068A,$EFC0,$06AD    ;$068A7B |
+    dw $9511,$448A,$4406,$4208    ;$068A83 |
+    dw $4419,$4407,$4209,$0E19    ;$068A8B |
+    dw $8A86,$0644,$0944,$1942    ;$068A93 |
+    dw $0744,$0844,$1942,$950E    ;$068A9B |
+    db $8A                        ;$068AA3 |
     LDA.W #$0000                  ;$068AA4 |
     STA.W Obj_VAR6,Y              ;$068AA7 |
     LDA.W #$0004                  ;$068AAA |
     LDX.W #$0000                  ;$068AAD |
     JSR.W CODE_FN_06AE6E          ;$068AB0 |
     LDX.W $76D1,Y                 ;$068AB3 |
-    LDA.L DATA8_068AF0,X          ;$068AB6 |
+    LDA.L DATA16_068AF0,X         ;$068AB6 |
     STA.W Obj_VAR5,Y              ;$068ABA |
-    LDA.L DATA8_068AF4,X          ;$068ABD |
+    LDA.L DATA16_068AF4,X         ;$068ABD |
     JSR.W CODE_FN_06AF04          ;$068AC1 |
     LDA.W #$0000                  ;$068AC4 |
     STA.W $76D1                   ;$068AC7 |
@@ -803,15 +821,16 @@ CODE_JP_068A2E:
     STZ.W $76D5                   ;$068AEC |
     RTL                           ;$068AEF |
 
-DATA8_068AF0:
-    db $40,$00,$40,$00            ;$068AF0 |
+DATA16_068AF0:
+    dw $0040,$0040                ;$068AF0 |
 
-DATA8_068AF4:
-    db $00,$04,$00,$06            ;$068AF4 |
+DATA16_068AF4:
+    dw $0400,$0600                ;$068AF4 |
     LDA.W Obj_VAR0,Y              ;$068AF8 |
     LSR A                         ;$068AFB |
     BCC CODE_068B01               ;$068AFC |
-    db $4C,$2E,$8A                ;$068AFE |
+    JMP.W CODE_JP_068A2E          ;$068AFE |
+
 
 CODE_068B01:
     LDA.W $76D1,Y                 ;$068B01 |
@@ -846,36 +865,66 @@ CODE_068B30:
 CODE_068B46:
     LDA.W Obj_VAR6,Y              ;$068B46 |
     CMP.W #$0002                  ;$068B49 |
-    BEQ UNREACH_068B6A            ;$068B4C |
+    BEQ CODE_068B6A               ;$068B4C |
     JSL.L CODE_FL_00E7E6          ;$068B4E |
     BCC CODE_068B57               ;$068B52 |
-    db $4C,$0E,$8A                ;$068B54 |
+    JMP.W CODE_JP_068A0E          ;$068B54 |
+
 
 CODE_068B57:
     JSL.L CODE_FL_06B171          ;$068B57 |
-    BNE UNREACH_068B7D            ;$068B5B |
+    BNE CODE_068B7D               ;$068B5B |
     TYX                           ;$068B5D |
     DEC.W Obj_VAR5,X              ;$068B5E |
     BNE CODE_068B66               ;$068B61 |
-    db $4C,$0E,$8A                ;$068B63 |
+    JMP.W CODE_JP_068A0E          ;$068B63 |
+
 
 CODE_068B66:
     JSR.W CODE_FN_06B029          ;$068B66 |
     RTL                           ;$068B69 |
 
-UNREACH_068B6A:
-    db $22,$71,$B1,$06,$D0,$03,$4C,$F8;$068B6A |
-    db $89,$BB,$DE,$B8,$6F,$D0,$03,$4C;$068B72 |
-    db $F8,$89,$6B                ;$068B7A |
+CODE_068B6A:
+    JSL.L CODE_FL_06B171          ;$068B6A |
+    BNE CODE_068B73               ;$068B6E |
+    JMP.W CODE_JP_0689F8          ;$068B70 |
 
-UNREACH_068B7D:
-    db $A0,$06,$00,$A9,$74,$8A,$A6,$39;$068B7D |
-    db $22,$64,$8F,$00,$A4,$39,$A9,$3C;$068B85 |
-    db $00,$99,$B8,$6F,$A9,$02,$00,$99;$068B8D |
-    db $32,$70,$A9,$F0,$FF,$BE,$6E,$6B;$068B95 |
-    db $10,$04,$49,$FF,$FF,$1A,$99,$62;$068B9D |
-    db $6C,$BB,$9E,$E8,$6B,$A9,$10,$00;$068BA5 |
-    db $99,$DC,$6C,$6B            ;$068BAD |
+
+CODE_068B73:
+    TYX                           ;$068B73 |
+    DEC.W Obj_VAR5,X              ;$068B74 |
+    BNE CODE_068B7C               ;$068B77 |
+    JMP.W CODE_JP_0689F8          ;$068B79 |
+
+
+CODE_068B7C:
+    RTL                           ;$068B7C |
+
+
+CODE_068B7D:
+    LDY.W #$0006                  ;$068B7D |
+    LDA.W #$8A74                  ;$068B80 |
+    LDX.B $39                     ;$068B83 |
+    JSL.L CODE_FL_008F64          ;$068B85 |
+    LDY.B $39                     ;$068B89 |
+    LDA.W #$003C                  ;$068B8B |
+    STA.W Obj_VAR5,Y              ;$068B8E |
+    LDA.W #$0002                  ;$068B91 |
+    STA.W Obj_VAR6,Y              ;$068B94 |
+    LDA.W #$FFF0                  ;$068B97 |
+    LDX.W Obj_XSpeed,Y            ;$068B9A |
+    BPL CODE_068BA3               ;$068B9D |
+    EOR.W #$FFFF                  ;$068B9F |
+    INC A                         ;$068BA2 |
+
+CODE_068BA3:
+    STA.W Obj_XAcceleration,Y     ;$068BA3 |
+    TYX                           ;$068BA6 |
+    STZ.W Obj_YSpeed,X            ;$068BA7 |
+    LDA.W #$0010                  ;$068BAA |
+    STA.W Obj_YAcceleration,Y     ;$068BAD |
+    RTL                           ;$068BB0 |
+
     db $14,$EA,$9A,$C5,$33,$A0,$00,$26;$068BB1 |
     db $00,$00,$27,$00,$00,$03,$29,$8C;$068BB9 |
     db $06,$C0,$13,$8C,$06,$C0,$E2,$AD;$068BC1 |
@@ -916,7 +965,7 @@ CODE_068C3A:
     db $41,$26,$41,$28,$41,$2A,$41,$2C;$068C5B |
     db $41,$2E,$41,$30,$0E,$4F,$8C;$068C63 |
     LDX.W Obj_VAR2,Y              ;$068C6A |
-    LDA.L UNREACH_068074,X        ;$068C6D |
+    LDA.L DATA8_068074,X          ;$068C6D |
     STA.W Obj_DrawCallback,Y      ;$068C71 |
     LDA.W #$0040                  ;$068C74 |
     STA.W Obj_VAR5,Y              ;$068C77 |
@@ -960,7 +1009,7 @@ CODE_068CCC:
     db $5D,$C5,$33,$A0,$00,$C0,$EA,$8C;$068CDB |
     db $06,$80,$00,$07,$40,$00,$01;$068CE3 |
     LDX.W Obj_VAR2,Y              ;$068CEA |
-    LDA.L UNREACH_068074,X        ;$068CED |
+    LDA.L DATA8_068074,X          ;$068CED |
     STA.W Obj_DrawCallback,Y      ;$068CF1 |
     LDA.W #$0014                  ;$068CF4 |
     STA.W Obj_VAR5,Y              ;$068CF7 |
@@ -1005,7 +1054,7 @@ CODE_068D4E:
     db $33,$A0,$00,$C0,$6A,$8D,$06,$80;$068D5D |
     db $00,$0E,$40,$00,$01        ;$068D65 |
     LDX.W Obj_VAR2,Y              ;$068D6A |
-    LDA.L UNREACH_068074,X        ;$068D6D |
+    LDA.L DATA8_068074,X          ;$068D6D |
     STA.W Obj_DrawCallback,Y      ;$068D71 |
     LDA.W #$0006                  ;$068D74 |
     STA.W Obj_VAR5,Y              ;$068D77 |
@@ -1048,7 +1097,7 @@ CODE_068DC8:
     db $14,$2C,$5D,$C5,$03,$11,$8E,$06;$068DCF |
     db $C0,$DE,$8D,$06,$47,$02,$00;$068DD7 |
     LDX.W Obj_VAR2,Y              ;$068DDE |
-    LDA.L UNREACH_068074,X        ;$068DE1 |
+    LDA.L DATA8_068074,X          ;$068DE1 |
     STA.W Obj_DrawCallback,Y      ;$068DE5 |
     LDA.W #$0B00                  ;$068DE8 |
     JSR.W CODE_FN_06AF04          ;$068DEB |
@@ -1095,7 +1144,7 @@ CODE_068E48:
     db $7E,$8E,$06,$C0,$67,$8E,$06,$80;$068E57 |
     db $00,$14,$A0,$C0,$FD,$40,$00,$01;$068E5F |
     LDX.W Obj_VAR2,Y              ;$068E67 |
-    LDA.L UNREACH_068074,X        ;$068E6A |
+    LDA.L DATA8_068074,X          ;$068E6A |
     STA.W Obj_DrawCallback,Y      ;$068E6E |
     LDA.W #$0008                  ;$068E71 |
     STA.W Obj_VAR5,Y              ;$068E74 |
@@ -1147,7 +1196,7 @@ CODE_068ED0:
     db $00,$0A,$A0,$E0,$FE,$40,$00,$02;$068EE7 |
     db $08,$00                    ;$068EEF |
     LDX.W Obj_VAR2,Y              ;$068EF1 |
-    LDA.L UNREACH_068074,X        ;$068EF4 |
+    LDA.L DATA8_068074,X          ;$068EF4 |
     STA.W Obj_DrawCallback,Y      ;$068EF8 |
     LDA.W #$0014                  ;$068EFB |
     JSR.W CODE_FN_06AE5D          ;$068EFE |
@@ -1172,7 +1221,7 @@ CODE_068ED0:
     db $06,$01,$00,$0E,$39,$8F,$03,$72;$068F48 |
     db $8F,$06,$80,$00,$0A,$44,$00,$00;$068F50 |
     LDX.W Obj_VAR2,Y              ;$068F58 |
-    LDA.L UNREACH_068074,X        ;$068F5B |
+    LDA.L DATA8_068074,X          ;$068F5B |
     STA.W Obj_DrawCallback,Y      ;$068F5F |
     LDA.W #$0000                  ;$068F62 |
     STA.W Obj_VAR6,Y              ;$068F65 |
@@ -1220,7 +1269,7 @@ CODE_068FAD:
     db $E5,$8F,$03,$56,$90,$06,$80,$00;$068FEA |
     db $04,$44,$00,$00            ;$068FF2 |
     LDX.W Obj_VAR2,Y              ;$068FF6 |
-    LDA.L UNREACH_068074,X        ;$068FF9 |
+    LDA.L DATA8_068074,X          ;$068FF9 |
     STA.W Obj_DrawCallback,Y      ;$068FFD |
     LDA.W #$0000                  ;$069000 |
     STA.W Obj_VAR6,Y              ;$069003 |
@@ -1275,26 +1324,24 @@ CODE_069078:
     RTL                           ;$06907E |
     db $E0,$AE,$03,$D4,$90,$06,$C0,$9B;$06907F |
     db $8F,$06,$33,$A0,$00,$C0,$B7,$90;$069087 |
-    db $06,$21,$06,$0F,$03,$9A    ;$06908F |
-    db $90                        ;$069095 |
-    db $A3,$90,$AF,$90,$41,$0A,$19,$06;$069096 |
-    db $01,$00,$0E,$90,$90,$80,$00,$06;$06909E |
-    db $42,$06,$19,$06,$02,$00,$0E,$90;$0690A6 |
-    db $90,$80,$00,$06,$40,$08,$02,$20;$0690AE |
-    db $00                        ;$0690B6 |
+    db $06,$21,$06,$0F,$03,$9A,$90,$A3;$06908F |
+    db $90,$AF,$90,$41,$0A,$19,$06,$01;$069097 |
+    db $00,$0E,$90,$90,$80,$00,$06,$42;$06909F |
+    db $06,$19,$06,$02,$00,$0E,$90,$90;$0690A7 |
+    db $80,$00,$06,$40,$08,$02,$20,$00;$0690AF |
     LDX.W Obj_VAR2,Y              ;$0690B7 |
-    LDA.L UNREACH_068074,X        ;$0690BA |
+    LDA.L DATA8_068074,X          ;$0690BA |
     STA.W Obj_DrawCallback,Y      ;$0690BE |
     LDA.W #$0002                  ;$0690C1 |
     STA.W Obj_VAR5,Y              ;$0690C4 |
-    LDA.W IdentifySNES            ;$0690C7 |
+    LDA.W WorkRAM_Start           ;$0690C7 |
     STA.W Obj_VAR6,Y              ;$0690CA |
     LDA.W #$0010                  ;$0690CD |
     JSR.W CODE_FN_06AE5D          ;$0690D0 |
     RTL                           ;$0690D3 |
     LDA.W Obj_VAR0,Y              ;$0690D4 |
     LSR A                         ;$0690D7 |
-    BCS UNREACH_0690F7            ;$0690D8 |
+    BCS CODE_0690F7               ;$0690D8 |
     LDA.W #$278E                  ;$0690DA |
     JSL.L CODE_FL_058738          ;$0690DD |
     LDY.B $39                     ;$0690E1 |
@@ -1305,12 +1352,15 @@ CODE_069078:
     JSR.W CODE_FN_069118          ;$0690F3 |
     RTL                           ;$0690F6 |
 
-UNREACH_0690F7:
-    db $A9,$C9,$AF,$99,$3C,$63,$6B,$9A;$0690F7 |
-    db $90,$A3,$90,$AF,$90,$01,$00,$02;$0690FF |
-    db $00,$02,$00,$00,$00,$01,$00,$02;$069107 |
-    db $00,$20,$00,$00,$00,$00,$06,$00;$06910F |
-    db $06                        ;$069117 |
+CODE_0690F7:
+    LDA.W #$AFC9                  ;$0690F7 |
+    STA.W Obj_TickCallbackAddr,Y  ;$0690FA |
+    RTL                           ;$0690FD |
+
+    dw $909A,$90A3,$90AF,$0001    ;$0690FE |
+    dw $0002,$0002,$0000,$0001    ;$069106 |
+    dw $0002,$0020,$0000,$0600    ;$06910E |
+    dw $0600                      ;$069116 |
 
 CODE_FN_069118:
     LDA.W $3094                   ;$069118 |
@@ -1353,7 +1403,7 @@ CODE_06912A:
     RTL                           ;$0691A8 |
     LDA.W Obj_VAR0,Y              ;$0691A9 |
     LSR A                         ;$0691AC |
-    BCS UNREACH_0691D2            ;$0691AD |
+    BCS CODE_0691D2               ;$0691AD |
     LDA.W #$2792                  ;$0691AF |
     JSL.L CODE_FL_058738          ;$0691B2 |
     LDY.B $39                     ;$0691B6 |
@@ -1363,12 +1413,15 @@ CODE_06912A:
     JSL.L CODE_FL_00A899          ;$0691C4 |
     TYX                           ;$0691C8 |
     DEC.W Obj_VAR5,X              ;$0691C9 |
-    BEQ UNREACH_0691D2            ;$0691CC |
+    BEQ CODE_0691D2               ;$0691CC |
     JSR.W CODE_FN_0691D9          ;$0691CE |
     RTL                           ;$0691D1 |
 
-UNREACH_0691D2:
-    db $A9,$C9,$AF,$99,$3C,$63,$6B;$0691D2 |
+CODE_0691D2:
+    LDA.W #$AFC9                  ;$0691D2 |
+    STA.W Obj_TickCallbackAddr,Y  ;$0691D5 |
+    RTL                           ;$0691D8 |
+
 
 CODE_FN_0691D9:
     LDA.W $3094                   ;$0691D9 |
@@ -1405,7 +1458,7 @@ DATA8_069233:
     db $20,$00,$E0,$FF            ;$069233 |
     LDA.W Obj_VAR0,Y              ;$069237 |
     LSR A                         ;$06923A |
-    BCS UNREACH_0691D2            ;$06923B |
+    BCS CODE_0691D2               ;$06923B |
     LDA.W #$2792                  ;$06923D |
     JSL.L CODE_FL_058738          ;$069240 |
     LDY.B $39                     ;$069244 |
@@ -1423,16 +1476,21 @@ DATA8_069233:
     db $06,$00                    ;$069287 |
     LDA.W Obj_XSpeed,Y            ;$069289 |
     BPL CODE_069293               ;$06928C |
-    db $A9,$00,$01,$80,$03        ;$06928E |
+    LDA.W #$0100                  ;$06928E |
+    BRA CODE_069296               ;$069291 |
+
 
 CODE_069293:
     LDA.W #$FF00                  ;$069293 |
+
+CODE_069296:
     STA.W Obj_XSpeed,Y            ;$069296 |
     RTL                           ;$069299 |
+
     db $04,$4C,$08,$00,$03,$C9,$AF,$06;$06929A |
     db $01                        ;$0692A2 |
     LDX.W Obj_VAR2,Y              ;$0692A3 |
-    LDA.L UNREACH_068074,X        ;$0692A6 |
+    LDA.L DATA8_068074,X          ;$0692A6 |
     STA.W Obj_DrawCallback,Y      ;$0692AA |
     LDA.W #$0040                  ;$0692AD |
     STA.W Obj_VAR5,Y              ;$0692B0 |
@@ -1499,7 +1557,7 @@ DATA8_06933D:
     db $06,$C0,$5B,$93,$06,$40,$00,$80;$06934D |
     db $00,$08,$94,$00,$04,$00    ;$069355 |
     LDX.W Obj_VAR2,Y              ;$06935B |
-    LDA.L UNREACH_068074,X        ;$06935E |
+    LDA.L DATA8_068074,X          ;$06935E |
     STA.W Obj_DrawCallback,Y      ;$069362 |
     JSR.W CODE_FN_06AE27          ;$069365 |
     LDA.W #$EEF1                  ;$069368 |
@@ -1507,24 +1565,27 @@ DATA8_06933D:
     RTL                           ;$06936F |
     LDA.W Obj_VAR0,Y              ;$069370 |
     LSR A                         ;$069373 |
-    BCS UNREACH_06938E            ;$069374 |
+    BCS CODE_06938E               ;$069374 |
     LDA.W #$2748                  ;$069376 |
     JSL.L CODE_FL_058738          ;$069379 |
     LDY.B $39                     ;$06937D |
     JSL.L CODE_FL_059483          ;$06937F |
     JSL.L CODE_FL_00A79C          ;$069383 |
     JSL.L CODE_FL_06AF6E          ;$069387 |
-    BCS UNREACH_06938E            ;$06938B |
+    BCS CODE_06938E               ;$06938B |
     RTL                           ;$06938D |
 
-UNREACH_06938E:
-    db $A9,$C9,$AF,$99,$3C,$63,$6B;$06938E |
+CODE_06938E:
+    LDA.W #$AFC9                  ;$06938E |
+    STA.W Obj_TickCallbackAddr,Y  ;$069391 |
+    RTL                           ;$069394 |
+
     db $03,$C0,$93,$06,$14,$EA,$9A,$C5;$069395 |
     db $33,$A0,$00,$C0,$AF,$93,$06,$E0;$06939D |
     db $01,$80,$00,$08,$A0,$80,$FF,$40;$0693A5 |
     db $0A,$01                    ;$0693AD |
     LDX.W Obj_VAR2,Y              ;$0693AF |
-    LDA.L UNREACH_068074,X        ;$0693B2 |
+    LDA.L DATA8_068074,X          ;$0693B2 |
     STA.W Obj_DrawCallback,Y      ;$0693B6 |
     LDA.W #$0010                  ;$0693B9 |
     STA.W Obj_VAR5,Y              ;$0693BC |
@@ -1568,23 +1629,21 @@ CODE_0693FF:
     db $81,$94,$0E,$35,$94,$80,$00,$F3;$069436 |
     db $A0,$00,$02,$0A,$8A,$94,$A0,$50;$06943E |
     db $00,$03,$1B,$95,$06,$0A,$8A,$94;$069446 |
-    db $0E,$4B,$94                ;$06944E |
-    db $E0,$5B,$14,$5C,$5C,$C5,$33,$A0;$069451 |
-    db $00,$03,$6D,$95,$06,$C0,$DB,$94;$069459 |
-    db $06,$C0,$EF,$AD,$06,$11,$75,$94;$069461 |
-    db $80,$00,$0C,$A0,$D0,$FF,$0A,$81;$069469 |
-    db $94,$0E,$6F,$94,$80,$00,$F4,$A0;$069471 |
-    db $30,$00,$0A,$8A,$94,$0E,$7B,$94;$069479 |
-    db $41,$00,$41,$01,$41,$02,$41,$03;$069481 |
-    db $0C,$41,$04,$41,$05,$41,$06,$41;$069489 |
-    db $07,$0C,$14,$5C,$5C,$C5,$33,$A0;$069491 |
-    db $00,$03,$1B,$95,$06,$C0,$F8,$94;$069499 |
-    db $06,$C0,$EF,$AD,$06,$11,$B4;$0694A1 |
-    db $94                        ;$0694A8 |
-    db $42,$00,$42,$01,$42,$02,$42,$03;$0694A9 |
-    db $0E,$A9,$94                ;$0694B1 |
-    db $42,$04,$42,$05,$42,$06,$42,$07;$0694B4 |
-    db $0E,$B4,$94                ;$0694BC |
+    db $0E,$4B,$94,$E0,$5B,$14,$5C,$5C;$06944E |
+    db $C5,$33,$A0,$00,$03,$6D,$95,$06;$069456 |
+    db $C0,$DB,$94,$06,$C0,$EF,$AD,$06;$06945E |
+    db $11,$75,$94,$80,$00,$0C,$A0,$D0;$069466 |
+    db $FF,$0A,$81,$94,$0E,$6F,$94,$80;$06946E |
+    db $00,$F4,$A0,$30,$00,$0A,$8A,$94;$069476 |
+    db $0E,$7B,$94,$41,$00,$41,$01,$41;$06947E |
+    db $02,$41,$03,$0C,$41,$04,$41,$05;$069486 |
+    db $41,$06,$41,$07,$0C,$14,$5C,$5C;$06948E |
+    db $C5,$33,$A0,$00,$03,$1B,$95,$06;$069496 |
+    db $C0,$F8,$94,$06,$C0,$EF,$AD,$06;$06949E |
+    db $11,$B4,$94,$42,$00,$42,$01,$42;$0694A6 |
+    db $02,$42,$03,$0E,$A9,$94,$42,$04;$0694AE |
+    db $42,$05,$42,$06,$42,$07,$0E,$B4;$0694B6 |
+    db $94                        ;$0694BE |
     JSL.L CODE_FL_06B171          ;$0694BF |
     BNE CODE_0694C9               ;$0694C3 |
     LDA.W #$0000                  ;$0694C5 |
@@ -1598,8 +1657,10 @@ CODE_0694C9:
     LDA.W #$000F                  ;$0694D3 |
     JSR.W CODE_FN_06AE5D          ;$0694D6 |
     BRA CODE_0694E7               ;$0694D9 |
-    db $A9,$80,$00,$99,$B8,$6F,$A9,$0F;$0694DB |
-    db $00,$20,$5D,$AE            ;$0694E3 |
+    LDA.W #$0080                  ;$0694DB |
+    STA.W Obj_VAR5,Y              ;$0694DE |
+    LDA.W #$000F                  ;$0694E1 |
+    JSR.W CODE_FN_06AE5D          ;$0694E4 |
 
 CODE_0694E7:
     LDX.W Obj_VAR2,Y              ;$0694E7 |
@@ -1638,10 +1699,10 @@ CODE_06952B:
     JSL.L CODE_FL_059483          ;$069534 |
     LDA.W Obj_VAR1,Y              ;$069538 |
     AND.W #$8000                  ;$06953B |
-    STA.B IdentifySNES            ;$06953E |
+    STA.B WorkRAM_Start           ;$06953E |
     LDA.W Obj_XSpeed,Y            ;$069540 |
     AND.W #$8000                  ;$069543 |
-    CMP.B IdentifySNES            ;$069546 |
+    CMP.B WorkRAM_Start           ;$069546 |
     BEQ CODE_06956B               ;$069548 |
     LDA.W Obj_XSpeed,Y            ;$06954A |
     BPL CODE_069553               ;$06954D |
@@ -1664,16 +1725,29 @@ CODE_069564:
 
 CODE_06956B:
     BRA CODE_069583               ;$06956B |
-    db $B9,$56,$6D,$4A,$90,$03,$4C,$85;$06956D |
-    db $96,$A9,$1C,$27,$22,$38,$87,$05;$069575 |
-    db $A4,$39,$22,$83,$94,$05    ;$06957D |
+
+    db $B9                        ;$06956D |
+    LSR.B VWF_SecondaryColor,X    ;$06956E |
+    LSR A                         ;$069570 |
+    BCC CODE_069576               ;$069571 |
+    JMP.W CODE_JP_069685          ;$069573 |
+
+
+CODE_069576:
+    LDA.W #$271C                  ;$069576 |
+    JSL.L CODE_FL_058738          ;$069579 |
+    LDY.B $39                     ;$06957D |
+    JSL.L CODE_FL_059483          ;$06957F |
 
 CODE_069583:
     LDX.W Obj_VAR6,Y              ;$069583 |
-    JMP.W (DATA8_069589,X)        ;$069586 |
+    JMP.W (PTR16_069589,X)        ;$069586 |
+PTR16_069589:
+    dw CODE_06958F                ;$069589 |
+    dw CODE_0695B5                ;$06958B |
+    dw CODE_06958F                ;$06958D |
 
-DATA8_069589:
-    db $8F,$95,$B5,$95,$8F,$95    ;$069589 |
+CODE_06958F:
     JSL.L CODE_FL_00A817          ;$06958F |
     JSL.L CODE_FL_00A7B4          ;$069593 |
     JSL.L CODE_FL_06AF85          ;$069597 |
@@ -1688,6 +1762,8 @@ CODE_0695A0:
     JSL.L CODE_FL_00A899          ;$0695AD |
     BCS CODE_0695F3               ;$0695B1 |
     BRA CODE_0695B9               ;$0695B3 |
+
+CODE_0695B5:
     JSL.L CODE_FL_00A6F7          ;$0695B5 |
 
 CODE_0695B9:
@@ -1696,8 +1772,13 @@ CODE_0695B9:
     BEQ CODE_0695E0               ;$0695BF |
     JSL.L CODE_FL_06B171          ;$0695C1 |
     BEQ CODE_0695D6               ;$0695C5 |
-    db $A0,$06,$00,$A9,$93,$94,$A6,$39;$0695C7 |
-    db $22,$64,$8F,$00,$A4,$39,$6B;$0695CF |
+    LDY.W #$0006                  ;$0695C7 |
+    LDA.W #$9493                  ;$0695CA |
+    LDX.B $39                     ;$0695CD |
+    JSL.L CODE_FL_008F64          ;$0695CF |
+    LDY.B $39                     ;$0695D3 |
+    RTL                           ;$0695D5 |
+
 
 CODE_0695D6:
     TYX                           ;$0695D6 |
@@ -1711,13 +1792,15 @@ CODE_0695DF:
 CODE_0695E0:
     JSL.L CODE_FL_06B171          ;$0695E0 |
     BNE CODE_0695E9               ;$0695E4 |
-    db $4C,$6F,$96                ;$0695E6 |
+    JMP.W CODE_JP_06966F          ;$0695E6 |
+
 
 CODE_0695E9:
     TYX                           ;$0695E9 |
     DEC.W Obj_VAR5,X              ;$0695EA |
     BNE CODE_0695F2               ;$0695ED |
-    db $4C,$6F,$96                ;$0695EF |
+    JMP.W CODE_JP_06966F          ;$0695EF |
+
 
 CODE_0695F2:
     RTL                           ;$0695F2 |
@@ -1735,7 +1818,8 @@ CODE_0695F3:
 
 DATA8_06960F:
     db $15,$96                    ;$06960F |
-    db $85,$96,$85,$96            ;$069611 |
+    STA.B $96                     ;$069611 |
+    STA.B $96                     ;$069613 |
     LDA.W #$0002                  ;$069615 |
     STA.W Obj_VAR6,Y              ;$069618 |
     LDA.W #$0020                  ;$06961B |
@@ -1775,9 +1859,15 @@ CODE_069660:
     JSL.L CODE_FL_008F64          ;$069668 |
     LDY.B $39                     ;$06966C |
     RTL                           ;$06966E |
-    db $B9,$92,$68,$8D,$0C,$60,$B9,$0C;$06966F |
-    db $69,$8D,$0E,$60,$A9,$00,$00,$A2;$069677 |
-    db $43,$00,$22,$EB,$9A,$00    ;$06967F |
+
+CODE_JP_06966F:
+    LDA.W Obj_XPositionMirror,Y   ;$06966F |
+    STA.W ObjXPos_Temp            ;$069672 |
+    LDA.W Obj_YPositionMirror,Y   ;$069675 |
+    STA.W ObjYPos_Temp            ;$069678 |
+    LDA.W #$0000                  ;$06967B |
+    LDX.W #$0043                  ;$06967E |
+    JSL.L CODE_FL_009AEB          ;$069681 |
 
 CODE_JP_069685:
     LDA.W #$AFC9                  ;$069685 |
@@ -1791,7 +1881,7 @@ CODE_JP_069685:
     LDX.W #$001F                  ;$0696AD |
     JSL.L CODE_FL_009AEB          ;$0696B0 |
     LDX.W Obj_VAR2,Y              ;$0696B4 |
-    LDA.L UNREACH_068074,X        ;$0696B7 |
+    LDA.L DATA8_068074,X          ;$0696B7 |
     STA.W Obj_DrawCallback,Y      ;$0696BB |
     LDA.W #$0020                  ;$0696BE |
     STA.W Obj_VAR5,Y              ;$0696C1 |
@@ -1897,10 +1987,11 @@ CODE_0697D6:
     SEC                           ;$0697FD |
     SBC.W Obj_XPosition,Y         ;$0697FE |
     BPL CODE_069807               ;$069801 |
-    db $49,$FF,$FF,$1A            ;$069803 |
+    EOR.W #$FFFF                  ;$069803 |
+    INC A                         ;$069806 |
 
 CODE_069807:
-    STA.B IdentifySNES            ;$069807 |
+    STA.B WorkRAM_Start           ;$069807 |
     LDA.W Obj_YPositionMirror,X   ;$069809 |
     SEC                           ;$06980C |
     SBC.W Obj_YPosition,Y         ;$06980D |
@@ -1909,15 +2000,15 @@ CODE_069807:
     INC A                         ;$069815 |
 
 CODE_069816:
-    STA.B DSP_P                   ;$069816 |
+    STA.B CompressedDataAddr      ;$069816 |
     LDX.W $76D1,Y                 ;$069818 |
     LDA.L DATA8_069830,X          ;$06981B |
     CLC                           ;$06981F |
-    ADC.B IdentifySNES            ;$069820 |
+    ADC.B WorkRAM_Start           ;$069820 |
     PHA                           ;$069822 |
     LDA.L DATA8_06983A,X          ;$069823 |
     CLC                           ;$069827 |
-    ADC.B DSP_P                   ;$069828 |
+    ADC.B CompressedDataAddr      ;$069828 |
     TAX                           ;$06982A |
     PLA                           ;$06982B |
     JSR.W CODE_FN_06AE6E          ;$06982C |
@@ -1948,7 +2039,7 @@ CODE_069867:
     RTL                           ;$069867 |
     LDA.W Obj_VAR0,Y              ;$069868 |
     LSR A                         ;$06986B |
-    BCS UNREACH_069884            ;$06986C |
+    BCS CODE_069884               ;$06986C |
     LDA.W #$2768                  ;$06986E |
     JSL.L CODE_FL_058738          ;$069871 |
     LDY.B $39                     ;$069875 |
@@ -1957,8 +2048,11 @@ CODE_069867:
     JSL.L CODE_FL_00A899          ;$06987F |
     RTL                           ;$069883 |
 
-UNREACH_069884:
-    db $A9,$C9,$AF,$99,$3C,$63,$6B;$069884 |
+CODE_069884:
+    LDA.W #$AFC9                  ;$069884 |
+    STA.W Obj_TickCallbackAddr,Y  ;$069887 |
+    RTL                           ;$06988A |
+
     db $C0,$F7,$98,$06,$03,$26,$99,$06;$06988B |
     db $80,$00,$08,$0E,$A4,$98,$C0,$CF;$069893 |
     db $98,$06,$03,$FE,$98,$06,$80,$00;$06989B |
@@ -1968,7 +2062,7 @@ UNREACH_069884:
     db $41,$0E,$41,$10,$41,$12,$41,$14;$0698BB |
     db $00                        ;$0698C3 |
     LDX.W Obj_VAR2,Y              ;$0698C4 |
-    LDA.L UNREACH_068074,X        ;$0698C7 |
+    LDA.L DATA8_068074,X          ;$0698C7 |
     STA.W Obj_DrawCallback,Y      ;$0698CB |
     RTL                           ;$0698CE |
     LDA.W #$FFF8                  ;$0698CF |
@@ -2024,7 +2118,7 @@ CODE_06992E:
     JSR.W CODE_FN_06AE6E          ;$069964 |
     RTL                           ;$069967 |
     LDX.W Obj_VAR2,Y              ;$069968 |
-    LDA.L UNREACH_068074,X        ;$06996B |
+    LDA.L DATA8_068074,X          ;$06996B |
     STA.W Obj_DrawCallback,Y      ;$06996F |
     RTL                           ;$069972 |
 
@@ -2035,18 +2129,21 @@ DATA8_06997B:
     db $10,$00,$14,$00,$18,$00,$1C,$00;$06997B |
     LDA.W Obj_VAR0,Y              ;$069983 |
     LSR A                         ;$069986 |
-    BCS UNREACH_0699A4            ;$069987 |
+    BCS CODE_0699A4               ;$069987 |
     LDA.W #$2744                  ;$069989 |
     JSL.L CODE_FL_058738          ;$06998C |
     LDY.B $39                     ;$069990 |
     JSL.L CODE_FL_059483          ;$069992 |
     JSL.L CODE_FL_06AEC8          ;$069996 |
     JSL.L CODE_FL_06AF85          ;$06999A |
-    BCS UNREACH_0699A4            ;$06999E |
+    BCS CODE_0699A4               ;$06999E |
     JML.L CODE_FL_00A899          ;$0699A0 |
 
-UNREACH_0699A4:
-    db $A9,$C9,$AF,$99,$3C,$63,$6B;$0699A4 |
+CODE_0699A4:
+    LDA.W #$AFC9                  ;$0699A4 |
+    STA.W Obj_TickCallbackAddr,Y  ;$0699A7 |
+    RTL                           ;$0699AA |
+
     db $03,$2D,$9A,$06,$C0,$C8,$99,$06;$0699AB |
     db $0E,$BE,$99,$03,$42,$9A,$06,$C0;$0699B3 |
     db $DF,$99,$06,$E0,$C3,$14,$3C,$5D;$0699BB |
@@ -2069,7 +2166,7 @@ UNREACH_0699A4:
 
 CODE_0699F4:
     LDX.W Obj_VAR2,Y              ;$0699F4 |
-    LDA.L UNREACH_068074,X        ;$0699F7 |
+    LDA.L DATA8_068074,X          ;$0699F7 |
     STA.W Obj_DrawCallback,Y      ;$0699FB |
     LDX.W $76D1,Y                 ;$0699FE |
     LDA.L DATA8_069A19,X          ;$069A01 |
@@ -2178,7 +2275,7 @@ CODE_069B05:
     db $B5,$9B,$06,$C0,$24,$9B,$06,$42;$069B14 |
     db $00,$41,$04,$42,$02,$0E,$1B,$9B;$069B1C |
     LDX.W Obj_VAR2,Y              ;$069B24 |
-    LDA.L UNREACH_068074,X        ;$069B27 |
+    LDA.L DATA8_068074,X          ;$069B27 |
     STA.W Obj_DrawCallback,Y      ;$069B2B |
     LDA.W #$000E                  ;$069B2E |
     STA.W Obj_VAR5,Y              ;$069B31 |
@@ -2198,19 +2295,19 @@ CODE_069B05:
     ASL A                         ;$069B55 |
     ASL A                         ;$069B56 |
     ASL A                         ;$069B57 |
-    STA.B DSP_P                   ;$069B58 |
+    STA.B CompressedDataAddr      ;$069B58 |
     LDX.W Obj_VAR2,Y              ;$069B5A |
     LDA.W $32C2,X                 ;$069B5D |
     AND.W #$0C00                  ;$069B60 |
     XBA                           ;$069B63 |
     LSR A                         ;$069B64 |
     TAX                           ;$069B65 |
-    LDA.L DATA8_069B9B,X          ;$069B66 |
-    STA.B IdentifySNES            ;$069B6A |
+    LDA.L DATA16_069B9B,X         ;$069B66 |
+    STA.B WorkRAM_Start           ;$069B6A |
     LDX.W $76D1,Y                 ;$069B6C |
-    LDA.L DATA8_069BA1,X          ;$069B6F |
+    LDA.L DATA16_069BA1,X         ;$069B6F |
     CLC                           ;$069B73 |
-    ADC.B IdentifySNES            ;$069B74 |
+    ADC.B WorkRAM_Start           ;$069B74 |
     LDX.W $76D1,Y                 ;$069B76 |
     JMP.W (DATA8_069B7C,X)        ;$069B79 |
 
@@ -2218,10 +2315,10 @@ DATA8_069B7C:
     db $86,$9B,$86,$9B,$8B,$9B,$8B,$9B;$069B7C |
     db $8E,$9B                    ;$069B84 |
     SEC                           ;$069B86 |
-    SBC.B DSP_P                   ;$069B87 |
+    SBC.B CompressedDataAddr      ;$069B87 |
     BRA CODE_069B8E               ;$069B89 |
     CLC                           ;$069B8B |
-    ADC.B DSP_P                   ;$069B8C |
+    ADC.B CompressedDataAddr      ;$069B8C |
 
 CODE_069B8E:
     LDX.W Obj_VAR1,Y              ;$069B8E |
@@ -2233,14 +2330,13 @@ CODE_069B97:
     STA.W Obj_VAR1,Y              ;$069B97 |
     RTL                           ;$069B9A |
 
-DATA8_069B9B:
-    db $00,$40,$00,$58,$00,$28    ;$069B9B |
+DATA16_069B9B:
+    dw $4000,$5800,$2800          ;$069B9B |
 
-DATA8_069BA1:
-    db $00,$F8,$00,$F0,$00,$10,$00,$08;$069BA1 |
-    db $00,$00                    ;$069BA9 |
-    db $00,$FE,$00,$FC,$00,$04,$00,$02;$069BAB |
-    db $00,$00                    ;$069BB3 |
+DATA16_069BA1:
+    dw $F800,$F000,$1000,$0800    ;$069BA1 |
+    dw $0000,$FE00,$FC00,$0400    ;$069BA9 |
+    dw $0200,$0000                ;$069BB1 |
     LDA.W Obj_VAR0,Y              ;$069BB5 |
     LSR A                         ;$069BB8 |
     BCS CODE_JP_069C16            ;$069BB9 |
@@ -2287,7 +2383,7 @@ CODE_JP_069C16:
     db $8C,$9C,$06,$C0,$35,$9C,$06,$42;$069C25 |
     db $00,$41,$04,$42,$02,$0E,$2C,$9C;$069C2D |
     LDX.W Obj_VAR2,Y              ;$069C35 |
-    LDA.L UNREACH_068074,X        ;$069C38 |
+    LDA.L DATA8_068074,X          ;$069C38 |
     STA.W Obj_DrawCallback,Y      ;$069C3C |
     LDA.W #$000E                  ;$069C3F |
     STA.W Obj_VAR5,Y              ;$069C42 |
@@ -2302,19 +2398,19 @@ CODE_JP_069C16:
     ASL A                         ;$069C5B |
     ASL A                         ;$069C5C |
     ASL A                         ;$069C5D |
-    STA.B DSP_P                   ;$069C5E |
+    STA.B CompressedDataAddr      ;$069C5E |
     LDX.W Obj_VAR2,Y              ;$069C60 |
     LDA.W $32C2,X                 ;$069C63 |
     AND.W #$0C00                  ;$069C66 |
     XBA                           ;$069C69 |
     LSR A                         ;$069C6A |
     TAX                           ;$069C6B |
-    LDA.L DATA8_069B9B,X          ;$069C6C |
-    STA.B IdentifySNES            ;$069C70 |
+    LDA.L DATA16_069B9B,X         ;$069C6C |
+    STA.B WorkRAM_Start           ;$069C70 |
     LDX.W $76D1,Y                 ;$069C72 |
-    LDA.L DATA8_069BA1,X          ;$069C75 |
+    LDA.L DATA16_069BA1,X         ;$069C75 |
     CLC                           ;$069C79 |
-    ADC.B IdentifySNES            ;$069C7A |
+    ADC.B WorkRAM_Start           ;$069C7A |
     LDX.W $76D1,Y                 ;$069C7C |
     JMP.W (DATA8_069C82,X)        ;$069C7F |
 
@@ -2339,7 +2435,8 @@ DATA8_069C82:
     JSL.L CODE_FL_00A7B4          ;$069CB4 |
     JSL.L CODE_FL_06AF85          ;$069CB8 |
     BCC CODE_069CC1               ;$069CBC |
-    db $4C,$07,$9C                ;$069CBE |
+    JMP.W CODE_JP_069C07          ;$069CBE |
+
 
 CODE_069CC1:
     LDX.W #$0003                  ;$069CC1 |
@@ -2512,16 +2609,15 @@ CODE_069E65:
     RTL                           ;$069E6B |
     db $14,$C8,$F6,$C5,$33,$A0,$00,$03;$069E6C |
     db $6A,$9F,$06,$80,$00,$04,$A0,$00;$069E74 |
-    db $00,$C0,$F3,$9E,$06,$10,$9B;$069E7C |
-    db $9E                        ;$069E83 |
+    db $00,$C0,$F3,$9E,$06,$10,$9B,$9E;$069E7C |
     db $41,$34,$41,$38,$41,$3A,$41,$3C;$069E84 |
     db $41,$3E,$41,$2E,$41,$40,$41,$42;$069E8C |
-    db $41,$44,$41,$36,$0E,$84,$9E;$069E94 |
-    db $41,$32,$41,$36,$41,$44,$41,$42;$069E9B |
-    db $41,$40,$41,$30,$41,$3E,$41,$3C;$069EA3 |
-    db $41,$3A,$41,$38,$0E,$9B,$9E;$069EAB |
-    db $04,$C0,$BE,$9E,$06,$02,$10,$C0;$069EB2 |
-    db $EC,$9E,$06,$00            ;$069EBA |
+    db $41,$44,$41,$36,$0E,$84,$9E,$41;$069E94 |
+    db $32,$41,$36,$41,$44,$41,$42,$41;$069E9C |
+    db $40,$41,$30,$41,$3E,$41,$3C,$41;$069EA4 |
+    db $3A,$41,$38,$0E,$9B,$9E,$04,$C0;$069EAC |
+    db $BE,$9E,$06,$02,$10,$C0,$EC,$9E;$069EB4 |
+    db $06,$00                    ;$069EBC |
     JSL.L CODE_FL_00A331          ;$069EBE |
     LDA.W #$0008                  ;$069EC2 |
     STA.W ObjVar1_Temp            ;$069EC5 |
@@ -2529,11 +2625,11 @@ CODE_069E65:
     STA.W ObjVar3_Temp            ;$069ECB |
     LDA.W Obj_XPosition,Y         ;$069ECE |
     SEC                           ;$069ED1 |
-    SBC.W $735E                   ;$069ED2 |
+    SBC.W Screen_EntityPosX       ;$069ED2 |
     STA.W ObjXPos_Temp            ;$069ED5 |
     LDA.W Obj_YPosition,Y         ;$069ED8 |
     SEC                           ;$069EDB |
-    SBC.W $7360                   ;$069EDC |
+    SBC.W Screen_EntityPosY       ;$069EDC |
     STA.W ObjYPos_Temp            ;$069EDF |
     LDA.W #$0008                  ;$069EE2 |
     LDX.W #$0021                  ;$069EE5 |
@@ -2574,14 +2670,33 @@ CODE_FL_069F3A:
     LDA.W Kirby_Ability           ;$069F3A |
     CMP.W #$0012                  ;$069F3D |
     BNE CODE_069F69               ;$069F40 |
-    db $A2,$06,$00,$BD,$3C,$62,$30,$18;$069F42 |
-    db $BD,$C4,$6E,$C9,$30,$00,$D0,$10;$069F4A |
-    db $5A,$9B,$B9,$36,$64,$29,$FE,$FF;$069F52 |
-    db $A8,$22,$DC,$9A,$05,$7A,$80,$07;$069F5A |
-    db $E8,$E8,$E0,$0E,$00,$90,$DC;$069F62 |
+    LDX.W #$0006                  ;$069F42 |
+
+CODE_069F45:
+    LDA.W Obj_Category,X          ;$069F45 |
+    BMI CODE_069F62               ;$069F48 |
+    LDA.W Obj_VAR3,X              ;$069F4A |
+    CMP.W #$0030                  ;$069F4D |
+    BNE CODE_069F62               ;$069F50 |
+    PHY                           ;$069F52 |
+    TXY                           ;$069F53 |
+    LDA.W Obj_Pose,Y              ;$069F54 |
+    AND.W #$FFFE                  ;$069F57 |
+    TAY                           ;$069F5A |
+    JSL.L CODE_FL_059ADC          ;$069F5B |
+    PLY                           ;$069F5F |
+    BRA CODE_069F69               ;$069F60 |
+
+
+CODE_069F62:
+    INX                           ;$069F62 |
+    INX                           ;$069F63 |
+    CPX.W #$000E                  ;$069F64 |
+    BCC CODE_069F45               ;$069F67 |
 
 CODE_069F69:
     RTL                           ;$069F69 |
+
     LDA.W Obj_VAR7,Y              ;$069F6A |
     BMI CODE_069F8E               ;$069F6D |
     LDA.W #$FFFF                  ;$069F6F |
@@ -2622,7 +2737,10 @@ CODE_069F8E:
     JSL.L CODE_FL_00A899          ;$069FD3 |
     BCS CODE_069FE1               ;$069FD7 |
     RTL                           ;$069FD9 |
-    db $A9,$C9,$AF,$99,$3C,$63,$6B;$069FDA |
+    LDA.W #$AFC9                  ;$069FDA |
+    STA.W Obj_TickCallbackAddr,Y  ;$069FDD |
+    RTL                           ;$069FE0 |
+
 
 CODE_069FE1:
     LDY.W #$0006                  ;$069FE1 |
@@ -2633,12 +2751,9 @@ CODE_069FE1:
     RTL                           ;$069FEF |
     db $03,$34,$A0,$06,$14,$EA,$9A,$C5;$069FF0 |
     db $33,$A0,$00,$C0,$18,$A0,$06,$10;$069FF8 |
-    db $0D                        ;$06A000 |
-    db $A0                        ;$06A001 |
-    db $42,$02,$42,$05,$42,$03,$42,$04;$06A002 |
-    db $0E,$02,$A0                ;$06A00A |
-    db $42,$02,$42,$04,$42,$03,$42,$05;$06A00D |
-    db $0E,$0D,$A0                ;$06A015 |
+    db $0D,$A0,$42,$02,$42,$05,$42,$03;$06A000 |
+    db $42,$04,$0E,$02,$A0,$42,$02,$42;$06A008 |
+    db $04,$42,$03,$42,$05,$0E,$0D,$A0;$06A010 |
     LDA.W #$0008                  ;$06A018 |
     STA.W Obj_VAR5,Y              ;$06A01B |
     LDA.W #$0400                  ;$06A01E |
@@ -2748,7 +2863,7 @@ CODE_06A146:
     db $3D,$80,$00,$08,$A0,$80,$FF,$40;$06A15D |
     db $00,$01                    ;$06A165 |
     LDX.W Obj_VAR2,Y              ;$06A167 |
-    LDA.L UNREACH_068074,X        ;$06A16A |
+    LDA.L DATA8_068074,X          ;$06A16A |
     STA.W Obj_DrawCallback,Y      ;$06A16E |
     LDA.W #$0020                  ;$06A171 |
     STA.W Obj_VAR5,Y              ;$06A174 |
@@ -2807,13 +2922,13 @@ CODE_06A1E5:
     db $A0,$00,$03,$75,$A2,$06,$41,$04;$06A1FC |
     db $42,$00,$42,$02,$0E,$04,$A2;$06A204 |
     LDX.W Obj_VAR2,Y              ;$06A20B |
-    LDA.L UNREACH_068074,X        ;$06A20E |
+    LDA.L DATA8_068074,X          ;$06A20E |
     STA.W Obj_DrawCallback,Y      ;$06A212 |
     LDA.W #$0009                  ;$06A215 |
     STA.W Obj_VAR5,Y              ;$06A218 |
     BRA CODE_06A22D               ;$06A21B |
     LDX.W Obj_VAR2,Y              ;$06A21D |
-    LDA.L UNREACH_068074,X        ;$06A220 |
+    LDA.L DATA8_068074,X          ;$06A220 |
     STA.W Obj_DrawCallback,Y      ;$06A224 |
     LDA.W #$0005                  ;$06A227 |
     STA.W Obj_VAR5,Y              ;$06A22A |
@@ -2870,7 +2985,7 @@ CODE_06A29D:
     db $1F,$A3,$06,$C0,$BC,$A2,$06,$41;$06A2AC |
     db $04,$42,$00,$42,$02,$0E,$B5,$A2;$06A2B4 |
     LDX.W Obj_VAR2,Y              ;$06A2BC |
-    LDA.L UNREACH_068074,X        ;$06A2BF |
+    LDA.L DATA8_068074,X          ;$06A2BF |
     STA.W Obj_DrawCallback,Y      ;$06A2C3 |
     LDA.W #$000C                  ;$06A2C6 |
     STA.W Obj_VAR5,Y              ;$06A2C9 |
@@ -3043,15 +3158,15 @@ CODE_06A516:
 CODE_06A529:
     RTL                           ;$06A529 |
     LDX.W Obj_VAR2,Y              ;$06A52A |
-    LDA.L UNREACH_068074,X        ;$06A52D |
+    LDA.L DATA8_068074,X          ;$06A52D |
     STA.W Obj_DrawCallback,Y      ;$06A531 |
     RTL                           ;$06A534 |
     LDX.W Obj_VAR2,Y              ;$06A535 |
-    LDA.L UNREACH_06806C,X        ;$06A538 |
+    LDA.L DATA8_06806C,X          ;$06A538 |
     STA.W Obj_DrawCallback,Y      ;$06A53C |
     RTL                           ;$06A53F |
     LDX.W Obj_VAR2,Y              ;$06A540 |
-    LDA.L UNREACH_068074,X        ;$06A543 |
+    LDA.L DATA8_068074,X          ;$06A543 |
     STA.W Obj_DrawCallback,Y      ;$06A547 |
     LDA.W #$0118                  ;$06A54A |
     STA.W Obj_VAR5,Y              ;$06A54D |
@@ -3068,11 +3183,13 @@ CODE_JP_06A564:
     LDX.W Obj_VAR2,Y              ;$06A564 |
     LDA.W AbilityTable,X          ;$06A567 |
     CMP.W #$000B                  ;$06A56A |
-    BNE UNREACH_06A570            ;$06A56D |
+    BNE CODE_06A570               ;$06A56D |
     RTL                           ;$06A56F |
 
-UNREACH_06A570:
-    db $BB,$5C,$42,$91,$00        ;$06A570 |
+CODE_06A570:
+    TYX                           ;$06A570 |
+    JML.L DestroyObject_L         ;$06A571 |
+
     LDA.W #$A58D                  ;$06A575 |
     STA.W Obj_TickCallbackAddr,Y  ;$06A578 |
     TYX                           ;$06A57B |
@@ -3090,12 +3207,14 @@ CODE_06A58D:
     LDA.W $7491,X                 ;$06A598 |
     CMP.W #$002C                  ;$06A59B |
     BNE CODE_06A5A3               ;$06A59E |
-    db $4C,$15,$AA                ;$06A5A0 |
+    JMP.W CODE_JP_06AA15          ;$06A5A0 |
+
 
 CODE_06A5A3:
     CMP.W #$0020                  ;$06A5A3 |
     BNE CODE_06A5AB               ;$06A5A6 |
-    db $4C,$EA,$A6                ;$06A5A8 |
+    JMP.W CODE_JP_06A6EA          ;$06A5A8 |
+
 
 CODE_06A5AB:
     CPX.W #$0004                  ;$06A5AB |
@@ -3104,7 +3223,9 @@ CODE_06A5AB:
     BEQ CODE_06A5C0               ;$06A5B3 |
     LDA.W $36C6,X                 ;$06A5B5 |
     BNE CODE_06A5C0               ;$06A5B8 |
-    db $9E,$09,$75,$4C,$CC,$A6    ;$06A5BA |
+    STZ.W $7509,X                 ;$06A5BA |
+    JMP.W CODE_JP_06A6CC          ;$06A5BD |
+
 
 CODE_06A5C0:
     LDY.B $39                     ;$06A5C0 |
@@ -3186,7 +3307,7 @@ CODE_06A66D:
     LDA.W #$FFEE                  ;$06A66E |
     CPX.W #$008E                  ;$06A671 |
     BNE CODE_06A679               ;$06A674 |
-    db $A9,$F9,$FF                ;$06A676 |
+    LDA.W #$FFF9                  ;$06A676 |
 
 CODE_06A679:
     STA.W Obj_YPosition,Y         ;$06A679 |
@@ -3198,17 +3319,20 @@ CODE_06A679:
     BEQ CODE_06A698               ;$06A68B |
     LDA.W $36C6,X                 ;$06A68D |
     BNE CODE_06A69D               ;$06A690 |
-    db $22,$06,$A7,$06,$80,$34    ;$06A692 |
+    JSL.L CODE_FL_06A706          ;$06A692 |
+    BRA CODE_JP_06A6CC            ;$06A696 |
+
 
 CODE_06A698:
     LDA.W $36C6,X                 ;$06A698 |
-    BNE CODE_06A6CC               ;$06A69B |
+    BNE CODE_JP_06A6CC            ;$06A69B |
 
 CODE_06A69D:
     TYX                           ;$06A69D |
     DEC.W Obj_VAR5,X              ;$06A69E |
     BNE CODE_06A6A6               ;$06A6A1 |
-    db $4C,$15,$AA                ;$06A6A3 |
+    JMP.W CODE_JP_06AA15          ;$06A6A3 |
+
 
 CODE_06A6A6:
     LDY.B $39                     ;$06A6A6 |
@@ -3217,7 +3341,7 @@ CODE_06A6A6:
     CMP.W #$0002                  ;$06A6AE |
     BEQ CODE_06A6C9               ;$06A6B1 |
     CMP.W #$000A                  ;$06A6B3 |
-    BEQ CODE_06A6CC               ;$06A6B6 |
+    BEQ CODE_JP_06A6CC            ;$06A6B6 |
     STA.W Obj_VAR6,Y              ;$06A6B8 |
     LDY.W #$0006                  ;$06A6BB |
     LDA.W #$A437                  ;$06A6BE |
@@ -3228,7 +3352,7 @@ CODE_06A6A6:
 CODE_06A6C9:
     JMP.W CODE_JP_06A564          ;$06A6C9 |
 
-CODE_06A6CC:
+CODE_JP_06A6CC:
     LDX.W Obj_VAR2,Y              ;$06A6CC |
     STZ.W $7509,X                 ;$06A6CF |
     LDA.W #$000A                  ;$06A6D2 |
@@ -3240,15 +3364,44 @@ CODE_06A6CC:
     LDY.B $39                     ;$06A6E4 |
     JSR.W CODE_FN_06AE45          ;$06A6E6 |
     RTL                           ;$06A6E9 |
-    db $BE,$4A,$6E,$9E,$09,$75,$20,$45;$06A6EA |
-    db $AE,$BB,$9E,$6E,$6B,$9E,$62,$6C;$06A6F2 |
-    db $9E,$DC,$6C,$A9,$00,$06,$99,$E8;$06A6FA |
-    db $6B,$4C,$C1,$A9,$B9,$4A,$6E,$85;$06A702 |
-    db $00,$A2,$40,$00,$BD,$3C,$62,$30;$06A70A |
-    db $10,$C9,$6E,$00,$D0,$0B,$BD,$4A;$06A712 |
-    db $6E,$C5,$00,$D0,$04,$5C,$42,$91;$06A71A |
-    db $00,$E8,$E8,$E0,$7A,$00,$90,$E4;$06A722 |
-    db $6B                        ;$06A72A |
+
+
+CODE_JP_06A6EA:
+    LDX.W Obj_VAR2,Y              ;$06A6EA |
+    STZ.W $7509,X                 ;$06A6ED |
+    JSR.W CODE_FN_06AE45          ;$06A6F0 |
+    TYX                           ;$06A6F3 |
+    STZ.W Obj_XSpeed,X            ;$06A6F4 |
+    STZ.W Obj_XAcceleration,X     ;$06A6F7 |
+    STZ.W Obj_YAcceleration,X     ;$06A6FA |
+    LDA.W #$0600                  ;$06A6FD |
+    STA.W Obj_YSpeed,Y            ;$06A700 |
+    JMP.W CODE_JP_06A9C1          ;$06A703 |
+
+
+CODE_FL_06A706:
+    LDA.W Obj_VAR2,Y              ;$06A706 |
+    STA.B WorkRAM_Start           ;$06A709 |
+    LDX.W #$0040                  ;$06A70B |
+
+CODE_06A70E:
+    LDA.W Obj_Category,X          ;$06A70E |
+    BMI CODE_06A723               ;$06A711 |
+    CMP.W #$006E                  ;$06A713 |
+    BNE CODE_06A723               ;$06A716 |
+    LDA.W Obj_VAR2,X              ;$06A718 |
+    CMP.B WorkRAM_Start           ;$06A71B |
+    BNE CODE_06A723               ;$06A71D |
+    JML.L DestroyObject_L         ;$06A71F |
+
+
+CODE_06A723:
+    INX                           ;$06A723 |
+    INX                           ;$06A724 |
+    CPX.W #$007A                  ;$06A725 |
+    BCC CODE_06A70E               ;$06A728 |
+    RTL                           ;$06A72A |
+
     LDA.W #$A78F                  ;$06A72B |
     STA.W Obj_TickCallbackAddr,Y  ;$06A72E |
     LDY.B $39                     ;$06A731 |
@@ -3256,7 +3409,9 @@ CODE_06A6CC:
     LDA.W $7519,X                 ;$06A736 |
     CMP.W #$0000                  ;$06A739 |
     BCS CODE_06A743               ;$06A73C |
-    db $A9,$00,$00,$80,$08        ;$06A73E |
+    LDA.W #$0000                  ;$06A73E |
+    BRA CODE_06A74B               ;$06A741 |
+
 
 CODE_06A743:
     CMP.W #$0010                  ;$06A743 |
@@ -3267,10 +3422,10 @@ CODE_06A74B:
     XBA                           ;$06A74B |
     ASL A                         ;$06A74C |
     ASL A                         ;$06A74D |
-    STA.B IdentifySNES            ;$06A74E |
+    STA.B WorkRAM_Start           ;$06A74E |
     LDA.W #$4400                  ;$06A750 |
     SEC                           ;$06A753 |
-    SBC.B IdentifySNES            ;$06A754 |
+    SBC.B WorkRAM_Start           ;$06A754 |
     LDX.W Obj_VAR1,Y              ;$06A756 |
     BPL CODE_06A75F               ;$06A759 |
     EOR.W #$FFFF                  ;$06A75B |
@@ -3317,9 +3472,11 @@ CODE_06A7B6:
     LDY.W #$0004                  ;$06A7B9 |
     LDA.W #$000B                  ;$06A7BC |
     JSL.L CODE_FL_D018A9          ;$06A7BF |
-    STA.B IdentifySNES            ;$06A7C3 |
+    STA.B WorkRAM_Start           ;$06A7C3 |
     JSL.L CODE_FL_00A899          ;$06A7C5 |
     BCS CODE_06A7E0               ;$06A7C9 |
+
+CODE_JP_06A7CB:
     JSL.L CODE_FL_06B171          ;$06A7CB |
     BEQ CODE_06A7D4               ;$06A7CF |
     JMP.W CODE_JP_06A9C1          ;$06A7D1 |
@@ -3334,11 +3491,11 @@ CODE_06A7DD:
     JMP.W CODE_JP_06A564          ;$06A7DD |
 
 CODE_06A7E0:
-    LDA.B IdentifySNES            ;$06A7E0 |
+    LDA.B WorkRAM_Start           ;$06A7E0 |
     AND.W #$0003                  ;$06A7E2 |
     BEQ CODE_06A805               ;$06A7E5 |
     LDA.W Obj_YSpeed,Y            ;$06A7E7 |
-    BEQ UNREACH_06A802            ;$06A7EA |
+    BEQ CODE_06A802               ;$06A7EA |
     BPL CODE_06A7F2               ;$06A7EC |
     EOR.W #$FFFF                  ;$06A7EE |
     INC A                         ;$06A7F1 |
@@ -3353,8 +3510,9 @@ CODE_06A7FA:
     STA.W Obj_VAR5,Y              ;$06A7FD |
     BRA CODE_06A816               ;$06A800 |
 
-UNREACH_06A802:
-    db $4C,$CB,$A7                ;$06A802 |
+CODE_06A802:
+    JMP.W CODE_JP_06A7CB          ;$06A802 |
+
 
 CODE_06A805:
     LDA.W Obj_XSpeed,Y            ;$06A805 |
@@ -3406,12 +3564,14 @@ CODE_06A85D:
     JSL.L CODE_FL_D018A9          ;$06A877 |
     JSL.L CODE_FL_00A899          ;$06A87B |
     BCC CODE_06A884               ;$06A87F |
-    db $4C,$AC,$AA                ;$06A881 |
+    JMP.W CODE_JP_06AAAC          ;$06A881 |
+
 
 CODE_06A884:
     JSL.L CODE_FL_06B171          ;$06A884 |
     BEQ CODE_06A88D               ;$06A888 |
-    db $4C,$C1,$A9                ;$06A88A |
+    JMP.W CODE_JP_06A9C1          ;$06A88A |
+
 
 CODE_06A88D:
     TYX                           ;$06A88D |
@@ -3436,28 +3596,36 @@ CODE_06A896:
     LDX.W Obj_VAR2,Y              ;$06A8BC |
     LDA.W $77A6,X                 ;$06A8BF |
     AND.W #$FF00                  ;$06A8C2 |
-    BNE UNREACH_06A8E5            ;$06A8C5 |
+    BNE CODE_06A8E5               ;$06A8C5 |
     JSL.L CODE_FL_00A87B          ;$06A8C7 |
     TYX                           ;$06A8CB |
     DEC.W Obj_VAR5,X              ;$06A8CC |
-    BNE CODE_06A8D4               ;$06A8CF |
+    BNE CODE_JP_06A8D4            ;$06A8CF |
     JMP.W CODE_JP_06AA60          ;$06A8D1 |
 
-CODE_06A8D4:
+CODE_JP_06A8D4:
     LDX.W $76F1,Y                 ;$06A8D4 |
     LDA.W AbilityTable,X          ;$06A8D7 |
     CMP.W #$000B                  ;$06A8DA |
     BEQ CODE_06A8E4               ;$06A8DD |
-    db $BB,$5C,$42,$91,$00        ;$06A8DF |
+    TYX                           ;$06A8DF |
+    JML.L DestroyObject_L         ;$06A8E0 |
+
 
 CODE_06A8E4:
     RTL                           ;$06A8E4 |
 
-UNREACH_06A8E5:
-    db $A0,$06,$00,$A9,$37,$A4,$A6,$39;$06A8E5 |
-    db $22,$64,$8F,$00,$A4,$39,$A9,$0A;$06A8ED |
-    db $00,$99,$32,$70,$20,$45,$AE,$4C;$06A8F5 |
-    db $D4,$A8                    ;$06A8FD |
+CODE_06A8E5:
+    LDY.W #$0006                  ;$06A8E5 |
+    LDA.W #$A437                  ;$06A8E8 |
+    LDX.B $39                     ;$06A8EB |
+    JSL.L CODE_FL_008F64          ;$06A8ED |
+    LDY.B $39                     ;$06A8F1 |
+    LDA.W #$000A                  ;$06A8F3 |
+    STA.W Obj_VAR6,Y              ;$06A8F6 |
+    JSR.W CODE_FN_06AE45          ;$06A8F9 |
+    JMP.W CODE_JP_06A8D4          ;$06A8FC |
+
     LDA.W #$0028                  ;$06A8FF |
     STA.W Obj_VAR5,Y              ;$06A902 |
     LDA.W #$A91B                  ;$06A905 |
@@ -3489,12 +3657,14 @@ CODE_06A924:
     LDA.W Obj_YSpeed,Y            ;$06A94C |
     BEQ CODE_06A969               ;$06A94F |
     BPL CODE_06A957               ;$06A951 |
-    db $49,$FF,$FF,$1A            ;$06A953 |
+    EOR.W #$FFFF                  ;$06A953 |
+    INC A                         ;$06A956 |
 
 CODE_06A957:
     CMP.W #$0080                  ;$06A957 |
     BCC CODE_06A95F               ;$06A95A |
     JMP.W CODE_JP_06AAAC          ;$06A95C |
+
 
 CODE_06A95F:
     TYX                           ;$06A95F |
@@ -3505,7 +3675,8 @@ CODE_06A95F:
 CODE_06A969:
     JSL.L CODE_FL_06B171          ;$06A969 |
     BEQ CODE_06A972               ;$06A96D |
-    db $4C,$C1,$A9                ;$06A96F |
+    JMP.W CODE_JP_06A9C1          ;$06A96F |
+
 
 CODE_06A972:
     TYX                           ;$06A972 |
@@ -3535,7 +3706,8 @@ CODE_06A987:
     BCS CODE_JP_06A9F5            ;$06A9AD |
     JSL.L CODE_FL_06B171          ;$06A9AF |
     BNE CODE_06A9B8               ;$06A9B3 |
-    db $4C,$F5,$A9                ;$06A9B5 |
+    JMP.W CODE_JP_06A9F5          ;$06A9B5 |
+
 
 CODE_06A9B8:
     TYX                           ;$06A9B8 |
@@ -3577,6 +3749,7 @@ CODE_JP_06A9F5:
     JSL.L CODE_FL_D0243D          ;$06AA10 |
     RTL                           ;$06AA14 |
 
+
 CODE_JP_06AA15:
     LDX.W Obj_VAR2,Y              ;$06AA15 |
     STZ.W $7509,X                 ;$06AA18 |
@@ -3593,6 +3766,7 @@ CODE_JP_06AA15:
     LDY.W #$0000                  ;$06AA38 |
     JSL.L CODE_FL_D0243D          ;$06AA3B |
     RTL                           ;$06AA3F |
+
 
 CODE_JP_06AA40:
     LDA.W #$AFC9                  ;$06AA40 |
@@ -3641,6 +3815,7 @@ CODE_JP_06AAAC:
     LDA.W #$AAB3                  ;$06AAAC |
     STA.W Obj_TickCallbackAddr,Y  ;$06AAAF |
     RTL                           ;$06AAB2 |
+
     LDA.W #$AFC9                  ;$06AAB3 |
     STA.W Obj_TickCallbackAddr,Y  ;$06AAB6 |
     LDA.W #$006D                  ;$06AAB9 |
@@ -3742,27 +3917,70 @@ CODE_06ABCD:
     LDA.W Kirby_Ability           ;$06ABCE |
     CMP.W #$000F                  ;$06ABD1 |
     BNE CODE_06AC0D               ;$06ABD4 |
-    db $A2,$06,$00,$BD,$3C,$62,$30,$0D;$06ABD6 |
-    db $BD,$36,$64,$C9,$80,$01,$F0,$0E;$06ABDE |
-    db $C9,$82,$01,$F0,$09,$E8,$E8,$E0;$06ABE6 |
-    db $0E,$00,$90,$E7,$80,$19,$48,$22;$06ABEE |
-    db $63,$9A,$05,$68,$0A,$0A,$A8,$B7;$06ABF6 |
-    db $8A,$C9,$FF,$FF,$F0,$09,$4A,$29;$06ABFE |
-    db $FE,$3F,$A8,$22,$DC,$9A,$05;$06AC06 |
+    LDX.W #$0006                  ;$06ABD6 |
+
+CODE_06ABD9:
+    LDA.W Obj_Category,X          ;$06ABD9 |
+    BMI CODE_06ABEB               ;$06ABDC |
+    LDA.W Obj_Pose,X              ;$06ABDE |
+    CMP.W #$0180                  ;$06ABE1 |
+    BEQ CODE_06ABF4               ;$06ABE4 |
+    CMP.W #$0182                  ;$06ABE6 |
+    BEQ CODE_06ABF4               ;$06ABE9 |
+
+CODE_06ABEB:
+    INX                           ;$06ABEB |
+    INX                           ;$06ABEC |
+    CPX.W #$000E                  ;$06ABED |
+    BCC CODE_06ABD9               ;$06ABF0 |
+    BRA CODE_06AC0D               ;$06ABF2 |
+
+
+CODE_06ABF4:
+    PHA                           ;$06ABF4 |
+    JSL.L CODE_FL_059A63          ;$06ABF5 |
+    PLA                           ;$06ABF9 |
+    ASL A                         ;$06ABFA |
+    ASL A                         ;$06ABFB |
+    TAY                           ;$06ABFC |
+    LDA.B [$8A],Y                 ;$06ABFD |
+    CMP.W #$FFFF                  ;$06ABFF |
+    BEQ CODE_06AC0D               ;$06AC02 |
+    LSR A                         ;$06AC04 |
+    AND.W #$3FFE                  ;$06AC05 |
+    TAY                           ;$06AC08 |
+    JSL.L CODE_FL_059ADC          ;$06AC09 |
 
 CODE_06AC0D:
     LDA.W Helper_Ability          ;$06AC0D |
     CMP.W #$000F                  ;$06AC10 |
     BNE CODE_06AC37               ;$06AC13 |
-    db $A2,$0E,$00,$BD,$3C,$62,$30,$0D;$06AC15 |
-    db $BD,$36,$64,$C9,$9E,$00,$F0,$0E;$06AC1D |
-    db $C9,$A0,$00,$F0,$09,$E8,$E8,$E0;$06AC25 |
-    db $16,$00,$90,$E7,$80,$04,$22,$FB;$06AC2D |
-    db $9A,$05                    ;$06AC35 |
+    LDX.W #$000E                  ;$06AC15 |
+
+CODE_06AC18:
+    LDA.W Obj_Category,X          ;$06AC18 |
+    BMI CODE_06AC2A               ;$06AC1B |
+    LDA.W Obj_Pose,X              ;$06AC1D |
+    CMP.W #$009E                  ;$06AC20 |
+    BEQ CODE_06AC33               ;$06AC23 |
+    CMP.W #$00A0                  ;$06AC25 |
+    BEQ CODE_06AC33               ;$06AC28 |
+
+CODE_06AC2A:
+    INX                           ;$06AC2A |
+    INX                           ;$06AC2B |
+    CPX.W #$0016                  ;$06AC2C |
+    BCC CODE_06AC18               ;$06AC2F |
+    BRA CODE_06AC37               ;$06AC31 |
+
+
+CODE_06AC33:
+    JSL.L CODE_FL_059AFB          ;$06AC33 |
 
 CODE_06AC37:
     JSL.L CODE_FL_069F3A          ;$06AC37 |
     RTL                           ;$06AC3B |
+
     db $15,$2B,$B5,$33,$A0,$00,$C0,$DB;$06AC3C |
     db $AC,$06,$03,$EC,$AC,$06,$C0,$92;$06AC44 |
     db $AC,$06,$35,$80,$01,$02,$08,$25;$06AC4C |
@@ -3777,13 +3995,13 @@ CODE_06AC37:
     LDX.W Obj_VAR2,Y              ;$06AC92 |
     LDA.W Obj_XPositionMirror,Y   ;$06AC95 |
     XBA                           ;$06AC98 |
-    STA.B IdentifySNES            ;$06AC99 |
+    STA.B WorkRAM_Start           ;$06AC99 |
     CLC                           ;$06AC9B |
     ADC.W $76BF,X                 ;$06AC9C |
-    STA.B DSP_SRCN                ;$06AC9F |
+    STA.B $04                     ;$06AC9F |
     LDA.W Obj_YPositionMirror,Y   ;$06ACA1 |
     XBA                           ;$06ACA4 |
-    STA.B DSP_P                   ;$06ACA5 |
+    STA.B CompressedDataAddr      ;$06ACA5 |
     CLC                           ;$06ACA7 |
     ADC.W $76C3,X                 ;$06ACA8 |
     STA.B $06                     ;$06ACAB |
@@ -3847,17 +4065,17 @@ CODE_06ACBA:
     SEC                           ;$06AD5F |
     SBC.W Obj_YPositionMirror,X   ;$06AD60 |
     STA.W Obj_YPosition,Y         ;$06AD63 |
-    STZ.B IdentifySNES            ;$06AD66 |
+    STZ.B WorkRAM_Start           ;$06AD66 |
     LDA.W Obj_XPosition,Y         ;$06AD68 |
     SEC                           ;$06AD6B |
     SBC.W Obj_XPositionMirror,X   ;$06AD6C |
     STA.W Obj_XPosition,Y         ;$06AD6F |
     STA.W Obj_VAR4,Y              ;$06AD72 |
     BPL CODE_06AD79               ;$06AD75 |
-    INC.B IdentifySNES            ;$06AD77 |
+    INC.B WorkRAM_Start           ;$06AD77 |
 
 CODE_06AD79:
-    LDA.B IdentifySNES            ;$06AD79 |
+    LDA.B WorkRAM_Start           ;$06AD79 |
     RTL                           ;$06AD7B |
     LDX.W Obj_VAR2,Y              ;$06AD7C |
     LDA.W $747D,X                 ;$06AD7F |
@@ -3954,7 +4172,7 @@ CODE_06AE0D:
     TXA                           ;$06AE15 |
     AND.W #$FF00                  ;$06AE16 |
     BPL CODE_06AE1E               ;$06AE19 |
-    db $09,$FF,$00                ;$06AE1B |
+    ORA.W #$00FF                  ;$06AE1B |
 
 CODE_06AE1E:
     XBA                           ;$06AE1E |
@@ -3962,6 +4180,7 @@ CODE_06AE1E:
     ADC.W Obj_YPosition,Y         ;$06AE20 |
     STA.W Obj_YPosition,Y         ;$06AE23 |
     RTS                           ;$06AE26 |
+
 
 CODE_FN_06AE27:
     LDX.W Obj_VAR2,Y              ;$06AE27 |
@@ -3988,6 +4207,7 @@ CODE_FN_06AE45:
     ADC.W Obj_YPosition,Y         ;$06AE56 |
     STA.W Obj_YPosition,Y         ;$06AE59 |
     RTS                           ;$06AE5C |
+
 
 CODE_FN_06AE5D:
     LDX.W Obj_VAR1,Y              ;$06AE5D |
@@ -4029,24 +4249,25 @@ CODE_06AE91:
     RTS                           ;$06AE94 |
 
 CODE_FN_06AE95:
-    STZ.B IdentifySNES            ;$06AE95 |
+    STZ.B WorkRAM_Start           ;$06AE95 |
     CMP.W #$0000                  ;$06AE97 |
     BPL CODE_06AEA2               ;$06AE9A |
     EOR.W #$FFFF                  ;$06AE9C |
     INC A                         ;$06AE9F |
-    INC.B IdentifySNES            ;$06AEA0 |
+    INC.B WorkRAM_Start           ;$06AEA0 |
 
 CODE_06AEA2:
     LSR A                         ;$06AEA2 |
     LSR A                         ;$06AEA3 |
     LSR A                         ;$06AEA4 |
-    LDX.B IdentifySNES            ;$06AEA5 |
+    LDX.B WorkRAM_Start           ;$06AEA5 |
     BEQ CODE_06AEAD               ;$06AEA7 |
     EOR.W #$FFFF                  ;$06AEA9 |
     INC A                         ;$06AEAC |
 
 CODE_06AEAD:
     RTS                           ;$06AEAD |
+
 
 CODE_FL_06AEAE:
     JSR.W CODE_FN_06AEB2          ;$06AEAE |
@@ -4105,11 +4326,30 @@ CODE_FN_06AF04:
 CODE_06AF0D:
     STA.W Obj_XSpeed,Y            ;$06AF0D |
     RTS                           ;$06AF10 |
-    db $85,$00,$A4,$39,$B9,$D0,$6D,$10;$06AF11 |
-    db $13,$A5,$00,$49,$FF,$FF,$1A,$99;$06AF19 |
-    db $6E,$6B,$8A,$49,$FF,$FF,$1A,$99;$06AF21 |
-    db $62,$6C,$80,$09,$A5,$00,$99,$6E;$06AF29 |
-    db $6B,$8A,$99,$62,$6C,$60    ;$06AF31 |
+    STA.B WorkRAM_Start           ;$06AF11 |
+    LDY.B $39                     ;$06AF13 |
+    LDA.W Obj_VAR1,Y              ;$06AF15 |
+    BPL CODE_06AF2D               ;$06AF18 |
+    LDA.B WorkRAM_Start           ;$06AF1A |
+    EOR.W #$FFFF                  ;$06AF1C |
+    INC A                         ;$06AF1F |
+    STA.W Obj_XSpeed,Y            ;$06AF20 |
+    TXA                           ;$06AF23 |
+    EOR.W #$FFFF                  ;$06AF24 |
+    INC A                         ;$06AF27 |
+    STA.W Obj_XAcceleration,Y     ;$06AF28 |
+    BRA CODE_06AF36               ;$06AF2B |
+
+
+CODE_06AF2D:
+    LDA.B WorkRAM_Start           ;$06AF2D |
+    STA.W Obj_XSpeed,Y            ;$06AF2F |
+    TXA                           ;$06AF32 |
+    STA.W Obj_XAcceleration,Y     ;$06AF33 |
+
+CODE_06AF36:
+    RTS                           ;$06AF36 |
+
 
 CODE_FN_06AF37:
     STA.W Obj_XAcceleration,Y     ;$06AF37 |
@@ -4151,18 +4391,18 @@ CODE_FL_06AF6E:
     LDA.W Obj_XPositionMirror,X   ;$06AF71 |
     CLC                           ;$06AF74 |
     ADC.W Obj_XPosition,Y         ;$06AF75 |
-    STA.B IdentifySNES            ;$06AF78 |
+    STA.B WorkRAM_Start           ;$06AF78 |
     LDA.W Obj_YPositionMirror,X   ;$06AF7A |
     CLC                           ;$06AF7D |
     ADC.W Obj_YPosition,Y         ;$06AF7E |
-    STA.B DSP_P                   ;$06AF81 |
+    STA.B CompressedDataAddr      ;$06AF81 |
     BRA CODE_06AF8F               ;$06AF83 |
 
 CODE_FL_06AF85:
     LDA.W Obj_XPosition,Y         ;$06AF85 |
-    STA.B IdentifySNES            ;$06AF88 |
+    STA.B WorkRAM_Start           ;$06AF88 |
     LDA.W Obj_YPosition,Y         ;$06AF8A |
-    STA.B DSP_P                   ;$06AF8D |
+    STA.B CompressedDataAddr      ;$06AF8D |
 
 CODE_06AF8F:
     LDX.W $35C9,Y                 ;$06AF8F |
@@ -4182,9 +4422,9 @@ CODE_06AF8F:
     AND.W #$00FF                  ;$06AFB3 |
     LSR A                         ;$06AFB6 |
     INC A                         ;$06AFB7 |
-    STA.B DSP_EVOLL               ;$06AFB8 |
-    LDX.B IdentifySNES            ;$06AFBA |
-    LDY.B DSP_P                   ;$06AFBC |
+    STA.B $2C                     ;$06AFB8 |
+    LDX.B WorkRAM_Start           ;$06AFBA |
+    LDY.B CompressedDataAddr      ;$06AFBC |
     LDA.B $28                     ;$06AFBE |
     JSL.L CODE_FL_019C9E          ;$06AFC0 |
     LDY.B $39                     ;$06AFC4 |
@@ -4244,6 +4484,7 @@ CODE_FL_06B025:
     JSR.W CODE_FN_06B029          ;$06B025 |
     RTL                           ;$06B028 |
 
+
 CODE_FN_06B029:
     LDA.W $3094                   ;$06B029 |
     AND.W #$0003                  ;$06B02C |
@@ -4254,6 +4495,7 @@ CODE_FN_06B029:
 
 CODE_06B03B:
     RTS                           ;$06B03B |
+
 
 CODE_FL_06B03C:
     LDX.W Obj_VAR2,Y              ;$06B03C |
@@ -4282,8 +4524,8 @@ CODE_06B067:
 
 CODE_FL_06B06D:
     SEP #$20                      ;$06B06D |
-    STA.B DSP_EVOLL               ;$06B06F |
-    STZ.B DSP_PMON                ;$06B071 |
+    STA.B $2C                     ;$06B06F |
+    STZ.B $2D                     ;$06B071 |
     XBA                           ;$06B073 |
     STA.B $2A                     ;$06B074 |
     STZ.B $2B                     ;$06B076 |
@@ -4306,7 +4548,7 @@ CODE_06B087:
     INC A                         ;$06B097 |
 
 CODE_06B098:
-    CMP.B DSP_EVOLL               ;$06B098 |
+    CMP.B $2C                     ;$06B098 |
 
 CODE_06B09A:
     RTL                           ;$06B09A |
@@ -4328,13 +4570,13 @@ CODE_06B0AF:
 
 CODE_JP_06B0B2:
     JSL.L CODE_FL_01C723          ;$06B0B2 |
-    STA.B IdentifySNES            ;$06B0B6 |
+    STA.B WorkRAM_Start           ;$06B0B6 |
     TYX                           ;$06B0B8 |
     LDA.L DATA8_06B0F2,X          ;$06B0B9 |
     LDX.B $39                     ;$06B0BD |
     LSR A                         ;$06B0BF |
     BCC CODE_06B0D1               ;$06B0C0 |
-    LDA.B IdentifySNES            ;$06B0C2 |
+    LDA.B WorkRAM_Start           ;$06B0C2 |
     DEC A                         ;$06B0C4 |
     BPL CODE_06B0D0               ;$06B0C5 |
     SEC                           ;$06B0C7 |
@@ -4351,13 +4593,13 @@ CODE_06B0D1:
 
 CODE_JP_06B0D2:
     JSL.L CODE_FL_01CA71          ;$06B0D2 |
-    STA.B IdentifySNES            ;$06B0D6 |
+    STA.B WorkRAM_Start           ;$06B0D6 |
     TYX                           ;$06B0D8 |
     LDA.L DATA8_06B0F2,X          ;$06B0D9 |
     LDX.B $39                     ;$06B0DD |
     LSR A                         ;$06B0DF |
     BCC CODE_06B0F1               ;$06B0E0 |
-    LDA.B IdentifySNES            ;$06B0E2 |
+    LDA.B WorkRAM_Start           ;$06B0E2 |
     INC A                         ;$06B0E4 |
     BMI CODE_06B0F0               ;$06B0E5 |
     CLC                           ;$06B0E7 |
@@ -4373,10 +4615,8 @@ CODE_06B0F1:
     RTL                           ;$06B0F1 |
 
 DATA8_06B0F2:
-    db $00,$01,$00                ;$06B0F2 |
-    db $01,$01                    ;$06B0F5 |
-    db $01,$01,$01,$01,$01,$00    ;$06B0F7 |
-    db $00                        ;$06B0FD |
+    db $00,$01,$00,$01,$01,$01,$01,$01;$06B0F2 |
+    db $01,$01,$00,$00            ;$06B0FA |
 
 CODE_FL_06B0FE:
     LDX.B $39                     ;$06B0FE |
@@ -4389,13 +4629,13 @@ CODE_FL_06B0FE:
     PLP                           ;$06B10C |
     BMI CODE_06B12F               ;$06B10D |
     JSL.L CODE_FL_01C723          ;$06B10F |
-    STA.B IdentifySNES            ;$06B113 |
+    STA.B WorkRAM_Start           ;$06B113 |
     TYX                           ;$06B115 |
     LDA.L DATA8_06B14F,X          ;$06B116 |
     LDX.B $39                     ;$06B11A |
     LSR A                         ;$06B11C |
     BCC CODE_06B12E               ;$06B11D |
-    LDA.B IdentifySNES            ;$06B11F |
+    LDA.B WorkRAM_Start           ;$06B11F |
     DEC A                         ;$06B121 |
     BPL CODE_06B12D               ;$06B122 |
     SEC                           ;$06B124 |
@@ -4412,13 +4652,13 @@ CODE_06B12E:
 
 CODE_06B12F:
     JSL.L CODE_FL_01CA71          ;$06B12F |
-    STA.B IdentifySNES            ;$06B133 |
+    STA.B WorkRAM_Start           ;$06B133 |
     TYX                           ;$06B135 |
     LDA.L DATA8_06B14F,X          ;$06B136 |
     LDX.B $39                     ;$06B13A |
     LSR A                         ;$06B13C |
     BCC CODE_06B14E               ;$06B13D |
-    LDA.B IdentifySNES            ;$06B13F |
+    LDA.B WorkRAM_Start           ;$06B13F |
     INC A                         ;$06B141 |
     BMI CODE_06B14D               ;$06B142 |
     CLC                           ;$06B144 |
@@ -4434,12 +4674,8 @@ CODE_06B14E:
     RTL                           ;$06B14E |
 
 DATA8_06B14F:
-    db $00,$01,$00                ;$06B14F |
-    db $01,$00                    ;$06B152 |
-    db $00,$00,$00                ;$06B154 |
-    db $00                        ;$06B157 |
-    db $00,$00                    ;$06B158 |
-    db $00                        ;$06B15A |
+    db $00,$01,$00,$01,$00,$00,$00,$00;$06B14F |
+    db $00,$00,$00,$00            ;$06B157 |
 
 CODE_FL_06B15B:
     LDY.B $39                     ;$06B15B |
@@ -4447,7 +4683,7 @@ CODE_FL_06B15B:
     LDA.W Obj_YPosition,Y         ;$06B160 |
     TAY                           ;$06B163 |
     JSL.L CODE_FL_01C362          ;$06B164 |
-    STA.B IdentifySNES            ;$06B168 |
+    STA.B WorkRAM_Start           ;$06B168 |
     TYX                           ;$06B16A |
     LDA.L DATA8_06B0F2,X          ;$06B16B |
     LSR A                         ;$06B16F |
@@ -4478,7 +4714,7 @@ CODE_FL_06B187:
     JSL.L CODE_FL_06B15B          ;$06B19F |
     BCC CODE_06B1B4               ;$06B1A3 |
     LDY.B $39                     ;$06B1A5 |
-    LDA.B IdentifySNES            ;$06B1A7 |
+    LDA.B WorkRAM_Start           ;$06B1A7 |
     DEC A                         ;$06B1A9 |
     BPL CODE_06B1B3               ;$06B1AA |
     CLC                           ;$06B1AC |
@@ -4491,11 +4727,11 @@ CODE_06B1B3:
 CODE_06B1B4:
     RTL                           ;$06B1B4 |
     db $00,$01,$02,$03,$04,$05,$06,$07;$06B1B5 |
-    db $08,$09,$0A,$0B            ;$06B1BD |
-    db $14,$EA,$9A,$C5,$33,$A0,$00,$C0;$06B1C1 |
-    db $E0,$B1,$06,$03,$3C,$B2,$06,$E0;$06B1C9 |
-    db $BB,$05,$02,$42,$02,$42,$04,$42;$06B1D1 |
-    db $03,$42,$05,$07,$42,$00,$00;$06B1D9 |
+    db $08,$09,$0A,$0B,$14,$EA,$9A,$C5;$06B1BD |
+    db $33,$A0,$00,$C0,$E0,$B1,$06,$03;$06B1C5 |
+    db $3C,$B2,$06,$E0,$BB,$05,$02,$42;$06B1CD |
+    db $02,$42,$04,$42,$03,$42,$05,$07;$06B1D5 |
+    db $42,$00,$00                ;$06B1DD |
     TYX                           ;$06B1E0 |
     STZ.W Obj_XPosition,X         ;$06B1E1 |
     STZ.W Obj_YPosition,X         ;$06B1E4 |
@@ -4506,10 +4742,14 @@ CODE_06B1B4:
     LDA.W Obj_Pose,X              ;$06B1F3 |
     CMP.W #$00EE                  ;$06B1F6 |
     BNE CODE_06B200               ;$06B1F9 |
-    db $A9,$04,$0C,$80,$03        ;$06B1FB |
+    LDA.W #$0C04                  ;$06B1FB |
+    BRA CODE_06B203               ;$06B1FE |
+
 
 CODE_06B200:
     LDA.W #$0CFF                  ;$06B200 |
+
+CODE_06B203:
     JSL.L CODE_FL_05E645          ;$06B203 |
     LDX.W Obj_VAR0,Y              ;$06B207 |
     BNE CODE_06B211               ;$06B20A |
@@ -4670,7 +4910,7 @@ CODE_06B39E:
     JSL.L CODE_FL_059483          ;$06B3A7 |
     JSL.L CODE_FL_00A726          ;$06B3AB |
     JSL.L CODE_FL_06AF6E          ;$06B3AF |
-    BCS UNREACH_06B3D9            ;$06B3B3 |
+    BCS CODE_06B3D9               ;$06B3B3 |
     LDA.W Obj_XPositionMirror,Y   ;$06B3B5 |
     STA.W Obj_XPosition,Y         ;$06B3B8 |
     LDA.W Obj_YPositionMirror,Y   ;$06B3BB |
@@ -4686,8 +4926,10 @@ CODE_06B39E:
     STA.W Obj_YPosition,Y         ;$06B3D5 |
     RTL                           ;$06B3D8 |
 
-UNREACH_06B3D9:
-    db $A6,$39,$5C,$42,$91,$00    ;$06B3D9 |
+CODE_06B3D9:
+    LDX.B $39                     ;$06B3D9 |
+    JML.L DestroyObject_L         ;$06B3DB |
+
     db $14,$EA,$9A,$C5,$16,$88,$A7,$33;$06B3DF |
     db $A0,$00,$C0,$0A,$B4,$06,$03,$37;$06B3E7 |
     db $B4,$06,$19,$03,$01,$00,$80,$00;$06B3EF |
@@ -4703,24 +4945,27 @@ UNREACH_06B3D9:
     STA.W Obj_XPositionFraction,Y ;$06B41C |
     STA.W Obj_YPositionFraction,Y ;$06B41F |
     LDX.W $76D1,Y                 ;$06B422 |
-    LDA.L DATA8_06B433,X          ;$06B425 |
+    LDA.L DATA16_06B433,X         ;$06B425 |
     STA.W Obj_VAR1,Y              ;$06B429 |
     LDA.W #$0000                  ;$06B42C |
     STA.W Obj_VAR0,Y              ;$06B42F |
     RTL                           ;$06B432 |
 
-DATA8_06B433:
-    db $00,$40,$00,$C0            ;$06B433 |
+DATA16_06B433:
+    dw $4000,$C000                ;$06B433 |
     LDA.W Obj_VAR3,Y              ;$06B437 |
     BNE CODE_06B43D               ;$06B43A |
-    db $6B                        ;$06B43C |
+    RTL                           ;$06B43C |
+
 
 CODE_06B43D:
     LDX.W #$0002                  ;$06B43D |
     LDA.W $7435,X                 ;$06B440 |
     BEQ CODE_06B451               ;$06B443 |
-    db $A9,$0C,$00,$A0,$12,$00,$22,$B2;$06B445 |
-    db $B4,$06,$90,$14            ;$06B44D |
+    LDA.W #$000C                  ;$06B445 |
+    LDY.W #$0012                  ;$06B448 |
+    JSL.L CODE_FL_06B4B2          ;$06B44B |
+    BCC CODE_06B465               ;$06B44F |
 
 CODE_06B451:
     LDX.W #$0004                  ;$06B451 |
@@ -4730,6 +4975,8 @@ CODE_06B451:
     LDY.W #$0012                  ;$06B45C |
     JSL.L CODE_FL_06B4B2          ;$06B45F |
     BCS CODE_06B4B1               ;$06B463 |
+
+CODE_06B465:
     LDA.W $7491,X                 ;$06B465 |
     BMI CODE_06B4B1               ;$06B468 |
     LDA.W $7449,X                 ;$06B46A |
@@ -4765,8 +5012,8 @@ CODE_06B4B1:
     RTL                           ;$06B4B1 |
 
 CODE_FL_06B4B2:
-    STA.B IdentifySNES            ;$06B4B2 |
-    STY.B DSP_P                   ;$06B4B4 |
+    STA.B WorkRAM_Start           ;$06B4B2 |
+    STY.B CompressedDataAddr      ;$06B4B4 |
     LDY.B $39                     ;$06B4B6 |
     LDA.W Obj_XPositionMirror,Y   ;$06B4B8 |
     SEC                           ;$06B4BB |
@@ -4776,7 +5023,7 @@ CODE_FL_06B4B2:
     INC A                         ;$06B4C4 |
 
 CODE_06B4C5:
-    CMP.B IdentifySNES            ;$06B4C5 |
+    CMP.B WorkRAM_Start           ;$06B4C5 |
     BCS CODE_06B4D8               ;$06B4C7 |
     LDA.W Obj_YPositionMirror,Y   ;$06B4C9 |
     SEC                           ;$06B4CC |
@@ -4786,7 +5033,7 @@ CODE_06B4C5:
     INC A                         ;$06B4D5 |
 
 CODE_06B4D6:
-    CMP.B DSP_P                   ;$06B4D6 |
+    CMP.B CompressedDataAddr      ;$06B4D6 |
 
 CODE_06B4D8:
     RTL                           ;$06B4D8 |
@@ -4798,11 +5045,11 @@ CODE_06B4D9:
     LDA.W #$0001                  ;$06B4E3 |
     STA.W $7579                   ;$06B4E6 |
     STZ.W $757B                   ;$06B4E9 |
-    LDA.W #$A6EC                  ;$06B4EC |
+    LDA.W #EndScript                  ;$06B4EC |
     STA.W Obj_TickLoopCallback,Y  ;$06B4EF |
     LDA.W #$9AEA                  ;$06B4F2 |
     LDX.W #$00C5                  ;$06B4F5 |
-    JSL.L CODE_FL_00E1CC          ;$06B4F8 |
+    JSL.L SetObjSpriteMap          ;$06B4F8 |
     LDA.W #$0078                  ;$06B4FC |
     STA.W Obj_ZLayer,Y            ;$06B4FF |
     LDA.W #$0000                  ;$06B502 |
@@ -4854,22 +5101,33 @@ CODE_06B53D:
     STA.W Obj_VAR3,Y              ;$06B574 |
     JSL.L CODE_FL_00E091          ;$06B577 |
     LDX.W Obj_VAR0,Y              ;$06B57B |
-    JMP.W (UNREACH_06B581,X)      ;$06B57E |
-
-UNREACH_06B581:
-    db $BE,$BC                    ;$06B581 |
-    db $E9,$BC,$5F,$BD            ;$06B583 |
-    db $30,$BE,$01,$BF            ;$06B587 |
-    db $BD,$BF                    ;$06B58B |
-    db $10,$C0                    ;$06B58D |
-    db $85,$C0,$E1,$C0,$5D,$C1,$D0,$C1;$06B58F |
-    db $34,$C2                    ;$06B597 |
-    db $5D,$C1                    ;$06B599 |
-    db $87,$C2,$5D,$C1,$1C,$C3    ;$06B59B |
-    db $ED,$C3                    ;$06B5A1 |
-    db $40,$C4,$C4,$C4,$95,$C5    ;$06B5A3 |
-    db $DD,$BC,$DD,$BC,$DD,$BC,$DD,$BC;$06B5A9 |
-    db $DD,$BC                    ;$06B5B1 |
+    JMP.W (PTR16_06B581,X)        ;$06B57E |
+PTR16_06B581:
+    dw CODE_06BCBE                ;$06B581 |
+    dw CODE_06BCE9                ;$06B583 |
+    dw CODE_06BD5F                ;$06B585 |
+    dw CODE_06BE30                ;$06B587 |
+    dw CODE_06BF01                ;$06B589 |
+    dw CODE_06BFBD                ;$06B58B |
+    dw CODE_06C010                ;$06B58D |
+    dw CODE_06C085                ;$06B58F |
+    dw CODE_06C0E1                ;$06B591 |
+    dw CODE_06C15D                ;$06B593 |
+    dw CODE_06C1D0                ;$06B595 |
+    dw CODE_06C234                ;$06B597 |
+    dw CODE_06C15D                ;$06B599 |
+    dw CODE_06C287                ;$06B59B |
+    dw CODE_06C15D                ;$06B59D |
+    dw CODE_06C31C                ;$06B59F |
+    dw CODE_06C3ED                ;$06B5A1 |
+    dw CODE_06C440                ;$06B5A3 |
+    dw CODE_06C4C4                ;$06B5A5 |
+    dw CODE_06C595                ;$06B5A7 |
+    dw CODE_06BCDD                ;$06B5A9 |
+    dw CODE_06BCDD                ;$06B5AB |
+    dw CODE_06BCDD                ;$06B5AD |
+    dw CODE_06BCDD                ;$06B5AF |
+    dw CODE_06BCDD                ;$06B5B1 |
 
 CODE_FL_06B5B3:
     LDA.W Obj_VAR0,Y              ;$06B5B3 |
@@ -4877,33 +5135,42 @@ CODE_FL_06B5B3:
     CLC                           ;$06B5B7 |
     ADC.W Obj_VAR0,Y              ;$06B5B8 |
     TAX                           ;$06B5BB |
-    LDA.L UNREACH_06B5CE,X        ;$06B5BC |
+    LDA.L PTR24_06B5CE,X          ;$06B5BC |
     STA.W Obj_SpriteMapAddr,Y     ;$06B5C0 |
-    LDA.L UNREACH_06B5D0,X        ;$06B5C3 |
+    LDA.L PTR24_06B5D0,X          ;$06B5C3 |
     AND.W #$00FF                  ;$06B5C7 |
     STA.W Obj_SpriteMapBank,Y     ;$06B5CA |
     RTL                           ;$06B5CD |
-
-UNREACH_06B5CE:
-    db $EA,$9A                    ;$06B5CE |
-
-UNREACH_06B5D0:
-    db $C5                        ;$06B5D0 |
-    db $C4,$5E,$C5,$C4,$5E,$C5,$C4;$06B5D1 |
-    db $5E,$C5                    ;$06B5D8 |
-    db $C4,$5E,$C5,$C4,$5E,$C5,$C4;$06B5DA |
-    db $5E,$C5                    ;$06B5E1 |
-    db $C4,$5E,$C5,$C4,$5E,$C5,$C4,$5E;$06B5E3 |
-    db $C5,$C4,$5E,$C5,$C4,$5E,$C5,$C4;$06B5EB |
-    db $5E,$C5,$C4,$5E,$C5,$C4,$5E,$C5;$06B5F3 |
-    db $C4,$5E,$C5,$C4,$5E,$C5,$C4,$5E;$06B5FB |
-    db $C5,$C4,$5E,$C5,$C4,$5E,$C5,$EA;$06B603 |
-    db $9A,$C5,$EA,$9A,$C5,$EA,$9A,$C5;$06B60B |
-    db $EA,$9A,$C5,$EA,$9A,$C5    ;$06B613 |
+PTR24_06B5CE:
+    dl DATA8_C59AEA               ;$06B5CE |
+    dl DATA8_C55EC4               ;$06B5D1 |
+    dl DATA8_C55EC4               ;$06B5D4 |
+    dl DATA8_C55EC4               ;$06B5D7 |
+    dl DATA8_C55EC4               ;$06B5DA |
+    dl DATA8_C55EC4               ;$06B5DD |
+    dl DATA8_C55EC4               ;$06B5E0 |
+    dl DATA8_C55EC4               ;$06B5E3 |
+    dl DATA8_C55EC4               ;$06B5E6 |
+    dl DATA8_C55EC4               ;$06B5E9 |
+    dl DATA8_C55EC4               ;$06B5EC |
+    dl DATA8_C55EC4               ;$06B5EF |
+    dl DATA8_C55EC4               ;$06B5F2 |
+    dl DATA8_C55EC4               ;$06B5F5 |
+    dl DATA8_C55EC4               ;$06B5F8 |
+    dl DATA8_C55EC4               ;$06B5FB |
+    dl DATA8_C55EC4               ;$06B5FE |
+    dl DATA8_C55EC4               ;$06B601 |
+    dl DATA8_C55EC4               ;$06B604 |
+    dl DATA8_C55EC4               ;$06B607 |
+    dl DATA8_C59AEA               ;$06B60A |
+    dl DATA8_C59AEA               ;$06B60D |
+    dl DATA8_C59AEA               ;$06B610 |
+    dl DATA8_C59AEA               ;$06B613 |
+    dl DATA8_C59AEA               ;$06B616 |
 
 CODE_FL_06B619:
     LDX.W Obj_VAR0,Y              ;$06B619 |
-    LDA.L UNREACH_06B62A,X        ;$06B61C |
+    LDA.L DATA16_06B62A,X         ;$06B61C |
     LDX.W Obj_VAR1,Y              ;$06B620 |
     BPL CODE_06B626               ;$06B623 |
     INC A                         ;$06B625 |
@@ -4912,18 +5179,14 @@ CODE_06B626:
     STA.W Obj_Pose,Y              ;$06B626 |
     RTL                           ;$06B629 |
 
-UNREACH_06B62A:
-    db $06,$00                    ;$06B62A |
-    db $6C,$00,$1E,$00            ;$06B62C |
-    db $5C,$00                    ;$06B630 |
-    db $74,$00,$00,$00            ;$06B632 |
-    db $04,$00                    ;$06B636 |
-    db $1C,$00,$0A,$00,$14,$00,$18,$00;$06B638 |
-    db $02,$00,$14,$00,$50,$00,$14,$00;$06B640 |
-    db $2E,$00,$90,$00,$98,$00,$3E,$00;$06B648 |
-    db $92,$00                    ;$06B650 |
-    db $06,$00,$06,$00,$06,$00,$06,$00;$06B652 |
-    db $06,$00                    ;$06B65A |
+DATA16_06B62A:
+    dw $0006,$006C,$001E,$005C    ;$06B62A |
+    dw $0074,$0000,$0004,$001C    ;$06B632 |
+    dw $000A,$0014,$0018,$0002    ;$06B63A |
+    dw $0014,$0050,$0014,$002E    ;$06B642 |
+    dw $0090,$0098,$003E,$0092    ;$06B64A |
+    dw $0006,$0006,$0006,$0006    ;$06B652 |
+    dw $0006                      ;$06B65A |
 
 CODE_JP_06B65C:
     AND.W #$7FFF                  ;$06B65C |
@@ -4959,7 +5222,7 @@ CODE_06B68D:
     LDA.W #$0258                  ;$06B6A3 |
     STA.W Obj_VAR3,Y              ;$06B6A6 |
     LDX.W Obj_VAR0,Y              ;$06B6A9 |
-    JMP.W (UNREACH_06B6EA,X)      ;$06B6AC |
+    JMP.W (PTR16_06B6EA,X)        ;$06B6AC |
     JSL.L CODE_FL_06C934          ;$06B6AF |
     JSR.W CODE_FN_06BAD1          ;$06B6B3 |
     JSL.L CODE_FL_00A784          ;$06B6B6 |
@@ -4971,13 +5234,16 @@ CODE_06B68D:
     BCS CODE_06B6E9               ;$06B6C7 |
     BEQ CODE_06B6E9               ;$06B6C9 |
     BPL CODE_06B6D5               ;$06B6CB |
-    db $A9,$00,$00,$99,$E8,$6B,$80,$14;$06B6CD |
+    LDA.W #$0000                  ;$06B6CD |
+    STA.W Obj_YSpeed,Y            ;$06B6D0 |
+    BRA CODE_06B6E9               ;$06B6D3 |
+
 
 CODE_06B6D5:
     LDA.W #$0003                  ;$06B6D5 |
     STA.W Obj_VAR4,Y              ;$06B6D8 |
     LDX.W Obj_VAR0,Y              ;$06B6DB |
-    LDA.L UNREACH_06B8FC,X        ;$06B6DE |
+    LDA.L PTR16_06B8FC,X          ;$06B6DE |
     STA.W Obj_ScriptAddress,Y     ;$06B6E2 |
     TYX                           ;$06B6E5 |
     STZ.W Obj_ScriptTimer,X       ;$06B6E6 |
@@ -4985,21 +5251,32 @@ CODE_06B6D5:
 CODE_06B6E9:
     RTL                           ;$06B6E9 |
 
-UNREACH_06B6EA:
-    db $BE,$BC                    ;$06B6EA |
-    db $48,$BD,$19,$BE            ;$06B6EC |
-    db $EA,$BE                    ;$06B6F0 |
-    db $A6,$BF,$F9,$BF            ;$06B6F2 |
-    db $6E,$C0                    ;$06B6F6 |
-    db $CA,$C0                    ;$06B6F8 |
-    db $46,$C1,$B5,$C1,$1D,$C2    ;$06B6FA |
-    db $70,$C2,$B5,$C1,$05,$C3,$B5,$C1;$06B700 |
-    db $D6,$C3                    ;$06B708 |
-    db $29,$C4                    ;$06B70A |
-    db $8D,$C4                    ;$06B70C |
-    db $7E,$C5,$F8,$C5            ;$06B70E |
-    db $BE,$BC,$BE,$BC,$BE,$BC,$BE,$BC;$06B712 |
-    db $BE,$BC                    ;$06B71A |
+PTR16_06B6EA:
+    dw CODE_06BCBE                ;$06B6EA |
+    dw CODE_06BD48                ;$06B6EC |
+    dw CODE_06BE19                ;$06B6EE |
+    dw CODE_06BEEA                ;$06B6F0 |
+    dw CODE_06BFA6                ;$06B6F2 |
+    dw CODE_06BFF9                ;$06B6F4 |
+    dw CODE_06C06E                ;$06B6F6 |
+    dw CODE_06C0CA                ;$06B6F8 |
+    dw CODE_06C146                ;$06B6FA |
+    dw CODE_06C1B5                ;$06B6FC |
+    dw CODE_06C21D                ;$06B6FE |
+    dw CODE_06C270                ;$06B700 |
+    dw CODE_06C1B5                ;$06B702 |
+    dw CODE_06C305                ;$06B704 |
+    dw CODE_06C1B5                ;$06B706 |
+    dw CODE_06C3D6                ;$06B708 |
+    dw CODE_06C429                ;$06B70A |
+    dw CODE_06C48D                ;$06B70C |
+    dw CODE_06C57E                ;$06B70E |
+    dw CODE_06C5F8                ;$06B710 |
+    dw CODE_06BCBE                ;$06B712 |
+    dw CODE_06BCBE                ;$06B714 |
+    dw CODE_06BCBE                ;$06B716 |
+    dw CODE_06BCBE                ;$06B718 |
+    dw CODE_06BCBE                ;$06B71A |
 
 CODE_JP_06B71C:
     JSL.L CODE_FL_05E5D2          ;$06B71C |
@@ -5016,7 +5293,7 @@ CODE_JP_06B71C:
     JSL.L CODE_FL_00E1B7          ;$06B73D |
     LDA.W #$9AEA                  ;$06B741 |
     LDX.W #$00C5                  ;$06B744 |
-    JSL.L CODE_FL_00E1CC          ;$06B747 |
+    JSL.L SetObjSpriteMap          ;$06B747 |
     LDA.W #$0218                  ;$06B74B |
     JSL.L CODE_FL_00E169          ;$06B74E |
     LDA.W #$0180                  ;$06B752 |
@@ -5038,14 +5315,14 @@ CODE_JP_06B71C:
     DEC.W Obj_VAR3,X              ;$06B784 |
     LDX.W Obj_VAR3,Y              ;$06B787 |
     BMI CODE_06B7B4               ;$06B78A |
-    LDA.L DATA8_06B7D3,X          ;$06B78C |
+    LDA.L DATA16_06B7D3,X         ;$06B78C |
     AND.W #$00FF                  ;$06B790 |
     TAX                           ;$06B793 |
-    LDA.L DATA8_06B7CB,X          ;$06B794 |
+    LDA.L DATA16_06B7CB,X         ;$06B794 |
     CLC                           ;$06B798 |
     ADC.W Obj_YPosition,Y         ;$06B799 |
     STA.W Obj_YPositionMirror,Y   ;$06B79C |
-    LDA.L DATA8_06B7C3,X          ;$06B79F |
+    LDA.L DATA16_06B7C3,X         ;$06B79F |
     LDX.W Obj_VAR1,Y              ;$06B7A3 |
     BPL CODE_06B7AC               ;$06B7A6 |
     EOR.W #$FFFF                  ;$06B7A8 |
@@ -5067,18 +5344,17 @@ CODE_06B7B4:
 CODE_06B7C2:
     RTL                           ;$06B7C2 |
 
-DATA8_06B7C3:
-    db $08,$00,$08,$00,$FD,$FF,$F8,$FF;$06B7C3 |
+DATA16_06B7C3:
+    dw $0008,$0008,$FFFD,$FFF8    ;$06B7C3 |
 
-DATA8_06B7CB:
-    db $F0,$FF,$F4,$FF,$F5,$FF,$F6,$FF;$06B7CB |
+DATA16_06B7CB:
+    dw $FFF0,$FFF4,$FFF5,$FFF6    ;$06B7CB |
 
-DATA8_06B7D3:
-    db $04,$06,$06,$06,$06,$06,$06,$06;$06B7D3 |
-    db $06,$04,$02,$02,$02,$02,$02,$02;$06B7DB |
-    db $02,$02,$02,$02,$02,$02,$00,$00;$06B7E3 |
-    db $00                        ;$06B7EB |
-    db $00                        ;$06B7EC |
+DATA16_06B7D3:
+    dw $0604,$0606,$0606,$0606    ;$06B7D3 |
+    dw $0406,$0202,$0202,$0202    ;$06B7DB |
+    dw $0202,$0202,$0202,$0000    ;$06B7E3 |
+    dw $0000                      ;$06B7EB |
 
 CODE_FL_06B7ED:
     CLC                           ;$06B7ED |
@@ -5111,9 +5387,9 @@ CODE_06B827:
     LDY.B $39                     ;$06B827 |
     LDA.W Obj_XPosition,Y         ;$06B829 |
     BMI CODE_06B838               ;$06B82C |
-    CMP.W Room_Bound_Offset_X     ;$06B82E |
+    CMP.W CurrentRoom_BoundaryLeft;$06B82E |
     BCC CODE_06B838               ;$06B831 |
-    CMP.W Room_Size_X             ;$06B833 |
+    CMP.W CurrentRoom_BoundaryRight;$06B833 |
     BCC CODE_06B84B               ;$06B836 |
 
 CODE_06B838:
@@ -5147,27 +5423,39 @@ CODE_06B874:
     LDA.W #$0002                  ;$06B874 |
     STA.W Obj_VAR4,Y              ;$06B877 |
     LDX.W Obj_VAR0,Y              ;$06B87A |
-    LDA.L UNREACH_06B88C,X        ;$06B87D |
+    LDA.L PTR16_06B88C,X          ;$06B87D |
     STA.W Obj_ScriptAddress,Y     ;$06B881 |
     TYX                           ;$06B884 |
     STZ.W Obj_ScriptTimer,X       ;$06B885 |
 
 CODE_06B888:
     JML.L CODE_JL_06C8C4          ;$06B888 |
-
-UNREACH_06B88C:
-    db $BE,$BC                    ;$06B88C |
-    db $18,$BD,$AA,$BD            ;$06B88E |
-    db $7B,$BE,$76,$BF            ;$06B892 |
-    db $C9,$BF                    ;$06B896 |
-    db $2D,$C0,$A0,$C0,$10,$C1    ;$06B898 |
-    db $70,$C1,$ED,$C1,$40,$C2    ;$06B89E |
-    db $70,$C1,$C4,$C2            ;$06B8A4 |
-    db $70,$C1,$67,$C3            ;$06B8A8 |
-    db $F9,$C3,$5D,$C4            ;$06B8AC |
-    db $0F,$C5,$AC,$C5            ;$06B8B0 |
-    db $BE,$BC,$BE,$BC,$BE,$BC,$BE,$BC;$06B8B4 |
-    db $BE,$BC                    ;$06B8BC |
+PTR16_06B88C:
+    dw CODE_06BCBE                ;$06B88C |
+    dw CODE_06BD18                ;$06B88E |
+    dw CODE_06BDAA                ;$06B890 |
+    dw CODE_06BE7B                ;$06B892 |
+    dw CODE_06BF76                ;$06B894 |
+    dw CODE_06BFC9                ;$06B896 |
+    dw CODE_06C02D                ;$06B898 |
+    dw CODE_06C0A0                ;$06B89A |
+    dw CODE_06C110                ;$06B89C |
+    dw CODE_06C170                ;$06B89E |
+    dw CODE_06C1ED                ;$06B8A0 |
+    dw CODE_06C240                ;$06B8A2 |
+    dw CODE_06C170                ;$06B8A4 |
+    dw CODE_06C2C4                ;$06B8A6 |
+    dw CODE_06C170                ;$06B8A8 |
+    dw CODE_06C367                ;$06B8AA |
+    dw CODE_06C3F9                ;$06B8AC |
+    dw CODE_06C45D                ;$06B8AE |
+    dw CODE_06C50F                ;$06B8B0 |
+    dw CODE_06C5AC                ;$06B8B2 |
+    dw CODE_06BCBE                ;$06B8B4 |
+    dw CODE_06BCBE                ;$06B8B6 |
+    dw CODE_06BCBE                ;$06B8B8 |
+    dw CODE_06BCBE                ;$06B8BA |
+    dw CODE_06BCBE                ;$06B8BC |
     JSL.L CODE_FL_06C934          ;$06B8BE |
     JSR.W CODE_FN_06BAD1          ;$06B8C2 |
     JSL.L CODE_FL_00A784          ;$06B8C5 |
@@ -5179,37 +5467,48 @@ UNREACH_06B88C:
     BCS CODE_06B8F8               ;$06B8D6 |
     BEQ CODE_06B8F8               ;$06B8D8 |
     BPL CODE_06B8E4               ;$06B8DA |
-    db $A9,$00,$00,$99,$E8,$6B,$80,$14;$06B8DC |
+    LDA.W #$0000                  ;$06B8DC |
+    STA.W Obj_YSpeed,Y            ;$06B8DF |
+    BRA CODE_06B8F8               ;$06B8E2 |
+
 
 CODE_06B8E4:
     LDA.W #$0003                  ;$06B8E4 |
     STA.W Obj_VAR4,Y              ;$06B8E7 |
     LDX.W Obj_VAR0,Y              ;$06B8EA |
-    LDA.L UNREACH_06B8FC,X        ;$06B8ED |
+    LDA.L PTR16_06B8FC,X          ;$06B8ED |
     STA.W Obj_ScriptAddress,Y     ;$06B8F1 |
     TYX                           ;$06B8F4 |
     STZ.W Obj_ScriptTimer,X       ;$06B8F5 |
 
 CODE_06B8F8:
     JML.L CODE_JL_06C8C4          ;$06B8F8 |
-
-UNREACH_06B8FC:
-    db $BE,$BC                    ;$06B8FC |
-    db $2E,$BD,$FF,$BD            ;$06B8FE |
-    db $D0,$BE                    ;$06B902 |
-    db $8C,$BF,$DF,$BF            ;$06B904 |
-    db $54,$C0                    ;$06B908 |
-    db $B0,$C0                    ;$06B90A |
-    db $2C,$C1                    ;$06B90C |
-    db $9B,$C1                    ;$06B90E |
-    db $03,$C2                    ;$06B910 |
-    db $56,$C2                    ;$06B912 |
-    db $9B,$C1                    ;$06B914 |
-    db $EB,$C2,$9B,$C1,$BC,$C3    ;$06B916 |
-    db $0F,$C4,$73,$C4            ;$06B91C |
-    db $64,$C5,$DE,$C5            ;$06B920 |
-    db $BE,$BC,$BE,$BC,$BE,$BC,$BE,$BC;$06B924 |
-    db $BE,$BC                    ;$06B92C |
+PTR16_06B8FC:
+    dw CODE_06BCBE                ;$06B8FC |
+    dw CODE_06BD2E                ;$06B8FE |
+    dw CODE_06BDFF                ;$06B900 |
+    dw CODE_06BED0                ;$06B902 |
+    dw CODE_06BF8C                ;$06B904 |
+    dw CODE_06BFDF                ;$06B906 |
+    dw CODE_06C054                ;$06B908 |
+    dw CODE_06C0B0                ;$06B90A |
+    dw CODE_06C12C                ;$06B90C |
+    dw CODE_06C19B                ;$06B90E |
+    dw CODE_06C203                ;$06B910 |
+    dw CODE_06C256                ;$06B912 |
+    dw CODE_06C19B                ;$06B914 |
+    dw CODE_06C2EB                ;$06B916 |
+    dw CODE_06C19B                ;$06B918 |
+    dw CODE_06C3BC                ;$06B91A |
+    dw CODE_06C40F                ;$06B91C |
+    dw CODE_06C473                ;$06B91E |
+    dw CODE_06C564                ;$06B920 |
+    dw CODE_06C5DE                ;$06B922 |
+    dw CODE_06BCBE                ;$06B924 |
+    dw CODE_06BCBE                ;$06B926 |
+    dw CODE_06BCBE                ;$06B928 |
+    dw CODE_06BCBE                ;$06B92A |
+    dw CODE_06BCBE                ;$06B92C |
     JSR.W CODE_FN_06BAD1          ;$06B92E |
     JSL.L CODE_FL_00A784          ;$06B931 |
     LDA.W #$0001                  ;$06B935 |
@@ -5227,41 +5526,98 @@ CODE_06B94E:
     LDA.W #$0004                  ;$06B94E |
     STA.W Obj_VAR4,Y              ;$06B951 |
     LDX.W Obj_VAR0,Y              ;$06B954 |
-    LDA.L UNREACH_06B966,X        ;$06B957 |
+    LDA.L PTR16_06B966,X          ;$06B957 |
     STA.W Obj_ScriptAddress,Y     ;$06B95B |
     TYX                           ;$06B95E |
     STZ.W Obj_ScriptTimer,X       ;$06B95F |
 
 CODE_06B962:
     JML.L CODE_JL_06C8C4          ;$06B962 |
+PTR16_06B966:
+    dw CODE_06BCBE                ;$06B966 |
+    dw CODE_06BD3E                ;$06B968 |
+    dw CODE_06BE0F                ;$06B96A |
+    dw CODE_06BEE0                ;$06B96C |
+    dw CODE_06BF9C                ;$06B96E |
+    dw CODE_06BFEF                ;$06B970 |
+    dw CODE_06C064                ;$06B972 |
+    dw CODE_06C0C0                ;$06B974 |
+    dw CODE_06C13C                ;$06B976 |
+    dw CODE_06C1AB                ;$06B978 |
+    dw CODE_06C213                ;$06B97A |
+    dw CODE_06C266                ;$06B97C |
+    dw CODE_06C1AB                ;$06B97E |
+    dw CODE_06C2FB                ;$06B980 |
+    dw CODE_06C1AB                ;$06B982 |
+    dw CODE_06C3CC                ;$06B984 |
+    dw CODE_06C41F                ;$06B986 |
+    dw CODE_06C483                ;$06B988 |
+    dw CODE_06C574                ;$06B98A |
+    dw CODE_06C5EE                ;$06B98C |
+    dw CODE_06BCBE                ;$06B98E |
+    dw CODE_06BCBE                ;$06B990 |
+    dw CODE_06BCBE                ;$06B992 |
+    dw CODE_06BCBE                ;$06B994 |
+    dw CODE_06BCBE                ;$06B996 |
+    JSL.L CODE_FL_06C934          ;$06B998 |
+    JSR.W CODE_FN_06BAD1          ;$06B99C |
+    JSL.L CODE_FL_00A784          ;$06B99F |
+    LDA.W #$0000                  ;$06B9A3 |
+    JSL.L CODE_FL_06BB11          ;$06B9A6 |
+    PHP                           ;$06B9AA |
+    JSL.L CODE_FL_06BBDB          ;$06B9AB |
+    PLP                           ;$06B9AF |
+    RTL                           ;$06B9B0 |
 
-UNREACH_06B966:
-    db $BE,$BC                    ;$06B966 |
-    db $3E,$BD                    ;$06B968 |
-    db $0F,$BE,$E0,$BE,$9C,$BF,$EF,$BF;$06B96A |
-    db $64,$C0,$C0,$C0,$3C,$C1,$AB,$C1;$06B972 |
-    db $13,$C2,$66,$C2,$AB,$C1    ;$06B97A |
-    db $FB,$C2                    ;$06B980 |
-    db $AB,$C1,$CC,$C3,$1F,$C4,$83,$C4;$06B982 |
-    db $74,$C5,$EE,$C5,$BE,$BC,$BE,$BC;$06B98A |
-    db $BE,$BC,$BE,$BC,$BE,$BC,$22,$34;$06B992 |
-    db $C9,$06,$20,$D1,$BA,$22,$84,$A7;$06B99A |
-    db $00,$A9,$00,$00,$22,$11,$BB,$06;$06B9A2 |
-    db $08,$22,$DB,$BB,$06,$28,$6B,$22;$06B9AA |
-    db $34,$C9,$06,$20,$D1,$BA,$22,$84;$06B9B2 |
-    db $A7,$00,$A9,$00,$00,$22,$64,$BB;$06B9BA |
-    db $06,$08,$22,$1B,$BC,$06,$28,$6B;$06B9C2 |
-    db $22,$34,$C9,$06,$20,$D1,$BA,$22;$06B9CA |
-    db $84,$A7,$00,$A9,$00,$00,$22,$64;$06B9D2 |
-    db $BB,$06,$08,$22,$1B,$BC,$06,$28;$06B9DA |
-    db $B0,$0E,$F0,$34,$10,$1D,$A9,$00;$06B9E2 |
-    db $00,$99,$E8,$6B,$5C,$28,$CA,$06;$06B9EA |
-    db $A9,$04,$00,$BE,$D0,$6D,$10,$03;$06B9F2 |
-    db $A9,$0C,$00,$22,$28,$CA,$06,$5C;$06B9FA |
-    db $BB,$3A,$D0,$A9,$08,$00,$22,$28;$06BA02 |
-    db $CA,$06,$BE,$56,$6D,$BF,$8C,$B8;$06BA0A |
-    db $06,$99,$9E,$67,$BB,$9E,$24,$67;$06BA12 |
-    db $6B                        ;$06BA1A |
+    JSL.L CODE_FL_06C934          ;$06B9B1 |
+    JSR.W CODE_FN_06BAD1          ;$06B9B5 |
+    JSL.L CODE_FL_00A784          ;$06B9B8 |
+    LDA.W #$0000                  ;$06B9BC |
+    JSL.L CODE_FL_06BB64          ;$06B9BF |
+    PHP                           ;$06B9C3 |
+    JSL.L CODE_FL_06BC1B          ;$06B9C4 |
+    PLP                           ;$06B9C8 |
+    RTL                           ;$06B9C9 |
+
+    JSL.L CODE_FL_06C934          ;$06B9CA |
+    JSR.W CODE_FN_06BAD1          ;$06B9CE |
+    JSL.L CODE_FL_00A784          ;$06B9D1 |
+    LDA.W #$0000                  ;$06B9D5 |
+    JSL.L CODE_FL_06BB64          ;$06B9D8 |
+    PHP                           ;$06B9DC |
+    JSL.L CODE_FL_06BC1B          ;$06B9DD |
+    PLP                           ;$06B9E1 |
+    BCS CODE_06B9F2               ;$06B9E2 |
+    BEQ CODE_06BA1A               ;$06B9E4 |
+    BPL CODE_06BA05               ;$06B9E6 |
+    LDA.W #$0000                  ;$06B9E8 |
+    STA.W Obj_YSpeed,Y            ;$06B9EB |
+    JML.L CODE_FL_06CA28          ;$06B9EE |
+
+
+CODE_06B9F2:
+    LDA.W #$0004                  ;$06B9F2 |
+    LDX.W Obj_VAR1,Y              ;$06B9F5 |
+    BPL CODE_06B9FD               ;$06B9F8 |
+    LDA.W #$000C                  ;$06B9FA |
+
+CODE_06B9FD:
+    JSL.L CODE_FL_06CA28          ;$06B9FD |
+    JML.L CODE_FL_D03ABB          ;$06BA01 |
+
+
+CODE_06BA05:
+    LDA.W #$0008                  ;$06BA05 |
+    JSL.L CODE_FL_06CA28          ;$06BA08 |
+    LDX.W Obj_VAR0,Y              ;$06BA0C |
+    LDA.L PTR16_06B88C,X          ;$06BA0F |
+    STA.W Obj_ScriptAddress,Y     ;$06BA13 |
+    TYX                           ;$06BA16 |
+    STZ.W Obj_ScriptTimer,X       ;$06BA17 |
+
+CODE_06BA1A:
+    RTL                           ;$06BA1A |
+
     JSL.L CODE_FL_06C934          ;$06BA1B |
     JSR.W CODE_FN_06BAD1          ;$06BA1F |
     JSL.L CODE_FL_00A784          ;$06BA22 |
@@ -5313,18 +5669,41 @@ CODE_06BA8E:
 CODE_FL_06BA8F:
     LDX.W $7709                   ;$06BA8F |
     BEQ CODE_06BACE               ;$06BA92 |
-    db $BC,$6E,$6B,$F0,$35,$10,$17,$A4;$06BA94 |
-    db $39,$B9,$92,$68,$CD,$66,$33,$90;$06BA9C |
-    db $29,$A4,$39,$A9,$F8,$FF,$22,$5A;$06BAA4 |
-    db $C8,$06,$90,$1E,$80,$19,$A4,$39;$06BAAC |
-    db $B9,$92,$68,$30,$12,$CD,$64,$33;$06BAB4 |
-    db $F0,$02,$B0,$0E,$A4,$39,$A9,$08;$06BABC |
-    db $00,$22,$00,$C8,$06,$90,$03,$EE;$06BAC4 |
-    db $7B,$75                    ;$06BACC |
+    LDY.W Obj_XSpeed,X            ;$06BA94 |
+    BEQ CODE_06BACE               ;$06BA97 |
+    BPL CODE_06BAB2               ;$06BA99 |
+    LDY.B $39                     ;$06BA9B |
+    LDA.W Obj_XPositionMirror,Y   ;$06BA9D |
+    CMP.W CurrentRoom_BoundaryRight;$06BAA0 |
+    BCC CODE_06BACE               ;$06BAA3 |
+    LDY.B $39                     ;$06BAA5 |
+    LDA.W #$FFF8                  ;$06BAA7 |
+    JSL.L CODE_FL_06C85A          ;$06BAAA |
+    BCC CODE_06BACE               ;$06BAAE |
+    BRA CODE_06BACB               ;$06BAB0 |
+
+
+CODE_06BAB2:
+    LDY.B $39                     ;$06BAB2 |
+    LDA.W Obj_XPositionMirror,Y   ;$06BAB4 |
+    BMI CODE_06BACB               ;$06BAB7 |
+    CMP.W CurrentRoom_BoundaryLeft;$06BAB9 |
+    BEQ CODE_06BAC0               ;$06BABC |
+    BCS CODE_06BACE               ;$06BABE |
+
+CODE_06BAC0:
+    LDY.B $39                     ;$06BAC0 |
+    LDA.W #$0008                  ;$06BAC2 |
+    JSL.L CODE_FL_06C800          ;$06BAC5 |
+    BCC CODE_06BACE               ;$06BAC9 |
+
+CODE_06BACB:
+    INC.W $757B                   ;$06BACB |
 
 CODE_06BACE:
     LDY.B $39                     ;$06BACE |
     RTL                           ;$06BAD0 |
+
 
 CODE_FN_06BAD1:
     LDA.W $757B                   ;$06BAD1 |
@@ -5333,7 +5712,7 @@ CODE_FN_06BAD1:
     BEQ CODE_06BAE5               ;$06BAD9 |
     LDA.W Obj_YPositionMirror,Y   ;$06BADB |
     BMI CODE_06BAE5               ;$06BADE |
-    CMP.W Room_Size_Y             ;$06BAE0 |
+    CMP.W CurrentRoom_BoundaryBottom;$06BAE0 |
     BCS CODE_06BAF9               ;$06BAE3 |
 
 CODE_06BAE5:
@@ -5365,7 +5744,7 @@ CODE_FL_06BB11:
     JSL.L CODE_FL_06C701          ;$06BB15 |
     PHP                           ;$06BB19 |
     BNE CODE_06BB1E               ;$06BB1A |
-    STZ.B DSP_EVOLL               ;$06BB1C |
+    STZ.B $2C                     ;$06BB1C |
 
 CODE_06BB1E:
     BCS CODE_06BB22               ;$06BB1E |
@@ -5373,11 +5752,11 @@ CODE_06BB1E:
 
 CODE_06BB22:
     LDX.B $2A                     ;$06BB22 |
-    LDA.B DSP_EVOLL               ;$06BB24 |
+    LDA.B $2C                     ;$06BB24 |
     JSR.W CODE_FN_06BBB9          ;$06BB26 |
-    BCS UNREACH_06BB40            ;$06BB29 |
+    BCS CODE_06BB40               ;$06BB29 |
     LDA.W $33B4                   ;$06BB2B |
-    BNE UNREACH_06BB40            ;$06BB2E |
+    BNE CODE_06BB40               ;$06BB2E |
     PLP                           ;$06BB30 |
     PHP                           ;$06BB31 |
     BCC CODE_06BB3D               ;$06BB32 |
@@ -5390,12 +5769,27 @@ CODE_06BB3D:
     CLC                           ;$06BB3E |
     RTL                           ;$06BB3F |
 
-UNREACH_06BB40:
-    db $9C,$79,$75,$90,$16,$22,$BB,$3A;$06BB40 |
-    db $D0,$9C,$79,$75,$A9,$CF,$AF,$99;$06BB48 |
-    db $3C,$63,$A9,$06,$00,$99,$B6,$63;$06BB50 |
-    db $28,$38,$6B,$A9,$52,$C6,$99,$9E;$06BB58 |
-    db $67,$28,$38,$6B            ;$06BB60 |
+CODE_06BB40:
+    STZ.W $7579                   ;$06BB40 |
+    BCC CODE_06BB5B               ;$06BB43 |
+    JSL.L CODE_FL_D03ABB          ;$06BB45 |
+    STZ.W $7579                   ;$06BB49 |
+    LDA.W #$AFCF                  ;$06BB4C |
+    STA.W Obj_TickCallbackAddr,Y  ;$06BB4F |
+    LDA.W #$0006                  ;$06BB52 |
+    STA.W Obj_TickCallbackBank,Y  ;$06BB55 |
+    PLP                           ;$06BB58 |
+    SEC                           ;$06BB59 |
+    RTL                           ;$06BB5A |
+
+
+CODE_06BB5B:
+    LDA.W #$C652                  ;$06BB5B |
+    STA.W Obj_ScriptAddress,Y     ;$06BB5E |
+    PLP                           ;$06BB61 |
+    SEC                           ;$06BB62 |
+    RTL                           ;$06BB63 |
+
 
 CODE_FL_06BB64:
     LDX.W #$0008                  ;$06BB64 |
@@ -5403,7 +5797,7 @@ CODE_FL_06BB64:
     JSL.L CODE_FL_06C701          ;$06BB6A |
     PHP                           ;$06BB6E |
     BNE CODE_06BB73               ;$06BB6F |
-    STZ.B DSP_EVOLL               ;$06BB71 |
+    STZ.B $2C                     ;$06BB71 |
 
 CODE_06BB73:
     BCS CODE_06BB77               ;$06BB73 |
@@ -5411,7 +5805,7 @@ CODE_06BB73:
 
 CODE_06BB77:
     LDX.B $2A                     ;$06BB77 |
-    LDA.B DSP_EVOLL               ;$06BB79 |
+    LDA.B $2C                     ;$06BB79 |
     JSR.W CODE_FN_06BBB9          ;$06BB7B |
     BCS CODE_06BB95               ;$06BB7E |
     LDA.W $33B4                   ;$06BB80 |
@@ -5524,27 +5918,32 @@ CODE_FL_06BC1B:
 CODE_06BC5A:
     RTL                           ;$06BC5A |
     LDX.W Obj_VAR9,Y              ;$06BC5B |
-    JMP.W (DATA8_06BC61,X)        ;$06BC5E |
+    JMP.W (PTR16_06BC61,X)        ;$06BC5E |
+PTR16_06BC61:
+    dw CODE_06BC65                ;$06BC61 |
+    dw CODE_06BC65                ;$06BC63 |
 
-DATA8_06BC61:
-    db $65,$BC                    ;$06BC61 |
-    db $65,$BC                    ;$06BC63 |
+CODE_06BC65:
     LDA.W Current_SubGame         ;$06BC65 |
     CMP.W #$0005                  ;$06BC68 |
     BNE CODE_06BC7F               ;$06BC6B |
     LDA.W Obj_VAR5,Y              ;$06BC6D |
     CMP.W #$0000                  ;$06BC70 |
-    BEQ UNREACH_06BC7A            ;$06BC73 |
+    BEQ CODE_06BC7A               ;$06BC73 |
     CMP.W #$0003                  ;$06BC75 |
     BNE CODE_06BC7F               ;$06BC78 |
 
-UNREACH_06BC7A:
-    db $A9,$00,$00,$80,$07        ;$06BC7A |
+CODE_06BC7A:
+    LDA.W #$0000                  ;$06BC7A |
+    BRA CODE_06BC86               ;$06BC7D |
+
 
 CODE_06BC7F:
     LDA.W Obj_VAR0,Y              ;$06BC7F |
     LSR A                         ;$06BC82 |
     ORA.W #$8000                  ;$06BC83 |
+
+CODE_06BC86:
     JSL.L CODE_FL_05972C          ;$06BC86 |
     STZ.W $7579                   ;$06BC8A |
     JML.L DestroyUsedObject       ;$06BC8D |
@@ -5557,7 +5956,9 @@ CODE_JP_06BC91:
     JSL.L CODE_FL_00E1B7          ;$06BC9D |
     LDA.W #$9AEA                  ;$06BCA1 |
     LDX.W #$00C5                  ;$06BCA4 |
-    JSL.L CODE_FL_00E1CC          ;$06BCA7 |
+    JSL.L SetObjSpriteMap          ;$06BCA7 |
+
+CODE_06BCAB:
     JSL.L CODE_FL_06C9B8          ;$06BCAB |
     JSL.L CODE_FL_06C9C9          ;$06BCAF |
 
@@ -5565,12 +5966,27 @@ CODE_JP_06BCB3:
     JSL.L CODE_FL_06C9F2          ;$06BCB3 |
     JSL.L CODE_FL_00E091          ;$06BCB7 |
     JMP.W CODE_JP_06BCB3          ;$06BCBB |
-    db $22,$BF,$E1,$00,$A9,$00,$01,$A2;$06BCBE |
-    db $00,$00,$22,$50,$E6,$00,$A9,$00;$06BCC6 |
-    db $FE,$A2,$10,$00,$22,$48,$E6,$00;$06BCCE |
-    db $22,$03,$E1,$00,$4C,$0F,$C6,$A9;$06BCD6 |
-    db $CA,$B9,$A2,$06,$00,$22,$B7,$E1;$06BCDE |
-    db $00,$80,$C2                ;$06BCE6 |
+
+CODE_06BCBE:
+    JSL.L CODE_FL_00E1BF          ;$06BCBE |
+    LDA.W #$0100                  ;$06BCC2 |
+    LDX.W #$0000                  ;$06BCC5 |
+    JSL.L CODE_FL_00E650          ;$06BCC8 |
+    LDA.W #$FE00                  ;$06BCCC |
+    LDX.W #$0010                  ;$06BCCF |
+    JSL.L CODE_FL_00E648          ;$06BCD2 |
+    JSL.L CODE_FL_00E103          ;$06BCD6 |
+    JMP.W CODE_JP_06C60F          ;$06BCDA |
+
+
+CODE_06BCDD:
+    LDA.W #$B9CA                  ;$06BCDD |
+    LDX.W #$0006                  ;$06BCE0 |
+    JSL.L CODE_FL_00E1B7          ;$06BCE3 |
+    BRA CODE_06BCAB               ;$06BCE7 |
+
+
+CODE_06BCE9:
     LDA.W #$00E0                  ;$06BCE9 |
     LDX.W #$FCE0                  ;$06BCEC |
     JSL.L CODE_FL_00E539          ;$06BCEF |
@@ -5587,6 +6003,8 @@ CODE_JP_06BCF9:
     LDA.W #$0003                  ;$06BD0E |
     JSL.L CODE_FL_00E269          ;$06BD11 |
     JMP.W CODE_JP_06BCF9          ;$06BD15 |
+
+CODE_06BD18:
     LDA.W #$0040                  ;$06BD18 |
     LDX.W #$FE40                  ;$06BD1B |
     JSL.L CODE_FL_00E539          ;$06BD1E |
@@ -5594,14 +6012,20 @@ CODE_JP_06BCF9:
     LDX.W #$0006                  ;$06BD25 |
     JSL.L CODE_FL_00E1B7          ;$06BD28 |
     BRA CODE_06BD52               ;$06BD2C |
+
+CODE_06BD2E:
     LDA.W #$B92E                  ;$06BD2E |
     LDX.W #$0006                  ;$06BD31 |
     JSL.L CODE_FL_00E1B7          ;$06BD34 |
     JSL.L CODE_FL_00E47A          ;$06BD38 |
     BRA CODE_06BD52               ;$06BD3C |
+
+CODE_06BD3E:
     LDA.W #$B8BE                  ;$06BD3E |
     LDX.W #$0006                  ;$06BD41 |
     JSL.L CODE_FL_00E1B7          ;$06BD44 |
+
+CODE_06BD48:
     JSL.L CODE_FL_00E465          ;$06BD48 |
     LDA.W #$0020                  ;$06BD4C |
     STA.W Obj_YAcceleration,Y     ;$06BD4F |
@@ -5613,6 +6037,8 @@ CODE_06BD52:
 CODE_06BD59:
     JSL.L CODE_FL_00E091          ;$06BD59 |
     BRA CODE_06BD59               ;$06BD5D |
+
+CODE_06BD5F:
     LDA.W #$00C0                  ;$06BD5F |
     LDX.W #$FA00                  ;$06BD62 |
     JSL.L CODE_FL_00E539          ;$06BD65 |
@@ -5637,6 +6063,8 @@ CODE_JP_06BD6F:
     LDA.W #$0003                  ;$06BDA0 |
     JSL.L CODE_FL_00E269          ;$06BDA3 |
     JMP.W CODE_JP_06BD6F          ;$06BDA7 |
+
+CODE_06BDAA:
     LDA.W #$0040                  ;$06BDAA |
     LDX.W #$FB00                  ;$06BDAD |
     JSL.L CODE_FL_00E539          ;$06BDB0 |
@@ -5664,13 +6092,20 @@ CODE_JP_06BDC4:
     LDA.W #$0001                  ;$06BDF5 |
     JSL.L CODE_FL_00E269          ;$06BDF8 |
     JMP.W CODE_JP_06BDC4          ;$06BDFC |
+
+CODE_06BDFF:
     LDA.W #$B92E                  ;$06BDFF |
     LDX.W #$0006                  ;$06BE02 |
     JSL.L CODE_FL_00E1B7          ;$06BE05 |
     JSL.L CODE_FL_00E47A          ;$06BE09 |
     BRA CODE_06BE23               ;$06BE0D |
-    db $A9,$BE,$B8,$A2,$06,$00,$22,$B7;$06BE0F |
-    db $E1,$00                    ;$06BE17 |
+
+CODE_06BE0F:
+    LDA.W #$B8BE                  ;$06BE0F |
+    LDX.W #$0006                  ;$06BE12 |
+    JSL.L CODE_FL_00E1B7          ;$06BE15 |
+
+CODE_06BE19:
     JSL.L CODE_FL_00E465          ;$06BE19 |
     LDA.W #$0040                  ;$06BE1D |
     STA.W Obj_YAcceleration,Y     ;$06BE20 |
@@ -5682,58 +6117,157 @@ CODE_06BE23:
 CODE_06BE2A:
     JSL.L CODE_FL_00E091          ;$06BE2A |
     BRA CODE_06BE2A               ;$06BE2E |
-    db $A9,$E0,$00,$A2,$E0,$FC,$22,$39;$06BE30 |
-    db $E5,$00,$A9,$20,$00,$99,$DC,$6C;$06BE38 |
-    db $A9,$5C,$02,$22,$2A,$E2,$00,$A9;$06BE40 |
-    db $02,$00,$22,$69,$E2,$00,$A9,$02;$06BE48 |
-    db $00,$22,$69,$E2,$00,$A9,$02,$00;$06BE50 |
-    db $22,$69,$E2,$00,$A9,$02,$00,$22;$06BE58 |
-    db $69,$E2,$00,$A9,$02,$00,$22,$69;$06BE60 |
-    db $E2,$00,$A9,$02,$00,$22,$69,$E2;$06BE68 |
-    db $00,$A9,$02,$00,$22,$69,$E2,$00;$06BE70 |
-    db $4C,$40,$BE,$A9,$40,$00,$A2,$40;$06BE78 |
-    db $FE,$22,$39,$E5,$00,$A9,$BE,$B8;$06BE80 |
-    db $A2,$06,$00,$22,$B7,$E1,$00,$A9;$06BE88 |
-    db $20,$00,$99,$DC,$6C,$A9,$5C,$03;$06BE90 |
-    db $22,$2A,$E2,$00,$A9,$03,$00,$22;$06BE98 |
-    db $69,$E2,$00,$A9,$03,$00,$22,$69;$06BEA0 |
-    db $E2,$00,$A9,$03,$00,$22,$69,$E2;$06BEA8 |
-    db $00,$A9,$03,$00,$22,$69,$E2,$00;$06BEB0 |
-    db $A9,$03,$00,$22,$69,$E2,$00,$A9;$06BEB8 |
-    db $03,$00,$22,$69,$E2,$00,$A9,$03;$06BEC0 |
-    db $00,$22,$69,$E2,$00,$4C,$95,$BE;$06BEC8 |
-    db $A9,$2E,$B9,$A2,$06,$00,$22,$B7;$06BED0 |
-    db $E1,$00,$22,$7A,$E4,$00,$80,$14;$06BED8 |
-    db $A9,$BE,$B8,$A2,$06,$00,$22,$B7;$06BEE0 |
-    db $E1,$00,$22,$65,$E4,$00,$A9,$20;$06BEE8 |
-    db $00,$99,$DC,$6C,$A9,$66,$00,$22;$06BEF0 |
-    db $F7,$E1,$00,$22,$91,$E0,$00,$80;$06BEF8 |
-    db $FA,$A9,$08,$01,$A2,$00,$FB,$22;$06BF00 |
-    db $39,$E5,$00,$A9,$40,$00,$99,$DC;$06BF08 |
-    db $6C,$A9,$74,$01,$22,$2A,$E2,$00;$06BF10 |
-    db $A9,$01,$00,$22,$69,$E2,$00,$A9;$06BF18 |
-    db $01,$00,$22,$69,$E2,$00,$A9,$01;$06BF20 |
-    db $00,$22,$69,$E2,$00,$A9,$01,$00;$06BF28 |
-    db $22,$69,$E2,$00,$A9,$01,$00,$22;$06BF30 |
-    db $69,$E2,$00,$A9,$01,$00,$22,$69;$06BF38 |
-    db $E2,$00,$A9,$01,$00,$22,$69,$E2;$06BF40 |
-    db $00,$A9,$01,$00,$22,$69,$E2,$00;$06BF48 |
-    db $A9,$01,$00,$22,$69,$E2,$00,$A9;$06BF50 |
-    db $01,$00,$22,$69,$E2,$00,$A9,$01;$06BF58 |
-    db $00,$22,$69,$E2,$00,$A9,$01,$00;$06BF60 |
-    db $22,$69,$E2,$00,$A9,$01,$00,$22;$06BF68 |
-    db $69,$E2,$00,$4C,$11,$BF,$A9,$40;$06BF70 |
-    db $00,$A2,$00,$FD,$22,$39,$E5,$00;$06BF78 |
-    db $A9,$BE,$B8,$A2,$06,$00,$22,$B7;$06BF80 |
-    db $E1,$00,$80,$1E            ;$06BF88 |
+
+
+CODE_06BE30:
+    LDA.W #$00E0                  ;$06BE30 |
+    LDX.W #$FCE0                  ;$06BE33 |
+    JSL.L CODE_FL_00E539          ;$06BE36 |
+    LDA.W #$0020                  ;$06BE3A |
+    STA.W Obj_YAcceleration,Y     ;$06BE3D |
+
+CODE_JP_06BE40:
+    LDA.W #$025C                  ;$06BE40 |
+    JSL.L CODE_FL_00E22A          ;$06BE43 |
+    LDA.W #$0002                  ;$06BE47 |
+    JSL.L CODE_FL_00E269          ;$06BE4A |
+    LDA.W #$0002                  ;$06BE4E |
+    JSL.L CODE_FL_00E269          ;$06BE51 |
+    LDA.W #$0002                  ;$06BE55 |
+    JSL.L CODE_FL_00E269          ;$06BE58 |
+    LDA.W #$0002                  ;$06BE5C |
+    JSL.L CODE_FL_00E269          ;$06BE5F |
+    LDA.W #$0002                  ;$06BE63 |
+    JSL.L CODE_FL_00E269          ;$06BE66 |
+    LDA.W #$0002                  ;$06BE6A |
+    JSL.L CODE_FL_00E269          ;$06BE6D |
+    LDA.W #$0002                  ;$06BE71 |
+    JSL.L CODE_FL_00E269          ;$06BE74 |
+    JMP.W CODE_JP_06BE40          ;$06BE78 |
+
+
+CODE_06BE7B:
+    LDA.W #$0040                  ;$06BE7B |
+    LDX.W #$FE40                  ;$06BE7E |
+    JSL.L CODE_FL_00E539          ;$06BE81 |
+    LDA.W #$B8BE                  ;$06BE85 |
+    LDX.W #$0006                  ;$06BE88 |
+    JSL.L CODE_FL_00E1B7          ;$06BE8B |
+    LDA.W #$0020                  ;$06BE8F |
+    STA.W Obj_YAcceleration,Y     ;$06BE92 |
+
+CODE_JP_06BE95:
+    LDA.W #$035C                  ;$06BE95 |
+    JSL.L CODE_FL_00E22A          ;$06BE98 |
+    LDA.W #$0003                  ;$06BE9C |
+    JSL.L CODE_FL_00E269          ;$06BE9F |
+    LDA.W #$0003                  ;$06BEA3 |
+    JSL.L CODE_FL_00E269          ;$06BEA6 |
+    LDA.W #$0003                  ;$06BEAA |
+    JSL.L CODE_FL_00E269          ;$06BEAD |
+    LDA.W #$0003                  ;$06BEB1 |
+    JSL.L CODE_FL_00E269          ;$06BEB4 |
+    LDA.W #$0003                  ;$06BEB8 |
+    JSL.L CODE_FL_00E269          ;$06BEBB |
+    LDA.W #$0003                  ;$06BEBF |
+    JSL.L CODE_FL_00E269          ;$06BEC2 |
+    LDA.W #$0003                  ;$06BEC6 |
+    JSL.L CODE_FL_00E269          ;$06BEC9 |
+    JMP.W CODE_JP_06BE95          ;$06BECD |
+
+
+CODE_06BED0:
+    LDA.W #$B92E                  ;$06BED0 |
+    LDX.W #$0006                  ;$06BED3 |
+    JSL.L CODE_FL_00E1B7          ;$06BED6 |
+    JSL.L CODE_FL_00E47A          ;$06BEDA |
+    BRA CODE_06BEF4               ;$06BEDE |
+
+
+CODE_06BEE0:
+    LDA.W #$B8BE                  ;$06BEE0 |
+    LDX.W #$0006                  ;$06BEE3 |
+    JSL.L CODE_FL_00E1B7          ;$06BEE6 |
+
+CODE_06BEEA:
+    JSL.L CODE_FL_00E465          ;$06BEEA |
+    LDA.W #$0020                  ;$06BEEE |
+    STA.W Obj_YAcceleration,Y     ;$06BEF1 |
+
+CODE_06BEF4:
+    LDA.W #$0066                  ;$06BEF4 |
+    JSL.L CODE_FL_00E1F7          ;$06BEF7 |
+
+CODE_06BEFB:
+    JSL.L CODE_FL_00E091          ;$06BEFB |
+    BRA CODE_06BEFB               ;$06BEFF |
+
+
+CODE_06BF01:
+    LDA.W #$0108                  ;$06BF01 |
+    LDX.W #$FB00                  ;$06BF04 |
+    JSL.L CODE_FL_00E539          ;$06BF07 |
+    LDA.W #$0040                  ;$06BF0B |
+    STA.W Obj_YAcceleration,Y     ;$06BF0E |
+
+CODE_JP_06BF11:
+    LDA.W #$0174                  ;$06BF11 |
+    JSL.L CODE_FL_00E22A          ;$06BF14 |
+    LDA.W #$0001                  ;$06BF18 |
+    JSL.L CODE_FL_00E269          ;$06BF1B |
+    LDA.W #$0001                  ;$06BF1F |
+    JSL.L CODE_FL_00E269          ;$06BF22 |
+    LDA.W #$0001                  ;$06BF26 |
+    JSL.L CODE_FL_00E269          ;$06BF29 |
+    LDA.W #$0001                  ;$06BF2D |
+    JSL.L CODE_FL_00E269          ;$06BF30 |
+    LDA.W #$0001                  ;$06BF34 |
+    JSL.L CODE_FL_00E269          ;$06BF37 |
+    LDA.W #$0001                  ;$06BF3B |
+    JSL.L CODE_FL_00E269          ;$06BF3E |
+    LDA.W #$0001                  ;$06BF42 |
+    JSL.L CODE_FL_00E269          ;$06BF45 |
+    LDA.W #$0001                  ;$06BF49 |
+    JSL.L CODE_FL_00E269          ;$06BF4C |
+    LDA.W #$0001                  ;$06BF50 |
+    JSL.L CODE_FL_00E269          ;$06BF53 |
+    LDA.W #$0001                  ;$06BF57 |
+    JSL.L CODE_FL_00E269          ;$06BF5A |
+    LDA.W #$0001                  ;$06BF5E |
+    JSL.L CODE_FL_00E269          ;$06BF61 |
+    LDA.W #$0001                  ;$06BF65 |
+    JSL.L CODE_FL_00E269          ;$06BF68 |
+    LDA.W #$0001                  ;$06BF6C |
+    JSL.L CODE_FL_00E269          ;$06BF6F |
+    JMP.W CODE_JP_06BF11          ;$06BF73 |
+
+
+CODE_06BF76:
+    LDA.W #$0040                  ;$06BF76 |
+    LDX.W #$FD00                  ;$06BF79 |
+    JSL.L CODE_FL_00E539          ;$06BF7C |
+    LDA.W #$B8BE                  ;$06BF80 |
+    LDX.W #$0006                  ;$06BF83 |
+    JSL.L CODE_FL_00E1B7          ;$06BF86 |
+    BRA CODE_06BFAA               ;$06BF8A |
+
+
+CODE_06BF8C:
     LDA.W #$B92E                  ;$06BF8C |
     LDX.W #$0006                  ;$06BF8F |
     JSL.L CODE_FL_00E1B7          ;$06BF92 |
     JSL.L CODE_FL_00E47A          ;$06BF96 |
     BRA CODE_06BFB0               ;$06BF9A |
-    db $A9,$BE,$B8,$A2,$06,$00,$22,$B7;$06BF9C |
-    db $E1,$00                    ;$06BFA4 |
+
+CODE_06BF9C:
+    LDA.W #$B8BE                  ;$06BF9C |
+    LDX.W #$0006                  ;$06BF9F |
+    JSL.L CODE_FL_00E1B7          ;$06BFA2 |
+
+CODE_06BFA6:
     JSL.L CODE_FL_00E465          ;$06BFA6 |
+
+CODE_06BFAA:
     LDA.W #$0040                  ;$06BFAA |
     STA.W Obj_YAcceleration,Y     ;$06BFAD |
 
@@ -5744,10 +6278,15 @@ CODE_06BFB0:
 CODE_06BFB7:
     JSL.L CODE_FL_00E091          ;$06BFB7 |
     BRA CODE_06BFB7               ;$06BFBB |
+
+
+CODE_06BFBD:
     LDA.W #$0080                  ;$06BFBD |
     LDX.W #$FD80                  ;$06BFC0 |
     JSL.L CODE_FL_00E539          ;$06BFC3 |
     BRA CODE_06BFFD               ;$06BFC7 |
+
+CODE_06BFC9:
     LDA.W #$0040                  ;$06BFC9 |
     LDX.W #$FF00                  ;$06BFCC |
     JSL.L CODE_FL_00E539          ;$06BFCF |
@@ -5755,13 +6294,20 @@ CODE_06BFB7:
     LDX.W #$0006                  ;$06BFD6 |
     JSL.L CODE_FL_00E1B7          ;$06BFD9 |
     BRA CODE_06BFFD               ;$06BFDD |
+
+CODE_06BFDF:
     LDA.W #$B92E                  ;$06BFDF |
     LDX.W #$0006                  ;$06BFE2 |
     JSL.L CODE_FL_00E1B7          ;$06BFE5 |
     JSL.L CODE_FL_00E47A          ;$06BFE9 |
     BRA CODE_06C003               ;$06BFED |
-    db $A9,$BE,$B8,$A2,$06,$00,$22,$B7;$06BFEF |
-    db $E1,$00                    ;$06BFF7 |
+
+CODE_06BFEF:
+    LDA.W #$B8BE                  ;$06BFEF |
+    LDX.W #$0006                  ;$06BFF2 |
+    JSL.L CODE_FL_00E1B7          ;$06BFF5 |
+
+CODE_06BFF9:
     JSL.L CODE_FL_00E465          ;$06BFF9 |
 
 CODE_06BFFD:
@@ -5775,21 +6321,67 @@ CODE_06C003:
 CODE_06C00A:
     JSL.L CODE_FL_00E091          ;$06C00A |
     BRA CODE_06C00A               ;$06C00E |
-    db $A9,$80,$00,$A2,$80,$FC,$22,$39;$06C010 |
-    db $E5,$00,$A9,$28,$00,$99,$DC,$6C;$06C018 |
-    db $A9,$04,$00,$22,$F7,$E1,$00,$22;$06C020 |
-    db $91,$E0,$00,$80,$FA,$A9,$40,$00;$06C028 |
-    db $A2,$40,$FD,$22,$39,$E5,$00,$A9;$06C030 |
-    db $28,$00,$99,$DC,$6C,$A9,$BE,$B8;$06C038 |
-    db $A2,$06,$00,$22,$B7,$E1,$00,$A9;$06C040 |
-    db $06,$00,$22,$F7,$E1,$00,$22,$91;$06C048 |
-    db $E0,$00,$80,$FA,$A9,$2E,$B9,$A2;$06C050 |
-    db $06,$00,$22,$B7,$E1,$00,$22,$7A;$06C058 |
-    db $E4,$00,$80,$14,$A9,$BE,$B8,$A2;$06C060 |
-    db $06,$00,$22,$B7,$E1,$00,$22,$65;$06C068 |
-    db $E4,$00,$A9,$28,$00,$99,$DC,$6C;$06C070 |
-    db $A9,$08,$00,$22,$F7,$E1,$00,$22;$06C078 |
-    db $91,$E0,$00,$80,$FA        ;$06C080 |
+
+
+CODE_06C010:
+    LDA.W #$0080                  ;$06C010 |
+    LDX.W #$FC80                  ;$06C013 |
+    JSL.L CODE_FL_00E539          ;$06C016 |
+    LDA.W #$0028                  ;$06C01A |
+    STA.W Obj_YAcceleration,Y     ;$06C01D |
+    LDA.W #$0004                  ;$06C020 |
+    JSL.L CODE_FL_00E1F7          ;$06C023 |
+
+CODE_06C027:
+    JSL.L CODE_FL_00E091          ;$06C027 |
+    BRA CODE_06C027               ;$06C02B |
+
+
+CODE_06C02D:
+    LDA.W #$0040                  ;$06C02D |
+    LDX.W #$FD40                  ;$06C030 |
+    JSL.L CODE_FL_00E539          ;$06C033 |
+    LDA.W #$0028                  ;$06C037 |
+    STA.W Obj_YAcceleration,Y     ;$06C03A |
+    LDA.W #$B8BE                  ;$06C03D |
+    LDX.W #$0006                  ;$06C040 |
+    JSL.L CODE_FL_00E1B7          ;$06C043 |
+    LDA.W #$0006                  ;$06C047 |
+    JSL.L CODE_FL_00E1F7          ;$06C04A |
+
+CODE_06C04E:
+    JSL.L CODE_FL_00E091          ;$06C04E |
+    BRA CODE_06C04E               ;$06C052 |
+
+
+CODE_06C054:
+    LDA.W #$B92E                  ;$06C054 |
+    LDX.W #$0006                  ;$06C057 |
+    JSL.L CODE_FL_00E1B7          ;$06C05A |
+    JSL.L CODE_FL_00E47A          ;$06C05E |
+    BRA CODE_06C078               ;$06C062 |
+
+
+CODE_06C064:
+    LDA.W #$B8BE                  ;$06C064 |
+    LDX.W #$0006                  ;$06C067 |
+    JSL.L CODE_FL_00E1B7          ;$06C06A |
+
+CODE_06C06E:
+    JSL.L CODE_FL_00E465          ;$06C06E |
+    LDA.W #$0028                  ;$06C072 |
+    STA.W Obj_YAcceleration,Y     ;$06C075 |
+
+CODE_06C078:
+    LDA.W #$0008                  ;$06C078 |
+    JSL.L CODE_FL_00E1F7          ;$06C07B |
+
+CODE_06C07F:
+    JSL.L CODE_FL_00E091          ;$06C07F |
+    BRA CODE_06C07F               ;$06C083 |
+
+
+CODE_06C085:
     LDA.W #$0200                  ;$06C085 |
     LDX.W #$0000                  ;$06C088 |
     JSL.L CODE_FL_00E539          ;$06C08B |
@@ -5798,18 +6390,27 @@ CODE_06C00A:
     JSL.L CODE_FL_00E5CE          ;$06C095 |
     LDA.W #$1C1C                  ;$06C099 |
     JSL.L CODE_FL_00E22A          ;$06C09C |
+
+CODE_06C0A0:
     LDA.W #$B8BE                  ;$06C0A0 |
     LDX.W #$0006                  ;$06C0A3 |
     JSL.L CODE_FL_00E1B7          ;$06C0A6 |
     JSL.L CODE_FL_00E465          ;$06C0AA |
     BRA CODE_06C0CE               ;$06C0AE |
+
+CODE_06C0B0:
     LDA.W #$B92E                  ;$06C0B0 |
     LDX.W #$0006                  ;$06C0B3 |
     JSL.L CODE_FL_00E1B7          ;$06C0B6 |
     JSL.L CODE_FL_00E47A          ;$06C0BA |
     BRA CODE_06C0D4               ;$06C0BE |
-    db $A9,$BE,$B8,$A2,$06,$00,$22,$B7;$06C0C0 |
-    db $E1,$00                    ;$06C0C8 |
+
+CODE_06C0C0:
+    LDA.W #$B8BE                  ;$06C0C0 |
+    LDX.W #$0006                  ;$06C0C3 |
+    JSL.L CODE_FL_00E1B7          ;$06C0C6 |
+
+CODE_06C0CA:
     JSL.L CODE_FL_00E465          ;$06C0CA |
 
 CODE_06C0CE:
@@ -5823,6 +6424,9 @@ CODE_06C0D4:
 CODE_06C0DB:
     JSL.L CODE_FL_00E091          ;$06C0DB |
     BRA CODE_06C0DB               ;$06C0DF |
+
+
+CODE_06C0E1:
     LDA.W #$0100                  ;$06C0E1 |
     LDX.W #$F900                  ;$06C0E4 |
     JSL.L CODE_FL_00E539          ;$06C0E7 |
@@ -5839,22 +6443,55 @@ CODE_JP_06C0F1:
     LDA.W #$0004                  ;$06C106 |
     JSL.L CODE_FL_00E269          ;$06C109 |
     JMP.W CODE_JP_06C0F1          ;$06C10D |
-    db $A9,$40,$00,$A2,$00,$FD,$22,$39;$06C110 |
-    db $E5,$00,$A9,$BE,$B8,$A2,$06,$00;$06C118 |
-    db $22,$B7,$E1,$00,$A9,$50,$00,$99;$06C120 |
-    db $DC,$6C,$80,$24,$A9,$2E,$B9,$A2;$06C128 |
-    db $06,$00,$22,$B7,$E1,$00,$22,$7A;$06C130 |
-    db $E4,$00,$80,$14,$A9,$BE,$B8,$A2;$06C138 |
-    db $06,$00,$22,$B7,$E1,$00,$22,$65;$06C140 |
-    db $E4,$00,$A9,$50,$00,$99,$DC,$6C;$06C148 |
-    db $A9,$12,$00,$22,$F7,$E1,$00,$22;$06C150 |
-    db $91,$E0,$00,$80,$FA        ;$06C158 |
+
+CODE_06C110:
+    LDA.W #$0040                  ;$06C110 |
+    LDX.W #$FD00                  ;$06C113 |
+    JSL.L CODE_FL_00E539          ;$06C116 |
+    LDA.W #$B8BE                  ;$06C11A |
+    LDX.W #$0006                  ;$06C11D |
+    JSL.L CODE_FL_00E1B7          ;$06C120 |
+    LDA.W #$0050                  ;$06C124 |
+    STA.W Obj_YAcceleration,Y     ;$06C127 |
+    BRA CODE_06C150               ;$06C12A |
+
+
+CODE_06C12C:
+    LDA.W #$B92E                  ;$06C12C |
+    LDX.W #$0006                  ;$06C12F |
+    JSL.L CODE_FL_00E1B7          ;$06C132 |
+    JSL.L CODE_FL_00E47A          ;$06C136 |
+    BRA CODE_06C150               ;$06C13A |
+
+
+CODE_06C13C:
+    LDA.W #$B8BE                  ;$06C13C |
+    LDX.W #$0006                  ;$06C13F |
+    JSL.L CODE_FL_00E1B7          ;$06C142 |
+
+CODE_06C146:
+    JSL.L CODE_FL_00E465          ;$06C146 |
+    LDA.W #$0050                  ;$06C14A |
+    STA.W Obj_YAcceleration,Y     ;$06C14D |
+
+CODE_06C150:
+    LDA.W #$0012                  ;$06C150 |
+    JSL.L CODE_FL_00E1F7          ;$06C153 |
+
+CODE_06C157:
+    JSL.L CODE_FL_00E091          ;$06C157 |
+    BRA CODE_06C157               ;$06C15B |
+
+
+CODE_06C15D:
     LDA.W #$0050                  ;$06C15D |
     LDX.W #$FE60                  ;$06C160 |
     JSL.L CODE_FL_00E539          ;$06C163 |
     LDA.W #$000A                  ;$06C167 |
     STA.W Obj_YAcceleration,Y     ;$06C16A |
     JMP.W CODE_JP_06C18A          ;$06C16D |
+
+CODE_06C170:
     LDA.W #$0000                  ;$06C170 |
     LDX.W #$FF00                  ;$06C173 |
     JSL.L CODE_FL_00E539          ;$06C176 |
@@ -5870,13 +6507,20 @@ CODE_JP_06C18A:
     LDA.W #$0002                  ;$06C191 |
     JSL.L CODE_FL_00E269          ;$06C194 |
     JMP.W CODE_JP_06C18A          ;$06C198 |
+
+CODE_06C19B:
     LDA.W #$B92E                  ;$06C19B |
     LDX.W #$0006                  ;$06C19E |
     JSL.L CODE_FL_00E1B7          ;$06C1A1 |
     JSL.L CODE_FL_00E47A          ;$06C1A5 |
     BRA CODE_06C1B9               ;$06C1A9 |
-    db $A9,$BE,$B8,$A2,$06,$00,$22,$B7;$06C1AB |
-    db $E1,$00                    ;$06C1B3 |
+
+CODE_06C1AB:
+    LDA.W #$B8BE                  ;$06C1AB |
+    LDX.W #$0006                  ;$06C1AE |
+    JSL.L CODE_FL_00E1B7          ;$06C1B1 |
+
+CODE_06C1B5:
     JSL.L CODE_FL_00E465          ;$06C1B5 |
 
 CODE_06C1B9:
@@ -5889,6 +6533,8 @@ CODE_JP_06C1BF:
     LDA.W #$0003                  ;$06C1C6 |
     JSL.L CODE_FL_00E269          ;$06C1C9 |
     JMP.W CODE_JP_06C1BF          ;$06C1CD |
+
+CODE_06C1D0:
     LDA.W #$0100                  ;$06C1D0 |
     LDX.W #$F800                  ;$06C1D3 |
     JSL.L CODE_FL_00E539          ;$06C1D6 |
@@ -5900,6 +6546,8 @@ CODE_JP_06C1BF:
 CODE_06C1E7:
     JSL.L CODE_FL_00E091          ;$06C1E7 |
     BRA CODE_06C1E7               ;$06C1EB |
+
+CODE_06C1ED:
     LDA.W #$0000                  ;$06C1ED |
     LDX.W #$FD00                  ;$06C1F0 |
     JSL.L CODE_FL_00E539          ;$06C1F3 |
@@ -5907,24 +6555,42 @@ CODE_06C1E7:
     LDX.W #$0006                  ;$06C1FA |
     JSL.L CODE_FL_00E1B7          ;$06C1FD |
     BRA CODE_06C221               ;$06C201 |
-    db $A9,$2E,$B9,$A2,$06,$00,$22,$B7;$06C203 |
-    db $E1,$00,$22,$7A,$E4,$00,$80,$14;$06C20B |
-    db $A9,$BE,$B8,$A2,$06,$00,$22,$B7;$06C213 |
-    db $E1,$00,$22,$65,$E4,$00    ;$06C21B |
+
+CODE_06C203:
+    LDA.W #$B92E                  ;$06C203 |
+    LDX.W #$0006                  ;$06C206 |
+    JSL.L CODE_FL_00E1B7          ;$06C209 |
+    JSL.L CODE_FL_00E47A          ;$06C20D |
+    BRA CODE_06C227               ;$06C211 |
+
+
+CODE_06C213:
+    LDA.W #$B8BE                  ;$06C213 |
+    LDX.W #$0006                  ;$06C216 |
+    JSL.L CODE_FL_00E1B7          ;$06C219 |
+
+CODE_06C21D:
+    JSL.L CODE_FL_00E465          ;$06C21D |
 
 CODE_06C221:
     LDA.W #$00D0                  ;$06C221 |
     STA.W Obj_YAcceleration,Y     ;$06C224 |
+
+CODE_06C227:
     LDA.W #$001A                  ;$06C227 |
     JSL.L CODE_FL_00E1F7          ;$06C22A |
 
 CODE_06C22E:
     JSL.L CODE_FL_00E091          ;$06C22E |
     BRA CODE_06C22E               ;$06C232 |
+
+CODE_06C234:
     LDA.W #$0080                  ;$06C234 |
     LDX.W #$FC80                  ;$06C237 |
     JSL.L CODE_FL_00E539          ;$06C23A |
     BRA CODE_06C274               ;$06C23E |
+
+CODE_06C240:
     LDA.W #$0040                  ;$06C240 |
     LDX.W #$FD40                  ;$06C243 |
     JSL.L CODE_FL_00E539          ;$06C246 |
@@ -5932,13 +6598,20 @@ CODE_06C22E:
     LDX.W #$0006                  ;$06C24D |
     JSL.L CODE_FL_00E1B7          ;$06C250 |
     BRA CODE_06C274               ;$06C254 |
+
+CODE_06C256:
     LDA.W #$B92E                  ;$06C256 |
     LDX.W #$0006                  ;$06C259 |
     JSL.L CODE_FL_00E1B7          ;$06C25C |
     JSL.L CODE_FL_00E47A          ;$06C260 |
     BRA CODE_06C27A               ;$06C264 |
-    db $A9,$BE,$B8,$A2,$06,$00,$22,$B7;$06C266 |
-    db $E1,$00                    ;$06C26E |
+
+CODE_06C266:
+    LDA.W #$B8BE                  ;$06C266 |
+    LDX.W #$0006                  ;$06C269 |
+    JSL.L CODE_FL_00E1B7          ;$06C26C |
+
+CODE_06C270:
     JSL.L CODE_FL_00E465          ;$06C270 |
 
 CODE_06C274:
@@ -5952,6 +6625,8 @@ CODE_06C27A:
 CODE_06C281:
     JSL.L CODE_FL_00E091          ;$06C281 |
     BRA CODE_06C281               ;$06C285 |
+
+CODE_06C287:
     LDA.W #$00A0                  ;$06C287 |
     LDX.W #$FC00                  ;$06C28A |
     JSL.L CODE_FL_00E539          ;$06C28D |
@@ -5972,19 +6647,37 @@ CODE_JP_06C297:
     LDA.W #$0001                  ;$06C2BA |
     JSL.L CODE_FL_00E269          ;$06C2BD |
     JMP.W CODE_JP_06C297          ;$06C2C1 |
-    db $A9,$40,$00,$A2,$80,$FD,$22,$39;$06C2C4 |
-    db $E5,$00,$A9,$BE,$B8,$A2,$06,$00;$06C2CC |
-    db $22,$B7,$E1,$00,$A9,$20,$00,$99;$06C2D4 |
-    db $DC,$6C,$A9,$52,$00,$22,$F7,$E1;$06C2DC |
-    db $00,$22,$91,$E0,$00,$80,$FA;$06C2E4 |
+
+CODE_06C2C4:
+    LDA.W #$0040                  ;$06C2C4 |
+    LDX.W #$FD80                  ;$06C2C7 |
+    JSL.L CODE_FL_00E539          ;$06C2CA |
+    LDA.W #$B8BE                  ;$06C2CE |
+    LDX.W #$0006                  ;$06C2D1 |
+    JSL.L CODE_FL_00E1B7          ;$06C2D4 |
+    LDA.W #$0020                  ;$06C2D8 |
+    STA.W Obj_YAcceleration,Y     ;$06C2DB |
+    LDA.W #$0052                  ;$06C2DE |
+    JSL.L CODE_FL_00E1F7          ;$06C2E1 |
+
+CODE_06C2E5:
+    JSL.L CODE_FL_00E091          ;$06C2E5 |
+    BRA CODE_06C2E5               ;$06C2E9 |
+
+
+CODE_06C2EB:
     LDA.W #$B92E                  ;$06C2EB |
     LDX.W #$0006                  ;$06C2EE |
     JSL.L CODE_FL_00E1B7          ;$06C2F1 |
     JSL.L CODE_FL_00E47A          ;$06C2F5 |
     BRA CODE_06C30F               ;$06C2F9 |
+
+CODE_06C2FB:
     LDA.W #$B8BE                  ;$06C2FB |
     LDX.W #$0006                  ;$06C2FE |
     JSL.L CODE_FL_00E1B7          ;$06C301 |
+
+CODE_06C305:
     JSL.L CODE_FL_00E465          ;$06C305 |
     LDA.W #$0020                  ;$06C309 |
     STA.W Obj_YAcceleration,Y     ;$06C30C |
@@ -5996,6 +6689,8 @@ CODE_06C30F:
 CODE_06C316:
     JSL.L CODE_FL_00E091          ;$06C316 |
     BRA CODE_06C316               ;$06C31A |
+
+CODE_06C31C:
     LDA.W #$00C0                  ;$06C31C |
     LDX.W #$FA00                  ;$06C31F |
     JSL.L CODE_FL_00E539          ;$06C322 |
@@ -6020,6 +6715,8 @@ CODE_JP_06C32C:
     LDA.W #$0003                  ;$06C35D |
     JSL.L CODE_FL_00E269          ;$06C360 |
     JMP.W CODE_JP_06C32C          ;$06C364 |
+
+CODE_06C367:
     LDA.W #$0040                  ;$06C367 |
     LDX.W #$FB00                  ;$06C36A |
     JSL.L CODE_FL_00E539          ;$06C36D |
@@ -6047,14 +6744,23 @@ CODE_JP_06C381:
     LDA.W #$0001                  ;$06C3B2 |
     JSL.L CODE_FL_00E269          ;$06C3B5 |
     JMP.W CODE_JP_06C381          ;$06C3B9 |
+
+CODE_06C3BC:
     LDA.W #$B92E                  ;$06C3BC |
     LDX.W #$0006                  ;$06C3BF |
     JSL.L CODE_FL_00E1B7          ;$06C3C2 |
     JSL.L CODE_FL_00E47A          ;$06C3C6 |
     BRA CODE_06C3E0               ;$06C3CA |
-    db $A9,$BE,$B8,$A2,$06,$00,$22,$B7;$06C3CC |
-    db $E1,$00,$22,$65,$E4,$00,$A9,$40;$06C3D4 |
-    db $00,$99,$DC,$6C            ;$06C3DC |
+
+CODE_06C3CC:
+    LDA.W #$B8BE                  ;$06C3CC |
+    LDX.W #$0006                  ;$06C3CF |
+    JSL.L CODE_FL_00E1B7          ;$06C3D2 |
+
+CODE_06C3D6:
+    JSL.L CODE_FL_00E465          ;$06C3D6 |
+    LDA.W #$0040                  ;$06C3DA |
+    STA.W Obj_YAcceleration,Y     ;$06C3DD |
 
 CODE_06C3E0:
     LDA.W #$0032                  ;$06C3E0 |
@@ -6063,23 +6769,53 @@ CODE_06C3E0:
 CODE_06C3E7:
     JSL.L CODE_FL_00E091          ;$06C3E7 |
     BRA CODE_06C3E7               ;$06C3EB |
-    db $A9,$00,$00,$A2,$00,$FE,$22,$39;$06C3ED |
-    db $E5,$00,$80,$34,$A9,$00,$00,$A2;$06C3F5 |
-    db $00,$FF,$22,$39,$E5,$00,$A9,$BE;$06C3FD |
-    db $B8,$A2,$06,$00,$22,$B7,$E1,$00;$06C405 |
-    db $80,$1E,$A9,$2E,$B9,$A2,$06,$00;$06C40D |
-    db $22,$B7,$E1,$00,$22,$7A,$E4,$00;$06C415 |
-    db $80,$14,$A9,$BE,$B8,$A2,$06,$00;$06C41D |
-    db $22,$B7,$E1,$00            ;$06C425 |
+
+CODE_06C3ED:
+    LDA.W #$0000                  ;$06C3ED |
+    LDX.W #$FE00                  ;$06C3F0 |
+    JSL.L CODE_FL_00E539          ;$06C3F3 |
+    BRA CODE_06C42D               ;$06C3F7 |
+
+
+CODE_06C3F9:
+    LDA.W #$0000                  ;$06C3F9 |
+    LDX.W #$FF00                  ;$06C3FC |
+    JSL.L CODE_FL_00E539          ;$06C3FF |
+    LDA.W #$B8BE                  ;$06C403 |
+    LDX.W #$0006                  ;$06C406 |
+    JSL.L CODE_FL_00E1B7          ;$06C409 |
+    BRA CODE_06C42D               ;$06C40D |
+
+
+CODE_06C40F:
+    LDA.W #$B92E                  ;$06C40F |
+    LDX.W #$0006                  ;$06C412 |
+    JSL.L CODE_FL_00E1B7          ;$06C415 |
+    JSL.L CODE_FL_00E47A          ;$06C419 |
+    BRA CODE_06C433               ;$06C41D |
+
+
+CODE_06C41F:
+    LDA.W #$B8BE                  ;$06C41F |
+    LDX.W #$0006                  ;$06C422 |
+    JSL.L CODE_FL_00E1B7          ;$06C425 |
+
+CODE_06C429:
     JSL.L CODE_FL_00E465          ;$06C429 |
+
+CODE_06C42D:
     LDA.W #$0008                  ;$06C42D |
     STA.W Obj_YAcceleration,Y     ;$06C430 |
+
+CODE_06C433:
     LDA.W #$0090                  ;$06C433 |
     JSL.L CODE_FL_00E1F7          ;$06C436 |
 
 CODE_06C43A:
     JSL.L CODE_FL_00E091          ;$06C43A |
     BRA CODE_06C43A               ;$06C43E |
+
+CODE_06C440:
     LDA.W #$0080                  ;$06C440 |
     LDX.W #$FC80                  ;$06C443 |
     JSL.L CODE_FL_00E539          ;$06C446 |
@@ -6091,19 +6827,54 @@ CODE_06C43A:
 CODE_06C457:
     JSL.L CODE_FL_00E091          ;$06C457 |
     BRA CODE_06C457               ;$06C45B |
-    db $A9,$40,$00,$A2,$40,$FD,$22,$39;$06C45D |
-    db $E5,$00,$A9,$BE,$B8,$A2,$06,$00;$06C465 |
-    db $22,$B7,$E1,$00,$80,$1E,$A9,$2E;$06C46D |
-    db $B9,$A2,$06,$00,$22,$B7,$E1,$00;$06C475 |
-    db $22,$7A,$E4,$00,$80,$14,$A9,$BE;$06C47D |
-    db $B8,$A2,$06,$00,$22,$B7,$E1,$00;$06C485 |
-    db $22,$65,$E4,$00,$A9,$28,$00,$99;$06C48D |
-    db $DC,$6C,$A9,$9A,$80,$22,$2A,$E2;$06C495 |
-    db $00,$A9,$01,$00,$22,$69,$E2,$00;$06C49D |
-    db $A9,$01,$00,$22,$69,$E2,$00,$A9;$06C4A5 |
-    db $01,$00,$22,$69,$E2,$00,$A9,$01;$06C4AD |
-    db $00,$22,$69,$E2,$00,$A9,$01,$00;$06C4B5 |
-    db $22,$69,$E2,$00,$4C,$97,$C4;$06C4BD |
+
+CODE_06C45D:
+    LDA.W #$0040                  ;$06C45D |
+    LDX.W #$FD40                  ;$06C460 |
+    JSL.L CODE_FL_00E539          ;$06C463 |
+    LDA.W #$B8BE                  ;$06C467 |
+    LDX.W #$0006                  ;$06C46A |
+    JSL.L CODE_FL_00E1B7          ;$06C46D |
+    BRA CODE_06C491               ;$06C471 |
+
+
+CODE_06C473:
+    LDA.W #$B92E                  ;$06C473 |
+    LDX.W #$0006                  ;$06C476 |
+    JSL.L CODE_FL_00E1B7          ;$06C479 |
+    JSL.L CODE_FL_00E47A          ;$06C47D |
+    BRA CODE_JP_06C497            ;$06C481 |
+
+
+CODE_06C483:
+    LDA.W #$B8BE                  ;$06C483 |
+    LDX.W #$0006                  ;$06C486 |
+    JSL.L CODE_FL_00E1B7          ;$06C489 |
+
+CODE_06C48D:
+    JSL.L CODE_FL_00E465          ;$06C48D |
+
+CODE_06C491:
+    LDA.W #$0028                  ;$06C491 |
+    STA.W Obj_YAcceleration,Y     ;$06C494 |
+
+CODE_JP_06C497:
+    LDA.W #$809A                  ;$06C497 |
+    JSL.L CODE_FL_00E22A          ;$06C49A |
+    LDA.W #$0001                  ;$06C49E |
+    JSL.L CODE_FL_00E269          ;$06C4A1 |
+    LDA.W #$0001                  ;$06C4A5 |
+    JSL.L CODE_FL_00E269          ;$06C4A8 |
+    LDA.W #$0001                  ;$06C4AC |
+    JSL.L CODE_FL_00E269          ;$06C4AF |
+    LDA.W #$0001                  ;$06C4B3 |
+    JSL.L CODE_FL_00E269          ;$06C4B6 |
+    LDA.W #$0001                  ;$06C4BA |
+    JSL.L CODE_FL_00E269          ;$06C4BD |
+    JMP.W CODE_JP_06C497          ;$06C4C1 |
+
+
+CODE_06C4C4:
     LDA.W #$00C0                  ;$06C4C4 |
     LDX.W #$F800                  ;$06C4C7 |
     JSL.L CODE_FL_00E539          ;$06C4CA |
@@ -6128,6 +6899,8 @@ CODE_JP_06C4D4:
     LDA.W #$0003                  ;$06C505 |
     JSL.L CODE_FL_00E269          ;$06C508 |
     JMP.W CODE_JP_06C4D4          ;$06C50C |
+
+CODE_06C50F:
     LDA.W #$0040                  ;$06C50F |
     LDX.W #$FB00                  ;$06C512 |
     JSL.L CODE_FL_00E539          ;$06C515 |
@@ -6155,13 +6928,20 @@ CODE_JP_06C529:
     LDA.W #$0001                  ;$06C55A |
     JSL.L CODE_FL_00E269          ;$06C55D |
     JMP.W CODE_JP_06C529          ;$06C561 |
+
+CODE_06C564:
     LDA.W #$B92E                  ;$06C564 |
     LDX.W #$0006                  ;$06C567 |
     JSL.L CODE_FL_00E1B7          ;$06C56A |
     JSL.L CODE_FL_00E47A          ;$06C56E |
     BRA CODE_06C588               ;$06C572 |
-    db $A9,$BE,$B8,$A2,$06,$00,$22,$B7;$06C574 |
-    db $E1,$00                    ;$06C57C |
+
+CODE_06C574:
+    LDA.W #$B8BE                  ;$06C574 |
+    LDX.W #$0006                  ;$06C577 |
+    JSL.L CODE_FL_00E1B7          ;$06C57A |
+
+CODE_06C57E:
     JSL.L CODE_FL_00E465          ;$06C57E |
     LDA.W #$0060                  ;$06C582 |
     STA.W Obj_YAcceleration,Y     ;$06C585 |
@@ -6173,6 +6953,9 @@ CODE_06C588:
 CODE_06C58F:
     JSL.L CODE_FL_00E091          ;$06C58F |
     BRA CODE_06C58F               ;$06C593 |
+
+
+CODE_06C595:
     LDA.W #$0000                  ;$06C595 |
     LDX.W #$FD00                  ;$06C598 |
     JSL.L CODE_FL_00E539          ;$06C59B |
@@ -6180,6 +6963,8 @@ CODE_06C58F:
     STA.W Obj_YAcceleration,Y     ;$06C5A2 |
     LDA.W #$3C92                  ;$06C5A5 |
     JSL.L CODE_FL_00E22A          ;$06C5A8 |
+
+CODE_06C5AC:
     LDA.W #$0000                  ;$06C5AC |
     LDX.W #$00C0                  ;$06C5AF |
     JSL.L CODE_FL_00E539          ;$06C5B2 |
@@ -6188,18 +6973,30 @@ CODE_06C58F:
     JSL.L CODE_FL_00E1B7          ;$06C5BC |
     LDA.W #$0001                  ;$06C5C0 |
     STA.W Obj_YAcceleration,Y     ;$06C5C3 |
+
+CODE_JP_06C5C6:
     LDA.W #$0492                  ;$06C5C6 |
     JSL.L CODE_FL_00E22A          ;$06C5C9 |
-    db $A9,$04,$00,$22,$69,$E2,$00,$A9;$06C5CD |
-    db $04,$00,$22,$69,$E2,$00,$4C,$C6;$06C5D5 |
-    db $C5                        ;$06C5DD |
+    LDA.W #$0004                  ;$06C5CD |
+    JSL.L CODE_FL_00E269          ;$06C5D0 |
+    LDA.W #$0004                  ;$06C5D4 |
+    JSL.L CODE_FL_00E269          ;$06C5D7 |
+    JMP.W CODE_JP_06C5C6          ;$06C5DB |
+
+
+CODE_06C5DE:
     LDA.W #$B92E                  ;$06C5DE |
     LDX.W #$0006                  ;$06C5E1 |
     JSL.L CODE_FL_00E1B7          ;$06C5E4 |
     JSL.L CODE_FL_00E47A          ;$06C5E8 |
     BRA CODE_06C602               ;$06C5EC |
-    db $A9,$BE,$B8,$A2,$06,$00,$22,$B7;$06C5EE |
-    db $E1,$00                    ;$06C5F6 |
+
+CODE_06C5EE:
+    LDA.W #$B8BE                  ;$06C5EE |
+    LDX.W #$0006                  ;$06C5F1 |
+    JSL.L CODE_FL_00E1B7          ;$06C5F4 |
+
+CODE_06C5F8:
     JSL.L CODE_FL_00E465          ;$06C5F8 |
     LDA.W #$0010                  ;$06C5FC |
     STA.W Obj_YAcceleration,Y     ;$06C5FF |
@@ -6219,8 +7016,11 @@ CODE_JP_06C60F:
     LDA.W #$AFCF                  ;$06C61A |
     LDX.W #$0006                  ;$06C61D |
     JSL.L CODE_FL_00E1B7          ;$06C620 |
+
+CODE_06C624:
     JSL.L CODE_FL_00E091          ;$06C624 |
-    db $80,$FA                    ;$06C628 |
+    BRA CODE_06C624               ;$06C628 |
+
 
 CODE_FL_06C62A:
     LDA.W #$0000                  ;$06C62A |
@@ -6236,11 +7036,22 @@ CODE_FL_06C62A:
     JSL.L PlaySFX                 ;$06C64B |
     LDY.B $39                     ;$06C64F |
     RTL                           ;$06C651 |
-    db $A9,$3C,$00,$99,$C4,$6E,$A9,$7D;$06C652 |
-    db $C6,$A2,$06,$00,$22,$B7,$E1,$00;$06C65A |
-    db $BB,$9E,$6E,$6B,$9E,$62,$6C,$A9;$06C662 |
-    db $00,$00,$99,$DC,$6C,$22,$D2,$C6;$06C66A |
-    db $06,$22,$91,$E0,$00,$80,$FA;$06C672 |
+    LDA.W #$003C                  ;$06C652 |
+    STA.W Obj_VAR3,Y              ;$06C655 |
+    LDA.W #$C67D                  ;$06C658 |
+    LDX.W #$0006                  ;$06C65B |
+    JSL.L CODE_FL_00E1B7          ;$06C65E |
+    TYX                           ;$06C662 |
+    STZ.W Obj_XSpeed,X            ;$06C663 |
+    STZ.W Obj_XAcceleration,X     ;$06C666 |
+    LDA.W #$0000                  ;$06C669 |
+    STA.W Obj_YAcceleration,Y     ;$06C66C |
+    JSL.L CODE_FL_06C6D2          ;$06C66F |
+
+CODE_06C673:
+    JSL.L CODE_FL_00E091          ;$06C673 |
+    BRA CODE_06C673               ;$06C677 |
+
     JSL.L CODE_FL_06C9F2          ;$06C679 |
     JSR.W CODE_FN_06BAD1          ;$06C67D |
     JSL.L CODE_FL_00A784          ;$06C680 |
@@ -6263,7 +7074,7 @@ CODE_06C6A0:
     JSL.L CODE_FL_00E1B7          ;$06C6AD |
     LDA.W #$9AEA                  ;$06C6B1 |
     LDX.W #$00C5                  ;$06C6B4 |
-    JSL.L CODE_FL_00E1CC          ;$06C6B7 |
+    JSL.L SetObjSpriteMap          ;$06C6B7 |
     TYX                           ;$06C6BB |
     STZ.W Obj_XSpeed,X            ;$06C6BC |
     STZ.W Obj_XAcceleration,X     ;$06C6BF |
@@ -6277,20 +7088,29 @@ CODE_06C6CC:
 
 CODE_FL_06C6D2:
     LDA.W Obj_XSpeed,Y            ;$06C6D2 |
-    BMI UNREACH_06C6DB            ;$06C6D5 |
+    BMI CODE_06C6DB               ;$06C6D5 |
     LSR A                         ;$06C6D7 |
     LSR A                         ;$06C6D8 |
     BRA CODE_06C6E5               ;$06C6D9 |
 
-UNREACH_06C6DB:
-    db $49,$FF,$FF,$1A,$4A,$4A,$49,$FF;$06C6DB |
-    db $FF,$1A                    ;$06C6E3 |
+
+CODE_06C6DB:
+    EOR.W #$FFFF                  ;$06C6DB |
+    INC A                         ;$06C6DE |
+    LSR A                         ;$06C6DF |
+    LSR A                         ;$06C6E0 |
+    EOR.W #$FFFF                  ;$06C6E1 |
+    INC A                         ;$06C6E4 |
 
 CODE_06C6E5:
     STA.W Obj_XSpeed,Y            ;$06C6E5 |
     LDA.W Obj_YSpeed,Y            ;$06C6E8 |
     BMI CODE_06C6F2               ;$06C6EB |
-    db $4A,$4A,$4A,$80,$0B        ;$06C6ED |
+    LSR A                         ;$06C6ED |
+    LSR A                         ;$06C6EE |
+    LSR A                         ;$06C6EF |
+    BRA CODE_06C6FD               ;$06C6F0 |
+
 
 CODE_06C6F2:
     EOR.W #$FFFF                  ;$06C6F2 |
@@ -6300,8 +7120,11 @@ CODE_06C6F2:
     LSR A                         ;$06C6F8 |
     EOR.W #$FFFF                  ;$06C6F9 |
     INC A                         ;$06C6FC |
+
+CODE_06C6FD:
     STA.W Obj_YSpeed,Y            ;$06C6FD |
     RTL                           ;$06C700 |
+
 
 CODE_FL_06C701:
     STX.B $B8                     ;$06C701 |
@@ -6315,7 +7138,7 @@ CODE_FL_06C701:
     PLA                           ;$06C713 |
     STA.B $2A                     ;$06C714 |
     LDA.B $C0                     ;$06C716 |
-    STA.B DSP_EVOLL               ;$06C718 |
+    STA.B $2C                     ;$06C718 |
     LDA.W #$0000                  ;$06C71A |
     BCC CODE_06C725               ;$06C71D |
     LDA.W Obj_YSpeed,Y            ;$06C71F |
@@ -6334,9 +7157,9 @@ CODE_06C731:
 
 CODE_06C734:
     PLA                           ;$06C734 |
-    STA.B IdentifySNES            ;$06C735 |
+    STA.B WorkRAM_Start           ;$06C735 |
     PLP                           ;$06C737 |
-    LDA.B IdentifySNES            ;$06C738 |
+    LDA.B WorkRAM_Start           ;$06C738 |
     RTL                           ;$06C73A |
 
 CODE_FL_06C73B:
@@ -6363,18 +7186,20 @@ CODE_FL_06C752:
 CODE_06C75B:
     LDA.W Obj_XSpeed,Y            ;$06C75B |
     BPL CODE_06C76B               ;$06C75E |
-    db $B0,$0B                    ;$06C760 |
+    BCS CODE_06C76D               ;$06C760 |
 
 CODE_06C762:
     LDA.B $B8                     ;$06C762 |
     EOR.W #$FFFF                  ;$06C764 |
     INC A                         ;$06C767 |
-    JMP.W CODE_JP_06C85A          ;$06C768 |
+    JMP.W CODE_FL_06C85A          ;$06C768 |
 
 CODE_06C76B:
     BCS CODE_06C762               ;$06C76B |
+
+CODE_06C76D:
     LDA.B $B8                     ;$06C76D |
-    JMP.W CODE_JP_06C800          ;$06C76F |
+    JMP.W CODE_FL_06C800          ;$06C76F |
 
 CODE_JP_06C772:
     JSL.L CODE_FL_06C793          ;$06C772 |
@@ -6461,7 +7286,7 @@ CODE_FL_06C7EA:
     LDY.B $39                     ;$06C7FD |
     RTL                           ;$06C7FF |
 
-CODE_JP_06C800:
+CODE_FL_06C800:
     JSL.L CODE_FL_06C827          ;$06C800 |
     CPX.W #$0001                  ;$06C804 |
     CLC                           ;$06C807 |
@@ -6496,7 +7321,7 @@ CODE_FL_06C827:
     STX.B $C0                     ;$06C838 |
     PHP                           ;$06C83A |
     LDY.B $39                     ;$06C83B |
-    LDA.W Room_Size_X             ;$06C83D |
+    LDA.W CurrentRoom_BoundaryRight;$06C83D |
     CMP.W Obj_XPosition,Y         ;$06C840 |
     BCS CODE_06C852               ;$06C843 |
     SEC                           ;$06C845 |
@@ -6513,7 +7338,7 @@ CODE_06C852:
     LDY.B $39                     ;$06C857 |
     RTL                           ;$06C859 |
 
-CODE_JP_06C85A:
+CODE_FL_06C85A:
     JSL.L CODE_FL_06C881          ;$06C85A |
     CPX.W #$0001                  ;$06C85E |
     CLC                           ;$06C861 |
@@ -6548,7 +7373,7 @@ CODE_FL_06C881:
     STX.B $C0                     ;$06C892 |
     PHP                           ;$06C894 |
     LDY.B $39                     ;$06C895 |
-    LDA.W Room_Bound_Offset_X     ;$06C897 |
+    LDA.W CurrentRoom_BoundaryLeft;$06C897 |
     CMP.W Obj_XPosition,Y         ;$06C89A |
     BCC CODE_06C8AC               ;$06C89D |
     SEC                           ;$06C89F |
@@ -6564,8 +7389,18 @@ CODE_06C8AC:
     PLP                           ;$06C8B0 |
     LDY.B $39                     ;$06C8B1 |
     RTL                           ;$06C8B3 |
-    db $BE,$56,$6D,$BF,$81,$B5,$06,$C9;$06C8B4 |
-    db $DD,$BC,$F0,$02,$18,$6B,$38,$6B;$06C8BC |
+    LDX.W Obj_VAR0,Y              ;$06C8B4 |
+    LDA.L PTR16_06B581,X          ;$06C8B7 |
+    CMP.W #$BCDD                  ;$06C8BB |
+    BEQ CODE_06C8C2               ;$06C8BE |
+    CLC                           ;$06C8C0 |
+    RTL                           ;$06C8C1 |
+
+
+CODE_06C8C2:
+    SEC                           ;$06C8C2 |
+    RTL                           ;$06C8C3 |
+
 
 CODE_JL_06C8C4:
     LDY.B $39                     ;$06C8C4 |
@@ -6628,47 +7463,40 @@ CODE_06C944:
 
 CODE_FL_06C945:
     LDX.W Obj_VAR0,Y              ;$06C945 |
-    LDA.L UNREACH_06C954,X        ;$06C948 |
+    LDA.L DATA16_06C954,X         ;$06C948 |
     PHA                           ;$06C94C |
-    LDA.L UNREACH_06C986,X        ;$06C94D |
+    LDA.L DATA16_06C986,X         ;$06C94D |
     TAY                           ;$06C951 |
     PLX                           ;$06C952 |
     RTL                           ;$06C953 |
 
-UNREACH_06C954:
-    db $08,$00                    ;$06C954 |
-    db $0A,$00,$0A,$00            ;$06C956 |
-    db $08,$00                    ;$06C95A |
-    db $0A,$00,$0C,$00            ;$06C95C |
-    db $0C,$00                    ;$06C960 |
-    db $0E,$00,$0E,$00,$0C,$00,$08,$00;$06C962 |
-    db $0C,$00,$0C,$00,$0E,$00,$0C,$00;$06C96A |
-    db $0A,$00,$0C,$00,$0A,$00,$0A,$00;$06C972 |
-    db $0A,$00                    ;$06C97A |
-    db $08,$00,$08,$00,$08,$00,$08,$00;$06C97C |
-    db $08,$00                    ;$06C984 |
+DATA16_06C954:
+    dw $0008,$000A,$000A,$0008    ;$06C954 |
+    dw $000A,$000C,$000C,$000E    ;$06C95C |
+    dw $000E,$000C,$0008,$000C    ;$06C964 |
+    dw $000C,$000E,$000C,$000A    ;$06C96C |
+    dw $000C,$000A,$000A,$000A    ;$06C974 |
+    dw $0008,$0008,$0008,$0008    ;$06C97C |
+    dw $0008                      ;$06C984 |
 
-UNREACH_06C986:
-    db $08,$00                    ;$06C986 |
-    db $0C,$00,$08,$00            ;$06C988 |
-    db $0A,$00                    ;$06C98C |
-    db $08,$00,$0E,$00            ;$06C98E |
-    db $08,$00                    ;$06C992 |
-    db $0E,$00,$0A,$00,$0E,$00,$0B,$00;$06C994 |
-    db $0E,$00,$0E,$00,$0E,$00,$0E,$00;$06C99C |
-    db $06,$00,$0E,$00,$0A,$00,$0D,$00;$06C9A4 |
-    db $0E,$00                    ;$06C9AC |
-    db $08,$00,$08,$00,$08,$00,$08,$00;$06C9AE |
-    db $08,$00                    ;$06C9B6 |
+DATA16_06C986:
+    dw $0008,$000C,$0008,$000A    ;$06C986 |
+    dw $0008,$000E,$0008,$000E    ;$06C98E |
+    dw $000A,$000E,$000B,$000E    ;$06C996 |
+    dw $000E,$000E,$000E,$0006    ;$06C99E |
+    dw $000E,$000A,$000D,$000E    ;$06C9A6 |
+    dw $0008,$0008,$0008,$0008    ;$06C9AE |
+    dw $0008                      ;$06C9B6 |
 
 CODE_FL_06C9B8:
     LDA.W Obj_VAR8,Y              ;$06C9B8 |
-    BMI UNREACH_06C9C2            ;$06C9BB |
+    BMI CODE_06C9C2               ;$06C9BB |
     CMP.W #$0005                  ;$06C9BD |
     BCC CODE_06C9C8               ;$06C9C0 |
 
-UNREACH_06C9C2:
-    db $A9,$04,$00,$99,$26,$71    ;$06C9C2 |
+CODE_06C9C2:
+    LDA.W #$0004                  ;$06C9C2 |
+    STA.W Obj_VAR8,Y              ;$06C9C5 |
 
 CODE_06C9C8:
     RTL                           ;$06C9C8 |
@@ -6683,13 +7511,13 @@ CODE_FL_06C9C9:
     LDA.W Obj_VAR8,Y              ;$06C9DB |
     ASL A                         ;$06C9DE |
     TAX                           ;$06C9DF |
-    LDA.L DATA8_06C9E8,X          ;$06C9E0 |
+    LDA.L DATA16_06C9E8,X         ;$06C9E0 |
     STA.W Obj_XSpeed,Y            ;$06C9E4 |
     RTL                           ;$06C9E7 |
 
-DATA8_06C9E8:
-    db $00,$01                    ;$06C9E8 |
-    db $40,$01,$80,$01,$00,$02,$40,$02;$06C9EA |
+DATA16_06C9E8:
+    dw $0100,$0140,$0180,$0200    ;$06C9E8 |
+    dw $0240                      ;$06C9F0 |
 
 CODE_FL_06C9F2:
     LDA.W Obj_VAR3,Y              ;$06C9F2 |
@@ -6733,6 +7561,7 @@ CODE_FL_06CA28:
     STA.W Obj_ZLayer,X            ;$06CA4E |
     RTL                           ;$06CA51 |
 
+
 DATA8_06CA52:
     db $00,$00                    ;$06CA52 |
 
@@ -6748,453 +7577,452 @@ CODE_FL_06CA62:
     INC A                         ;$06CA6D |
     STA.W Obj_ZLayer,X            ;$06CA6E |
     RTL                           ;$06CA71 |
-    db $83,$00,$08,$0F,$CE,$06,$00,$50;$06CA72 |
-    db $03,$F0,$00,$AF,$CA,$06,$00,$40;$06CA7A |
-    db $FF                        ;$06CA82 |
-    db $03,$D0,$00,$BF,$CA,$06,$08,$40;$06CA83 |
-    db $FF,$03,$D0,$00,$9F,$CB,$06,$08;$06CA8B |
-    db $40,$FF,$03,$D0,$00,$6F,$CC,$06;$06CA93 |
-    db $08,$40,$FF,$03,$D0,$00,$3F,$CD;$06CA9B |
-    db $06,$08,$40,$FF,$00,$60,$FF,$7F;$06CAA3 |
-    db $54,$7F,$60,$7D,$00,$00,$00,$00;$06CAAB |
-    db $00,$00,$00,$00,$00,$00,$00,$00;$06CAB3 |
-    db $00,$00,$00,$00,$00,$00,$00,$00;$06CABB |
-    db $00,$00,$00,$00,$00,$00,$00,$00;$06CAC3 |
-    db $00,$00,$FF,$FF,$18,$18,$18,$18;$06CACB |
-    db $3C,$3C,$3C,$3C,$7E,$7E,$7E,$7E;$06CAD3 |
-    db $FF,$FF,$FF,$FF,$00,$00,$00,$00;$06CADB |
-    db $00,$00,$00,$00,$00,$00,$00,$00;$06CAE3 |
-    db $00,$00,$FF,$FF,$7F,$7F,$3F,$3F;$06CAEB |
-    db $1F,$1F,$0F,$0F,$07,$07,$03,$03;$06CAF3 |
-    db $03,$03,$03,$03,$FF,$FF,$FF,$FF;$06CAFB |
-    db $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF;$06CB03 |
-    db $FF,$FF,$FF,$FF,$FE,$FE,$FC,$FC;$06CB0B |
-    db $F8,$F8,$F0,$F0,$E0,$E0,$C0,$C0;$06CB13 |
-    db $C0,$C0,$C0,$C0,$07,$07,$07,$07;$06CB1B |
-    db $07,$07,$07,$07,$0F,$0F,$0C,$0C;$06CB23 |
-    db $08,$08,$00,$00,$FF,$FF,$FF,$FF;$06CB2B |
-    db $E7,$E7,$81,$81,$00,$00,$00,$00;$06CB33 |
-    db $00,$00,$00,$00,$E0,$E0,$E0,$E0;$06CB3B |
-    db $E0,$E0,$E0,$E0,$F0,$F0,$30,$30;$06CB43 |
-    db $10,$10,$00,$00,$00,$00,$00,$00;$06CB4B |
-    db $C0,$C0,$79,$79,$7F,$7F,$3F,$3F;$06CB53 |
-    db $3F,$3F,$1F,$1F,$20,$20,$60,$60;$06CB5B |
-    db $E0,$E0,$E0,$E0,$E0,$E0,$F0,$F0;$06CB63 |
-    db $FC,$FC,$FF,$FF,$1F,$1F,$3F,$3F;$06CB6B |
-    db $3F,$3F,$7F,$7F,$79,$79,$C0,$C0;$06CB73 |
-    db $00,$00,$00,$00,$FF,$FF,$FC,$FC;$06CB7B |
-    db $F0,$F0,$E0,$E0,$E0,$E0,$E0,$E0;$06CB83 |
-    db $60,$60,$20,$20,$00,$10,$00,$10;$06CB8B |
-    db $00,$10,$00,$10,$00,$10,$00,$10;$06CB93 |
-    db $00,$10,$00,$10,$00,$00,$00,$00;$06CB9B |
-    db $00,$00,$00,$00,$70,$70,$3F,$3F;$06CBA3 |
-    db $1F,$1F,$1F,$1F,$00,$00,$01,$01;$06CBAB |
-    db $03,$03,$07,$07,$0F,$0F,$1F,$1F;$06CBB3 |
-    db $FF,$FF,$FF,$FF,$80,$80,$80,$80;$06CBBB |
-    db $80,$80,$80,$80,$80,$80,$80,$80;$06CBC3 |
-    db $80,$80,$80,$80,$0F,$0F,$07,$07;$06CBCB |
-    db $07,$07,$03,$03,$03,$03,$07,$07;$06CBD3 |
-    db $07,$07,$0F,$0F,$FF,$FF,$FF,$FF;$06CBDB |
-    db $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF;$06CBE3 |
-    db $FF,$FF,$FF,$FF,$C0,$C0,$F0,$F0;$06CBEB |
-    db $FC,$FC,$FF,$FF,$FF,$FF,$FC,$FC;$06CBF3 |
-    db $F0,$F0,$C0,$C0,$1F,$1F,$1F,$1F;$06CBFB |
-    db $3F,$3F,$70,$70,$00,$00,$00,$00;$06CC03 |
-    db $00,$00,$00,$00,$FF,$FF,$FF,$FF;$06CC0B |
-    db $1F,$1F,$0F,$0F,$07,$07,$03,$03;$06CC13 |
-    db $01,$01,$00,$00,$80,$80,$80,$80;$06CC1B |
-    db $80,$80,$80,$80,$80,$80,$80,$80;$06CC23 |
-    db $80,$80,$80,$80,$04,$04,$06,$06;$06CC2B |
-    db $07,$07,$07,$07,$07,$07,$0F,$0F;$06CC33 |
-    db $3F,$3F,$FF,$FF,$00,$00,$00,$00;$06CC3B |
-    db $03,$03,$9E,$9E,$FE,$FE,$FC,$FC;$06CC43 |
-    db $FC,$FC,$F8,$F8,$FF,$FF,$3F,$3F;$06CC4B |
-    db $0F,$0F,$07,$07,$07,$07,$07,$07;$06CC53 |
-    db $06,$06,$04,$04,$F8,$F8,$FC,$FC;$06CC5B |
-    db $FC,$FC,$FE,$FE,$9E,$9E,$03,$03;$06CC63 |
-    db $00,$00,$00,$00,$00,$00,$08,$08;$06CC6B |
-    db $0C,$0C,$0F,$0F,$07,$07,$07,$07;$06CC73 |
-    db $07,$07,$07,$07,$00,$00,$00,$00;$06CC7B |
-    db $00,$00,$00,$00,$81,$81,$E7,$E7;$06CC83 |
-    db $FF,$FF,$FF,$FF,$00,$00,$10,$10;$06CC8B |
-    db $30,$30,$F0,$F0,$E0,$E0,$E0,$E0;$06CC93 |
-    db $E0,$E0,$E0,$E0,$03,$03,$03,$03;$06CC9B |
-    db $03,$03,$07,$07,$0F,$0F,$1F,$1F;$06CCA3 |
-    db $3F,$3F,$7F,$7F,$FF,$FF,$FF,$FF;$06CCAB |
-    db $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF;$06CCB3 |
-    db $FF,$FF,$FF,$FF,$C0,$C0,$C0,$C0;$06CCBB |
-    db $C0,$C0,$E0,$E0,$F0,$F0,$F8,$F8;$06CCC3 |
-    db $FC,$FC,$FE,$FE,$FF,$FF,$00,$00;$06CCCB |
-    db $00,$00,$00,$00,$00,$00,$00,$00;$06CCD3 |
-    db $00,$00,$00,$00,$FF,$FF,$FF,$FF;$06CCDB |
-    db $7E,$7E,$7E,$7E,$3C,$3C,$3C,$3C;$06CCE3 |
-    db $18,$18,$18,$18,$FF,$FF,$00,$00;$06CCEB |
-    db $00,$00,$00,$00,$00,$00,$00,$00;$06CCF3 |
-    db $00,$00,$00,$00,$00,$00,$00,$00;$06CCFB |
-    db $C0,$C0,$79,$79,$7F,$7F,$3F,$3F;$06CD03 |
-    db $3F,$3F,$1F,$1F,$20,$20,$60,$60;$06CD0B |
-    db $E0,$E0,$E0,$E0,$E0,$E0,$F0,$F0;$06CD13 |
-    db $FC,$FC,$FF,$FF,$1F,$1F,$3F,$3F;$06CD1B |
-    db $3F,$3F,$7F,$7F,$79,$79,$C0,$C0;$06CD23 |
-    db $00,$00,$00,$00,$FF,$FF,$FC,$FC;$06CD2B |
-    db $F0,$F0,$E0,$E0,$E0,$E0,$E0,$E0;$06CD33 |
-    db $60,$60,$20,$20,$01,$01,$01,$01;$06CD3B |
-    db $01,$01,$01,$01,$01,$01,$01,$01;$06CD43 |
-    db $01,$01,$01,$01,$00,$00,$80,$80;$06CD4B |
-    db $C0,$C0,$E0,$E0,$F0,$F0,$F8,$F8;$06CD53 |
-    db $FF,$FF,$FF,$FF,$00,$00,$00,$00;$06CD5B |
-    db $00,$00,$00,$00,$0E,$0E,$FC,$FC;$06CD63 |
-    db $F8,$F8,$F8,$F8,$03,$03,$0F,$0F;$06CD6B |
-    db $3F,$3F,$FF,$FF,$FF,$FF,$3F,$3F;$06CD73 |
-    db $0F,$0F,$03,$03,$FF,$FF,$FF,$FF;$06CD7B |
-    db $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF;$06CD83 |
-    db $FF,$FF,$FF,$FF,$F0,$F0,$E0,$E0;$06CD8B |
-    db $E0,$E0,$C0,$C0,$C0,$C0,$E0,$E0;$06CD93 |
-    db $E0,$E0,$F0,$F0,$01,$01,$01,$01;$06CD9B |
-    db $01,$01,$01,$01,$01,$01,$01,$01;$06CDA3 |
-    db $01,$01,$01,$01,$FF,$FF,$FF,$FF;$06CDAB |
-    db $F8,$F8,$F0,$F0,$E0,$E0,$C0,$C0;$06CDB3 |
-    db $80,$80,$00,$00,$F8,$F8,$F8,$F8;$06CDBB |
-    db $FC,$FC,$0E,$0E,$00,$00,$00,$00;$06CDC3 |
-    db $00,$00,$00,$00,$04,$04,$06,$06;$06CDCB |
-    db $07,$07,$07,$07,$07,$07,$0F,$0F;$06CDD3 |
-    db $3F,$3F,$FF,$FF,$00,$00,$00,$00;$06CDDB |
-    db $03,$03,$9E,$9E,$FE,$FE,$FC,$FC;$06CDE3 |
-    db $FC,$FC,$F8,$F8,$FF,$FF,$3F,$3F;$06CDEB |
-    db $0F,$0F,$07,$07,$07,$07,$07,$07;$06CDF3 |
-    db $06,$06,$04,$04,$F8,$F8,$FC,$FC;$06CDFB |
-    db $FC,$FC,$FE,$FE,$9E,$9E,$03,$03;$06CE03 |
-    db $00,$00,$00,$00,$27,$00,$00,$0E;$06CE0B |
-    db $85,$00,$03,$22,$00,$05,$01,$00;$06CE13 |
-    db $02,$00,$03,$00,$8A,$00,$00,$8E;$06CE1B |
-    db $00,$0F,$02,$0E,$00,$00,$8C,$00;$06CE23 |
-    db $21,$02,$0A,$00,$0B,$8C,$00,$2D;$06CE2B |
-    db $04,$04,$00,$05,$00,$06,$88,$00;$06CE33 |
-    db $03,$00,$0E,$8E,$00,$4D,$86,$00;$06CE3B |
-    db $5A,$8A,$00,$4F,$02,$0C,$00,$0D;$06CE43 |
-    db $83,$00,$05,$88,$00,$07,$06,$07;$06CE4B |
-    db $00,$08,$00,$09,$00,$0E,$8A,$00;$06CE53 |
-    db $3F,$00,$00,$85,$00,$91,$8A,$00;$06CE5B |
-    db $59,$00,$0E,$87,$00,$A3,$8C,$00;$06CE63 |
-    db $17,$04,$0A,$00,$0B,$00,$0E,$8A;$06CE6B |
-    db $00,$01,$02,$0C,$00,$0D,$3E,$00;$06CE73 |
-    db $CD,$00,$0E,$06,$0C,$00,$0D,$00;$06CE7B |
-    db $0E,$00,$00,$DC,$01,$03,$02,$0A;$06CE83 |
-    db $00,$0B,$98,$00,$F3,$00,$00,$C5;$06CE8B |
-    db $00,$79,$94,$01,$0F,$84,$01,$04;$06CE93 |
-    db $8C,$00,$D9,$00,$0E,$85,$00,$85;$06CE9B |
-    db $83,$00,$85,$01,$00,$0E,$C5,$01;$06CEA3 |
-    db $25,$8B,$01,$55,$93,$01,$11,$F0;$06CEAB |
-    db $20,$01,$87,$00,$0E,$92,$00,$ED;$06CEB3 |
-    db $84,$00,$12,$92,$01,$41,$84,$00;$06CEBB |
-    db $12,$85,$00,$25,$94,$00,$19,$8F;$06CEC3 |
-    db $00,$4A,$00,$0E,$8E,$00,$03,$84;$06CECB |
-    db $00,$52,$8D,$00,$65,$91,$02,$1D;$06CED3 |
-    db $94,$00,$B7,$02,$00,$00,$0E,$87;$06CEDB |
-    db $00,$8F,$8B,$00,$B9,$8B,$02,$5B;$06CEE3 |
-    db $97,$00,$ED,$83,$01,$0F,$C5,$01;$06CEEB |
-    db $03,$E4,$26,$00,$00,$0E,$87,$00;$06CEF3 |
-    db $F7,$94,$01,$39,$00,$0E,$92,$00;$06CEFB |
-    db $07,$02,$0E,$00,$00,$90,$00,$21;$06CF03 |
-    db $84,$00,$40,$94,$02,$07,$00,$0E;$06CF0B |
-    db $98,$02,$19,$86,$00,$66,$90,$01;$06CF13 |
-    db $69,$88,$00,$4E,$83,$00,$FD,$9A;$06CF1B |
-    db $02,$57,$84,$00,$A6,$D2,$01,$57;$06CF23 |
-    db $88,$00,$8E,$C7,$01,$05,$83,$01;$06CF2B |
-    db $AB,$9E,$01,$95,$00,$0E,$F8,$20;$06CF33 |
-    db $01,$DB,$02,$00,$00,$0E,$89,$01;$06CF3B |
-    db $29,$87,$01,$C7,$9E,$00,$ED,$02;$06CF43 |
-    db $00,$00,$0E,$87,$01,$2F,$8D,$00;$06CF4B |
-    db $D1,$98,$02,$05,$84,$00,$12,$8F;$06CF53 |
-    db $01,$63,$DE,$02,$EB,$84,$02,$22;$06CF5B |
-    db $8E,$00,$73,$00,$0E,$85,$04,$3D;$06CF63 |
-    db $98,$02,$9F,$00,$00,$92,$03,$8F;$06CF6B |
-    db $8D,$00,$A2,$00,$0E,$83,$00,$DB;$06CF73 |
-    db $C3,$01,$DD,$F0,$24,$01,$BB,$9F;$06CF7B |
-    db $02,$B4,$8A,$04,$6A,$8F,$03,$0F;$06CF83 |
-    db $9E,$01,$8B,$00,$0E,$94,$04,$99;$06CF8B |
-    db $90,$00,$4C,$98,$01,$27,$02,$0E;$06CF93 |
-    db $00,$00,$92,$00,$9F,$8F,$04,$DC;$06CF9B |
-    db $00,$0E,$93,$04,$49,$83,$04,$C9;$06CFA3 |
-    db $F8,$2C,$01,$E1,$00,$0E,$87,$00;$06CFAB |
-    db $F1,$DE,$02,$F3,$84,$00,$12,$01;$06CFB3 |
-    db $00,$0E,$F8,$24,$05,$37,$84,$06;$06CFBB |
-    db $54,$83,$01,$83,$01,$00,$00,$9C;$06CFC3 |
-    db $05,$93,$84,$00,$12,$90,$06,$49;$06CFCB |
-    db $86,$02,$20,$89,$01,$DD,$83,$02;$06CFD3 |
-    db $5D,$85,$05,$DB,$96,$05,$7B,$00;$06CFDB |
-    db $00,$8E,$00,$73,$84,$00,$BA,$89;$06CFE3 |
-    db $00,$61,$98,$00,$E9,$84,$00,$A6;$06CFEB |
-    db $90,$00,$AF,$02,$0E,$00,$00,$98;$06CFF3 |
-    db $05,$D3,$02,$00,$00,$00,$85,$00;$06CFFB |
-    db $C9,$F8,$20,$01,$A1,$9B,$01,$90;$06D003 |
-    db $02,$0C,$00,$0D,$9D,$01,$37,$83;$06D00B |
-    db $01,$B7,$F0,$2A,$06,$07,$CF,$01;$06D013 |
-    db $5C,$FF,$00,$00,$00,$00,$00,$00;$06D01B |
-    db $00,$00,$00,$00,$01,$01,$01,$01;$06D023 |
-    db $02,$03,$00,$00,$00,$00,$00,$00;$06D02B |
-    db $00,$00,$00,$00,$01,$01,$01,$01;$06D033 |
-    db $03,$02,$00,$00,$00,$00,$1E,$1E;$06D03B |
-    db $61,$73,$83,$C1,$03,$81,$9B,$01;$06D043 |
-    db $19,$01,$00,$00,$00,$00,$1E,$1E;$06D04B |
-    db $7F,$61,$FF,$81,$FF,$01,$E7,$01;$06D053 |
-    db $E7,$01,$00,$00,$00,$00,$00,$00;$06D05B |
-    db $F9,$F9,$77,$76,$CD,$FD,$B7,$CF;$06D063 |
-    db $B7,$CF,$00,$00,$00,$00,$00,$00;$06D06B |
-    db $F9,$F9,$8E,$FF,$03,$FF,$00,$CF;$06D073 |
-    db $00,$CF,$00,$00,$00,$00,$F0,$F0;$06D07B |
-    db $68,$68,$FC,$04,$F4,$84,$B4,$94;$06D083 |
-    db $64,$64,$00,$00,$00,$00,$F0,$F0;$06D08B |
-    db $68,$98,$04,$0C,$84,$0C,$94,$CC;$06D093 |
-    db $E4,$DC,$07,$05,$07,$07,$0A,$0C;$06D09B |
-    db $15,$18,$19,$10,$18,$10,$0A,$0C;$06D0A3 |
-    db $3F,$3F,$05,$05,$07,$07,$0F,$08;$06D0AB |
-    db $1E,$10,$1E,$10,$1F,$10,$0F,$08;$06D0B3 |
-    db $3F,$3F,$FF,$73,$FF,$F3,$FF,$7F;$06D0BB |
-    db $BF,$1F,$8B,$07,$01,$00,$88,$70;$06D0C3 |
-    db $FF,$FF,$73,$53,$F3,$D3,$FF,$7F;$06D0CB |
-    db $7F,$1F,$7F,$03,$FF,$00,$FF,$20;$06D0D3 |
-    db $FF,$FF,$FF,$9F,$FE,$9E,$FE,$9E;$06D0DB |
-    db $FE,$BE,$ED,$6C,$75,$F4,$00,$1A;$06D0E3 |
-    db $03,$0E,$9F,$9F,$9E,$91,$9E,$91;$06D0EB |
-    db $BE,$91,$6C,$33,$F4,$7B,$FA,$0F;$06D0F3 |
-    db $FE,$0C,$F8,$E8,$EC,$64,$EC,$64;$06D0FB |
-    db $D4,$54,$B4,$74,$7C,$94,$EC,$2C;$06D103 |
-    db $F4,$7C,$E8,$F8,$64,$FC,$64,$FC;$06D10B |
-    db $54,$EC,$74,$CC,$94,$8C,$2C,$1C;$06D113 |
-    db $74,$1C,$19,$17,$19,$1F,$10,$17;$06D11B |
-    db $7F,$7F,$8D,$E0,$B8,$C0,$8E,$F0;$06D123 |
-    db $03,$7C,$16,$14,$1E,$14,$17,$1F;$06D12B |
-    db $7F,$7F,$F3,$C0,$FF,$80,$FF,$80;$06D133 |
-    db $7F,$40,$86,$F9,$82,$FF,$01,$FF;$06D13B |
-    db $11,$11,$11,$DB,$23,$1B,$07,$0F;$06D143 |
-    db $87,$03,$00,$00,$01,$00,$FE,$01;$06D14B |
-    db $EE,$D1,$E4,$7B,$FC,$1B,$FC,$07;$06D153 |
-    db $FE,$03,$30,$E8,$34,$E8,$93,$44;$06D15B |
-    db $18,$37,$0F,$27,$0C,$B9,$86,$B0;$06D163 |
-    db $EB,$E8,$6F,$48,$EF,$C8,$C7,$68;$06D16B |
-    db $F7,$24,$E7,$33,$59,$B3,$50,$B9;$06D173 |
-    db $18,$FC,$23,$1F,$63,$1F,$C7,$3F;$06D17B |
-    db $1F,$FE,$F3,$E3,$CE,$CF,$71,$FC;$06D183 |
-    db $87,$F0,$FF,$07,$FF,$07,$FF,$0F;$06D18B |
-    db $FE,$1F,$E3,$FC,$3F,$FF,$8C,$FE;$06D193 |
-    db $F0,$78,$FF,$C7,$FF,$87,$FD,$85;$06D19B |
-    db $BB,$09,$F6,$32,$1C,$E4,$EC,$24;$06D1A3 |
-    db $B0,$B8,$C7,$81,$87,$C1,$85,$C3;$06D1AB |
-    db $09,$C7,$32,$0E,$E4,$FC,$24,$1C;$06D1B3 |
-    db $B8,$78,$00,$00,$80,$C0,$A0,$B0;$06D1BB |
-    db $68,$E8,$6C,$7C,$EC,$6E,$FA,$1A;$06D1C3 |
-    db $FC,$0D,$00,$00,$C0,$C0,$70,$F0;$06D1CB |
-    db $98,$F8,$74,$FC,$6E,$1E,$1A,$06;$06D1D3 |
-    db $0D,$83,$00,$00,$00,$00,$00,$00;$06D1DB |
-    db $00,$00,$00,$00,$00,$00,$00,$00;$06D1E3 |
-    db $00,$00,$00,$00,$00,$00,$00,$00;$06D1EB |
-    db $00,$00,$00,$00,$00,$00,$00,$00;$06D1F3 |
-    db $00,$00,$00,$00,$00,$00,$00,$00;$06D1FB |
-    db $00,$00,$00,$00,$00,$00,$00,$00;$06D203 |
-    db $00,$00,$00,$00,$00,$00,$00,$00;$06D20B |
-    db $00,$00,$00,$00,$00,$00,$00,$00;$06D213 |
-    db $00,$00,$03,$02,$03,$02,$05,$06;$06D21B |
-    db $09,$0E,$0F,$0B,$0F,$09,$07,$07;$06D223 |
-    db $07,$05,$03,$02,$03,$02,$07,$04;$06D22B |
-    db $0F,$0A,$0F,$0B,$0D,$0A,$07,$05;$06D233 |
-    db $05,$05,$01,$01,$00,$01,$00,$00;$06D23B |
-    db $8A,$04,$F6,$0F,$FF,$F0,$FF,$DF;$06D243 |
-    db $DF,$5F,$FF,$01,$FF,$00,$FF,$00;$06D24B |
-    db $FF,$00,$FF,$0F,$F0,$F8,$DF,$F7;$06D253 |
-    db $5F,$7F,$CF,$FF,$7F,$FF,$8F,$6F;$06D25B |
-    db $47,$3F,$10,$8C,$C4,$C3,$F1,$20;$06D263 |
-    db $D4,$98,$00,$FF,$80,$FF,$F0,$7F;$06D26B |
-    db $F8,$1F,$FF,$87,$FF,$43,$3F,$20;$06D273 |
-    db $9F,$B0,$AC,$A4,$B8,$A8,$B0,$90;$06D27B |
-    db $30,$10,$70,$10,$F0,$10,$70,$F0;$06D283 |
-    db $D0,$30,$64,$FC,$68,$F8,$70,$F0;$06D28B |
-    db $F0,$F0,$F0,$F0,$F0,$F0,$F0,$70;$06D293 |
-    db $F0,$10,$67,$47,$A7,$C5,$EE,$85;$06D29B |
-    db $D4,$8E,$9D,$CE,$AF,$D3,$4C,$77;$06D2A3 |
-    db $38,$37,$7F,$47,$DF,$85,$DF,$84;$06D2AB |
-    db $FF,$84,$FF,$8E,$F3,$8B,$77,$52;$06D2B3 |
-    db $37,$34,$C6,$C7,$EC,$EC,$C0,$F1;$06D2BB |
-    db $C4,$03,$01,$1F,$C4,$FF,$30,$FF;$06D2C3 |
-    db $86,$F9,$FF,$FE,$9F,$FC,$FF,$C1;$06D2CB |
-    db $3F,$02,$FE,$0C,$F8,$F0,$C0,$00;$06D2D3 |
-    db $00,$00,$27,$18,$8E,$70,$1E,$F1;$06D2DB |
-    db $9E,$C0,$B9,$EE,$BC,$E0,$B3,$C8;$06D2E3 |
-    db $33,$C8,$F8,$18,$F0,$71,$F1,$23;$06D2EB |
-    db $43,$24,$6F,$44,$67,$48,$4C,$48;$06D2F3 |
-    db $4C,$48,$A2,$AA,$8F,$7B,$6E,$EF;$06D2FB |
-    db $1B,$43,$5F,$39,$2F,$18,$27,$1D;$06D303 |
-    db $23,$1F,$B6,$7E,$71,$FB,$EC,$9F;$06D30B |
-    db $C3,$27,$F9,$10,$F8,$0C,$FD,$06;$06D313 |
-    db $FF,$07,$40,$7F,$20,$3F,$10,$1F;$06D31B |
-    db $08,$0F,$04,$07,$03,$03,$00,$00;$06D323 |
-    db $00,$00,$7F,$40,$3F,$20,$1F,$10;$06D32B |
-    db $0F,$08,$07,$06,$03,$03,$00,$00;$06D333 |
-    db $00,$00,$C1,$03,$70,$81,$18,$E1;$06D33B |
-    db $0C,$F1,$04,$F9,$04,$FB,$C1,$FF;$06D343 |
-    db $3E,$3E,$FF,$01,$FF,$01,$FF,$00;$06D34B |
-    db $FF,$00,$FF,$00,$FF,$80,$FF,$E3;$06D353 |
-    db $3E,$3E,$0F,$0A,$7D,$FD,$82,$FE;$06D35B |
-    db $FF,$FF,$80,$80,$80,$80,$00,$00;$06D363 |
-    db $00,$00,$FA,$FC,$85,$06,$FE,$83;$06D36B |
-    db $FF,$FF,$80,$80,$80,$80,$00,$00;$06D373 |
-    db $00,$00,$FE,$62,$FB,$0B,$FC,$97;$06D37B |
-    db $53,$5C,$E7,$F8,$13,$3C,$0F,$0F;$06D383 |
-    db $00,$00,$62,$01,$0B,$07,$97,$0E;$06D38B |
-    db $5F,$B8,$FF,$F0,$3F,$38,$0F,$0F;$06D393 |
-    db $00,$00,$C0,$C0,$20,$E0,$C0,$30;$06D39B |
-    db $D0,$30,$D0,$30,$90,$70,$E0,$E0;$06D3A3 |
-    db $00,$00,$C0,$C0,$E0,$A0,$F0,$30;$06D3AB |
-    db $F0,$10,$F0,$10,$F0,$30,$E0,$E0;$06D3B3 |
-    db $00,$00,$00,$00,$00,$00,$00,$00;$06D3BB |
-    db $00,$00,$00,$00,$00,$00,$00,$00;$06D3C3 |
-    db $00,$00,$00,$00,$00,$00,$00,$00;$06D3CB |
-    db $00,$00,$00,$00,$00,$00,$00,$00;$06D3D3 |
-    db $00,$00,$00,$00,$00,$00,$00,$00;$06D3DB |
-    db $00,$00,$00,$00,$00,$00,$00,$00;$06D3E3 |
-    db $00,$00,$00,$00,$00,$00,$00,$00;$06D3EB |
-    db $00,$00,$00,$00,$00,$00,$00,$00;$06D3F3 |
-    db $00,$00,$00,$00,$00,$00,$00,$00;$06D3FB |
-    db $00,$00,$00,$00,$00,$00,$00,$00;$06D403 |
-    db $00,$00,$00,$00,$00,$00,$00,$00;$06D40B |
-    db $00,$00,$00,$00,$00,$00,$00,$00;$06D413 |
-    db $00,$00,$00,$00,$00,$00,$00,$00;$06D41B |
-    db $00,$00,$00,$00,$01,$01,$02,$03;$06D423 |
-    db $03,$02,$00,$00,$00,$00,$00,$00;$06D42B |
-    db $00,$00,$00,$00,$01,$01,$03,$02;$06D433 |
-    db $03,$02,$00,$00,$00,$00,$1C,$1C;$06D43B |
-    db $6E,$72,$A3,$C3,$02,$82,$33,$03;$06D443 |
-    db $33,$03,$00,$00,$00,$00,$1C,$1C;$06D44B |
-    db $7E,$62,$FF,$83,$FF,$03,$CE,$03;$06D453 |
-    db $CE,$03,$00,$00,$00,$00,$00,$00;$06D45B |
-    db $FC,$FC,$7B,$7B,$CE,$FE,$B7,$CF;$06D463 |
-    db $B7,$CF,$00,$00,$00,$00,$00,$00;$06D46B |
-    db $FC,$FC,$87,$FF,$01,$FF,$00,$CF;$06D473 |
-    db $00,$CF,$00,$00,$00,$00,$3C,$3C;$06D47B |
-    db $5A,$5A,$BD,$81,$BD,$81,$BD,$A5;$06D483 |
-    db $19,$19,$00,$00,$00,$00,$3C,$3C;$06D48B |
-    db $5A,$66,$81,$C3,$81,$C3,$A5,$C3;$06D493 |
-    db $99,$E7,$03,$02,$1F,$1E,$21,$33;$06D49B |
-    db $4C,$61,$6C,$40,$70,$40,$3C,$23;$06D4A3 |
-    db $1F,$1F,$02,$02,$1E,$1E,$3F,$21;$06D4AB |
-    db $73,$40,$73,$40,$7F,$40,$3F,$21;$06D4B3 |
-    db $1F,$1F,$DE,$6E,$DF,$6F,$DF,$EF;$06D4BB |
-    db $FB,$DB,$BB,$7B,$17,$0D,$83,$03;$06D4C3 |
-    db $D2,$E2,$6E,$65,$6F,$64,$EF,$E4;$06D4CB |
-    db $DB,$CC,$FB,$3C,$FD,$06,$FF,$02;$06D4D3 |
-    db $FE,$C3,$DF,$34,$F9,$C8,$CE,$C6;$06D4DB |
-    db $EE,$E7,$B6,$97,$7D,$17,$E9,$2B;$06D4E3 |
-    db $DB,$4B,$F4,$18,$CE,$FE,$C5,$FF;$06D4EB |
-    db $E4,$DF,$94,$CF,$14,$8F,$2C,$1F;$06D4F3 |
-    db $4C,$3F,$E0,$60,$D0,$10,$F8,$A8;$06D4FB |
-    db $78,$38,$BC,$B4,$94,$94,$AC,$8C;$06D503 |
-    db $AE,$8A,$60,$20,$10,$30,$A8,$18;$06D50B |
-    db $B8,$88,$74,$CC,$54,$EC,$6C,$F4;$06D513 |
-    db $6A,$F6,$7F,$3F,$F9,$F8,$F9,$F8;$06D51B |
-    db $F9,$F8,$F3,$F1,$E7,$E7,$9B,$98;$06D523 |
-    db $EF,$60,$3F,$FF,$F8,$07,$F8,$07;$06D52B |
-    db $F8,$07,$F1,$0F,$E7,$1E,$98,$7C;$06D533 |
-    db $60,$F0,$F8,$C8,$CC,$C4,$EC,$E4;$06D53B |
-    db $B4,$94,$7C,$14,$E8,$28,$D8,$48;$06D543 |
-    db $84,$B4,$C8,$F8,$C4,$FC,$E4,$DC;$06D54B |
-    db $94,$CC,$14,$8C,$28,$18,$48,$38;$06D553 |
-    db $BC,$7C,$36,$20,$30,$20,$68,$70;$06D55B |
-    db $8F,$F0,$A0,$DF,$97,$CF,$4C,$44;$06D563 |
-    db $42,$64,$39,$20,$3F,$20,$7F,$60;$06D56B |
-    db $FF,$90,$FF,$88,$FF,$87,$7F,$47;$06D573 |
-    db $7F,$47,$4F,$20,$5F,$30,$DF,$20;$06D57B |
-    db $9F,$40,$3F,$E1,$BE,$E0,$BE,$A0;$06D583 |
-    db $7E,$E3,$E0,$10,$F0,$00,$E0,$00;$06D58B |
-    db $C0,$20,$E1,$40,$E0,$C1,$A0,$C1;$06D593 |
-    db $E3,$81,$7F,$FF,$7F,$FF,$7D,$FD;$06D59B |
-    db $7D,$FD,$78,$F8,$70,$70,$02,$00;$06D5A3 |
-    db $06,$00,$80,$FF,$80,$FF,$82,$FF;$06D5AB |
-    db $82,$FF,$87,$FF,$8F,$FF,$FF,$FF;$06D5B3 |
-    db $FF,$FF,$FE,$FE,$FF,$FF,$FD,$FD;$06D5BB |
-    db $FF,$FF,$FB,$FA,$F5,$F4,$67,$64;$06D5C3 |
-    db $0F,$08,$01,$FF,$01,$FF,$03,$FF;$06D5CB |
-    db $03,$FE,$06,$FE,$0C,$FE,$9C,$FC;$06D5D3 |
-    db $F8,$F8,$F4,$94,$F8,$98,$E8,$28;$06D5DB |
-    db $F8,$38,$D8,$58,$E4,$7C,$AE,$B2;$06D5E3 |
-    db $D5,$E3,$94,$8C,$98,$08,$28,$18;$06D5EB |
-    db $38,$18,$58,$38,$7C,$34,$BE,$62;$06D5F3 |
-    db $FF,$41,$00,$00,$00,$00,$00,$00;$06D5FB |
-    db $E0,$E0,$98,$18,$FC,$FC,$FE,$C6;$06D603 |
-    db $FA,$CA,$00,$00,$00,$00,$00,$00;$06D60B |
-    db $E0,$E0,$F8,$78,$3C,$E4,$46,$C2;$06D613 |
-    db $CA,$86,$04,$06,$06,$04,$06,$04;$06D61B |
-    db $05,$06,$06,$07,$03,$03,$03,$03;$06D623 |
-    db $03,$03,$07,$04,$07,$04,$07,$04;$06D62B |
-    db $07,$04,$07,$06,$03,$03,$03,$03;$06D633 |
-    db $03,$03,$03,$03,$07,$03,$04,$03;$06D63B |
-    db $20,$01,$F0,$E0,$F4,$E8,$FE,$C7;$06D643 |
-    db $DF,$EF,$FE,$03,$FE,$03,$FF,$01;$06D64B |
-    db $FF,$00,$FF,$E0,$EF,$10,$C7,$CE;$06D653 |
-    db $EF,$E7,$CF,$FF,$FF,$FF,$FF,$FF;$06D65B |
-    db $3E,$BE,$00,$E0,$43,$3C,$8B,$07;$06D663 |
-    db $D0,$E0,$00,$FF,$00,$FF,$00,$FF;$06D66B |
-    db $C1,$FF,$FF,$7F,$FF,$1F,$FF,$03;$06D673 |
-    db $FF,$C0,$C3,$C1,$A6,$A2,$BC,$9C;$06D67B |
-    db $30,$10,$70,$10,$F0,$10,$F0,$F0;$06D683 |
-    db $D0,$30,$41,$FF,$62,$FE,$7C,$FC;$06D68B |
-    db $F0,$F0,$F0,$F0,$F0,$F0,$F0,$F0;$06D693 |
-    db $F0,$10,$08,$0E,$18,$17,$16,$18;$06D69B |
-    db $18,$1F,$0C,$18,$12,$1C,$08,$30;$06D6A3 |
-    db $36,$20,$0F,$0B,$1F,$10,$19,$10;$06D6AB |
-    db $1F,$18,$1F,$18,$1F,$10,$3F,$20;$06D6B3 |
-    db $39,$20,$4F,$45,$2F,$1F,$BF,$78;$06D6BB |
-    db $70,$FF,$6E,$FF,$3E,$60,$4E,$20;$06D6C3 |
-    db $4F,$21,$FD,$C7,$FF,$0E,$F8,$38;$06D6CB |
-    db $FF,$FF,$FF,$F1,$E0,$31,$E0,$11;$06D6D3 |
-    db $E1,$10,$87,$B7,$97,$57,$6C,$74;$06D6DB |
-    db $9B,$CB,$1C,$1C,$8F,$9E,$C5,$CC;$06D6E3 |
-    db $E1,$E1,$BC,$7F,$6C,$FF,$8F,$F7;$06D6EB |
-    db $37,$CF,$E3,$1F,$61,$9E,$33,$CC;$06D6F3 |
-    db $1E,$E1,$36,$02,$36,$02,$76,$02;$06D6FB |
-    db $7C,$04,$FC,$F4,$98,$18,$FC,$FC;$06D703 |
-    db $FE,$C6,$F2,$FE,$F2,$FE,$F2,$FE;$06D70B |
-    db $F4,$FC,$F4,$FC,$F8,$78,$3C,$E4;$06D713 |
-    db $46,$C2,$FE,$C2,$F4,$13,$A2,$9B;$06D71B |
-    db $11,$9F,$07,$5F,$0F,$7F,$5F,$FF;$06D723 |
-    db $5F,$FF,$C2,$81,$13,$0F,$9C,$7F;$06D72B |
-    db $E0,$FF,$A0,$DF,$80,$FF,$80,$FF;$06D733 |
-    db $80,$FF,$94,$54,$6C,$74,$9B,$CB;$06D73B |
-    db $1C,$1C,$8F,$9E,$C5,$CC,$E1,$E1;$06D743 |
-    db $F3,$FB,$6C,$FC,$8C,$F4,$37,$CF;$06D74B |
-    db $E3,$1F,$61,$9E,$33,$CC,$1E,$E1;$06D753 |
-    db $04,$FB,$D9,$8D,$61,$49,$20,$38;$06D75B |
-    db $14,$18,$08,$0F,$02,$07,$01,$01;$06D763 |
-    db $00,$00,$FD,$8E,$79,$4E,$38,$2F;$06D76B |
-    db $18,$1F,$0F,$0F,$07,$06,$01,$01;$06D773 |
-    db $00,$00,$F0,$F4,$FF,$F4,$0F,$0B;$06D77B |
-    db $1D,$0D,$10,$F0,$10,$30,$E0,$E0;$06D783 |
-    db $00,$00,$F7,$0F,$F7,$0F,$0F,$FF;$06D78B |
-    db $0D,$FD,$F0,$F0,$F0,$10,$E0,$E0;$06D793 |
-    db $00,$00,$F8,$00,$F3,$01,$FE,$E6;$06D79B |
-    db $DB,$BA,$FF,$F0,$7F,$63,$3B,$3B;$06D7A3 |
-    db $1C,$1C,$FF,$FF,$FF,$FF,$FE,$FF;$06D7AB |
-    db $BA,$7C,$F0,$80,$63,$40,$3B,$27;$06D7B3 |
-    db $1C,$1C,$FC,$65,$FA,$CB,$FC,$9F;$06D7BB |
-    db $EC,$2F,$F3,$F3,$C0,$C0,$00,$00;$06D7C3 |
-    db $00,$00,$E5,$C3,$CB,$86,$9F,$06;$06D7CB |
-    db $2F,$1C,$F3,$33,$C0,$C0,$00,$00;$06D7D3 |
-    db $00,$00,$8A,$06,$86,$02,$83,$01;$06D7DB |
-    db $63,$81,$1D,$E3,$C2,$FE,$3C,$3C;$06D7E3 |
-    db $00,$00,$FE,$02,$FE,$02,$FF,$01;$06D7EB |
-    db $FF,$01,$FF,$01,$FE,$C2,$3C,$3C;$06D7F3 |
-    db $00,$00,$9C,$9C,$3E,$12,$7B,$21;$06D7FB |
-    db $E1,$C1,$23,$C1,$EF,$F1,$79,$6F;$06D803 |
-    db $F6,$46,$9C,$7C,$1E,$F2,$37,$E1;$06D80B |
-    db $FF,$C1,$FF,$01,$FF,$E1,$6F,$99;$06D813 |
-    db $46,$8E                    ;$06D81B |
+    dw $0083,$0F08,$06CE,$5000    ;$06CA72 |
+    dw $F003,$AF00,$06CA,$4000    ;$06CA7A |
+    dw $03FF,$00D0,$CABF,$0806    ;$06CA82 |
+    dw $FF40,$D003,$9F00,$06CB    ;$06CA8A |
+    dw $4008,$03FF,$00D0,$CC6F    ;$06CA92 |
+    dw $0806,$FF40,$D003,$3F00    ;$06CA9A |
+    dw $06CD,$4008,$00FF,$FF60    ;$06CAA2 |
+    dw $547F,$607F,$007D,$0000    ;$06CAAA |
+    dw $0000,$0000,$0000,$0000    ;$06CAB2 |
+    dw $0000,$0000,$0000,$0000    ;$06CABA |
+    dw $0000,$0000,$0000,$0000    ;$06CAC2 |
+    dw $0000,$FF00,$18FF,$1818    ;$06CACA |
+    dw $3C18,$3C3C,$7E3C,$7E7E    ;$06CAD2 |
+    dw $FF7E,$FFFF,$00FF,$0000    ;$06CADA |
+    dw $0000,$0000,$0000,$0000    ;$06CAE2 |
+    dw $0000,$FF00,$7FFF,$3F7F    ;$06CAEA |
+    dw $1F3F,$0F1F,$070F,$0307    ;$06CAF2 |
+    dw $0303,$0303,$FF03,$FFFF    ;$06CAFA |
+    dw $FFFF,$FFFF,$FFFF,$FFFF    ;$06CB02 |
+    dw $FFFF,$FFFF,$FEFF,$FCFE    ;$06CB0A |
+    dw $F8FC,$F0F8,$E0F0,$C0E0    ;$06CB12 |
+    dw $C0C0,$C0C0,$07C0,$0707    ;$06CB1A |
+    dw $0707,$0707,$0F07,$0C0F    ;$06CB22 |
+    dw $080C,$0008,$FF00,$FFFF    ;$06CB2A |
+    dw $E7FF,$81E7,$0081,$0000    ;$06CB32 |
+    dw $0000,$0000,$E000,$E0E0    ;$06CB3A |
+    dw $E0E0,$E0E0,$F0E0,$30F0    ;$06CB42 |
+    dw $1030,$0010,$0000,$0000    ;$06CB4A |
+    dw $C000,$79C0,$7F79          ;$06CB52 |
+    db $7F,$3F,$3F,$3F,$3F,$1F,$1F,$20;$06CB58 |
+    db $20,$60,$60,$E0,$E0,$E0,$E0,$E0;$06CB60 |
+    db $E0,$F0,$F0,$FC,$FC,$FF,$FF,$1F;$06CB68 |
+    db $1F,$3F,$3F,$3F,$3F,$7F,$7F,$79;$06CB70 |
+    db $79,$C0,$C0,$00,$00,$00,$00,$FF;$06CB78 |
+    db $FF,$FC,$FC,$F0,$F0,$E0,$E0,$E0;$06CB80 |
+    db $E0,$E0,$E0,$60,$60,$20,$20,$00;$06CB88 |
+    db $10,$00,$10,$00,$10,$00,$10,$00;$06CB90 |
+    db $10,$00,$10,$00,$10,$00,$10,$00;$06CB98 |
+    db $00,$00,$00,$00,$00,$00,$00,$70;$06CBA0 |
+    db $70,$3F,$3F,$1F,$1F,$1F,$1F,$00;$06CBA8 |
+    db $00,$01,$01,$03,$03,$07,$07,$0F;$06CBB0 |
+    db $0F,$1F,$1F,$FF,$FF,$FF,$FF,$80;$06CBB8 |
+    db $80,$80,$80,$80,$80,$80,$80,$80;$06CBC0 |
+    db $80,$80,$80,$80,$80,$80,$80,$0F;$06CBC8 |
+    db $0F,$07,$07,$07,$07,$03,$03,$03;$06CBD0 |
+    db $03,$07,$07,$07,$07,$0F,$0F,$FF;$06CBD8 |
+    db $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF;$06CBE0 |
+    db $FF,$FF,$FF,$FF,$FF,$FF,$FF,$C0;$06CBE8 |
+    db $C0,$F0,$F0,$FC,$FC,$FF,$FF,$FF;$06CBF0 |
+    db $FF,$FC,$FC,$F0,$F0,$C0,$C0,$1F;$06CBF8 |
+    db $1F,$1F,$1F,$3F,$3F,$70,$70,$00;$06CC00 |
+    db $00,$00,$00,$00,$00,$00,$00,$FF;$06CC08 |
+    db $FF,$FF,$FF,$1F,$1F,$0F,$0F,$07;$06CC10 |
+    db $07,$03,$03,$01,$01,$00,$00,$80;$06CC18 |
+    db $80,$80,$80,$80,$80,$80,$80,$80;$06CC20 |
+    db $80,$80,$80,$80,$80,$80,$80,$04;$06CC28 |
+    db $04,$06,$06,$07,$07,$07,$07,$07;$06CC30 |
+    db $07,$0F,$0F,$3F,$3F,$FF,$FF,$00;$06CC38 |
+    db $00,$00,$00,$03,$03,$9E,$9E,$FE;$06CC40 |
+    db $FE,$FC,$FC,$FC,$FC,$F8,$F8,$FF;$06CC48 |
+    db $FF,$3F,$3F,$0F,$0F,$07,$07,$07;$06CC50 |
+    db $07,$07,$07,$06,$06,$04,$04,$F8;$06CC58 |
+    db $F8,$FC,$FC,$FC,$FC,$FE,$FE,$9E;$06CC60 |
+    db $9E,$03,$03,$00,$00,$00,$00,$00;$06CC68 |
+    db $00,$08,$08,$0C,$0C,$0F,$0F,$07;$06CC70 |
+    db $07,$07,$07,$07,$07,$07,$07,$00;$06CC78 |
+    db $00,$00,$00,$00,$00,$00,$00,$81;$06CC80 |
+    db $81,$E7,$E7,$FF,$FF,$FF,$FF,$00;$06CC88 |
+    db $00,$10,$10,$30,$30,$F0,$F0,$E0;$06CC90 |
+    db $E0,$E0,$E0,$E0,$E0,$E0,$E0,$03;$06CC98 |
+    db $03,$03,$03,$03,$03,$07,$07,$0F;$06CCA0 |
+    db $0F,$1F,$1F,$3F,$3F,$7F,$7F,$FF;$06CCA8 |
+    db $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF;$06CCB0 |
+    db $FF,$FF,$FF,$FF,$FF,$FF,$FF,$C0;$06CCB8 |
+    db $C0,$C0,$C0,$C0,$C0,$E0,$E0,$F0;$06CCC0 |
+    db $F0,$F8,$F8,$FC,$FC,$FE,$FE,$FF;$06CCC8 |
+    db $FF,$00,$00,$00,$00,$00,$00,$00;$06CCD0 |
+    db $00,$00,$00,$00,$00,$00,$00,$FF;$06CCD8 |
+    db $FF,$FF,$FF,$7E,$7E,$7E,$7E,$3C;$06CCE0 |
+    db $3C,$3C,$3C,$18,$18,$18,$18,$FF;$06CCE8 |
+    db $FF,$00,$00,$00,$00,$00,$00,$00;$06CCF0 |
+    db $00,$00,$00,$00,$00,$00,$00,$00;$06CCF8 |
+    db $00,$00,$00,$C0,$C0,$79,$79,$7F;$06CD00 |
+    db $7F,$3F,$3F,$3F,$3F,$1F,$1F,$20;$06CD08 |
+    db $20,$60,$60,$E0,$E0,$E0,$E0,$E0;$06CD10 |
+    db $E0,$F0,$F0,$FC,$FC,$FF,$FF,$1F;$06CD18 |
+    db $1F,$3F,$3F,$3F,$3F,$7F,$7F,$79;$06CD20 |
+    db $79,$C0,$C0,$00,$00,$00,$00,$FF;$06CD28 |
+    db $FF,$FC,$FC,$F0,$F0,$E0,$E0,$E0;$06CD30 |
+    db $E0,$E0,$E0,$60,$60,$20,$20,$01;$06CD38 |
+    db $01,$01,$01,$01,$01,$01,$01,$01;$06CD40 |
+    db $01,$01,$01,$01,$01,$01,$01,$00;$06CD48 |
+    db $00,$80,$80,$C0,$C0,$E0,$E0,$F0;$06CD50 |
+    db $F0,$F8,$F8,$FF,$FF,$FF,$FF,$00;$06CD58 |
+    db $00,$00,$00,$00,$00,$00,$00,$0E;$06CD60 |
+    db $0E,$FC,$FC,$F8,$F8,$F8,$F8,$03;$06CD68 |
+    db $03,$0F,$0F,$3F,$3F,$FF,$FF,$FF;$06CD70 |
+    db $FF,$3F,$3F,$0F,$0F,$03,$03,$FF;$06CD78 |
+    db $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF;$06CD80 |
+    db $FF,$FF,$FF,$FF,$FF,$FF,$FF,$F0;$06CD88 |
+    db $F0,$E0,$E0,$E0,$E0,$C0,$C0,$C0;$06CD90 |
+    db $C0,$E0,$E0,$E0,$E0,$F0,$F0,$01;$06CD98 |
+    db $01,$01,$01,$01,$01,$01,$01,$01;$06CDA0 |
+    db $01,$01,$01,$01,$01,$01,$01,$FF;$06CDA8 |
+    db $FF,$FF,$FF,$F8,$F8,$F0,$F0,$E0;$06CDB0 |
+    db $E0,$C0,$C0,$80,$80,$00,$00,$F8;$06CDB8 |
+    db $F8,$F8,$F8,$FC,$FC,$0E,$0E,$00;$06CDC0 |
+    db $00,$00,$00,$00,$00,$00,$00,$04;$06CDC8 |
+    db $04,$06,$06,$07,$07,$07,$07,$07;$06CDD0 |
+    db $07,$0F,$0F,$3F,$3F,$FF,$FF,$00;$06CDD8 |
+    db $00,$00,$00,$03,$03,$9E,$9E,$FE;$06CDE0 |
+    db $FE,$FC,$FC,$FC,$FC,$F8,$F8,$FF;$06CDE8 |
+    db $FF,$3F,$3F,$0F,$0F,$07,$07,$07;$06CDF0 |
+    db $07,$07,$07,$06,$06,$04,$04,$F8;$06CDF8 |
+    db $F8,$FC,$FC,$FC,$FC,$FE,$FE,$9E;$06CE00 |
+    db $9E,$03,$03,$00,$00,$00,$00,$27;$06CE08 |
+    db $00,$00,$0E,$85,$00,$03,$22,$00;$06CE10 |
+    db $05,$01,$00,$02,$00,$03,$00,$8A;$06CE18 |
+    db $00,$00,$8E,$00,$0F,$02,$0E,$00;$06CE20 |
+    db $00,$8C,$00,$21,$02,$0A,$00,$0B;$06CE28 |
+    db $8C,$00,$2D,$04,$04,$00,$05,$00;$06CE30 |
+    db $06,$88,$00,$03,$00,$0E,$8E,$00;$06CE38 |
+    db $4D,$86,$00,$5A,$8A,$00,$4F,$02;$06CE40 |
+    db $0C,$00,$0D,$83,$00,$05,$88,$00;$06CE48 |
+    db $07,$06,$07,$00,$08,$00,$09,$00;$06CE50 |
+    db $0E,$8A,$00,$3F,$00,$00,$85,$00;$06CE58 |
+    db $91,$8A,$00,$59,$00,$0E,$87,$00;$06CE60 |
+    db $A3,$8C,$00,$17,$04,$0A,$00,$0B;$06CE68 |
+    db $00,$0E,$8A,$00,$01,$02,$0C,$00;$06CE70 |
+    db $0D,$3E,$00,$CD,$00,$0E,$06,$0C;$06CE78 |
+    db $00,$0D,$00,$0E,$00,$00,$DC,$01;$06CE80 |
+    db $03,$02,$0A,$00,$0B,$98,$00,$F3;$06CE88 |
+    db $00,$00,$C5,$00,$79,$94,$01,$0F;$06CE90 |
+    db $84,$01,$04,$8C,$00,$D9,$00,$0E;$06CE98 |
+    db $85,$00,$85,$83,$00,$85,$01,$00;$06CEA0 |
+    db $0E,$C5,$01,$25,$8B,$01,$55,$93;$06CEA8 |
+    db $01,$11,$F0,$20,$01,$87,$00,$0E;$06CEB0 |
+    db $92,$00,$ED,$84,$00,$12,$92,$01;$06CEB8 |
+    db $41,$84,$00,$12,$85,$00,$25,$94;$06CEC0 |
+    db $00,$19,$8F,$00,$4A,$00,$0E,$8E;$06CEC8 |
+    db $00,$03,$84,$00,$52,$8D,$00,$65;$06CED0 |
+    db $91,$02,$1D,$94,$00,$B7,$02,$00;$06CED8 |
+    db $00,$0E,$87,$00,$8F,$8B,$00,$B9;$06CEE0 |
+    db $8B,$02,$5B,$97,$00,$ED,$83,$01;$06CEE8 |
+    db $0F,$C5,$01,$03,$E4,$26,$00,$00;$06CEF0 |
+    db $0E,$87,$00,$F7,$94,$01,$39,$00;$06CEF8 |
+    db $0E,$92,$00,$07,$02,$0E,$00,$00;$06CF00 |
+    db $90,$00,$21,$84,$00,$40,$94,$02;$06CF08 |
+    db $07,$00,$0E,$98,$02,$19,$86,$00;$06CF10 |
+    db $66,$90,$01,$69,$88,$00,$4E,$83;$06CF18 |
+    db $00,$FD,$9A,$02,$57,$84,$00,$A6;$06CF20 |
+    db $D2,$01,$57,$88,$00,$8E,$C7,$01;$06CF28 |
+    db $05,$83,$01,$AB,$9E,$01,$95,$00;$06CF30 |
+    db $0E,$F8,$20,$01,$DB,$02,$00,$00;$06CF38 |
+    db $0E,$89,$01,$29,$87,$01,$C7,$9E;$06CF40 |
+    db $00,$ED,$02,$00,$00,$0E,$87,$01;$06CF48 |
+    db $2F,$8D,$00,$D1,$98,$02,$05,$84;$06CF50 |
+    db $00,$12,$8F,$01,$63,$DE,$02,$EB;$06CF58 |
+    db $84,$02,$22,$8E,$00,$73,$00,$0E;$06CF60 |
+    db $85,$04,$3D,$98,$02,$9F,$00,$00;$06CF68 |
+    db $92,$03,$8F,$8D,$00,$A2,$00,$0E;$06CF70 |
+    db $83,$00,$DB,$C3,$01,$DD,$F0,$24;$06CF78 |
+    db $01,$BB,$9F,$02,$B4,$8A,$04,$6A;$06CF80 |
+    db $8F,$03,$0F,$9E,$01,$8B,$00,$0E;$06CF88 |
+    db $94,$04,$99,$90,$00,$4C,$98,$01;$06CF90 |
+    db $27,$02,$0E,$00,$00,$92,$00,$9F;$06CF98 |
+    db $8F,$04,$DC,$00,$0E,$93,$04,$49;$06CFA0 |
+    db $83,$04,$C9,$F8,$2C,$01,$E1,$00;$06CFA8 |
+    db $0E,$87,$00,$F1,$DE,$02,$F3,$84;$06CFB0 |
+    db $00,$12,$01,$00,$0E,$F8,$24,$05;$06CFB8 |
+    db $37,$84,$06,$54,$83,$01,$83,$01;$06CFC0 |
+    db $00,$00,$9C,$05,$93,$84,$00,$12;$06CFC8 |
+    db $90,$06,$49,$86,$02,$20,$89,$01;$06CFD0 |
+    db $DD,$83,$02,$5D,$85,$05,$DB,$96;$06CFD8 |
+    db $05,$7B,$00,$00,$8E,$00,$73,$84;$06CFE0 |
+    db $00,$BA,$89,$00,$61,$98,$00,$E9;$06CFE8 |
+    db $84,$00,$A6,$90,$00,$AF,$02,$0E;$06CFF0 |
+    db $00,$00,$98,$05,$D3,$02,$00,$00;$06CFF8 |
+    db $00,$85,$00,$C9,$F8,$20,$01,$A1;$06D000 |
+    db $9B,$01,$90,$02,$0C,$00,$0D,$9D;$06D008 |
+    db $01,$37,$83,$01,$B7,$F0,$2A,$06;$06D010 |
+    db $07,$CF,$01,$5C,$FF,$00,$00,$00;$06D018 |
+    db $00,$00,$00,$00,$00,$00,$00,$01;$06D020 |
+    db $01,$01,$01,$02,$03,$00,$00,$00;$06D028 |
+    db $00,$00,$00,$00,$00,$00,$00,$01;$06D030 |
+    db $01,$01,$01,$03,$02,$00,$00,$00;$06D038 |
+    db $00,$1E,$1E,$61,$73,$83,$C1,$03;$06D040 |
+    db $81,$9B,$01,$19,$01,$00,$00,$00;$06D048 |
+    db $00,$1E,$1E,$7F,$61,$FF,$81,$FF;$06D050 |
+    db $01,$E7,$01,$E7,$01,$00,$00,$00;$06D058 |
+    db $00,$00,$00,$F9,$F9,$77,$76,$CD;$06D060 |
+    db $FD,$B7,$CF,$B7,$CF,$00,$00,$00;$06D068 |
+    db $00,$00,$00,$F9,$F9,$8E,$FF,$03;$06D070 |
+    db $FF,$00,$CF,$00,$CF,$00,$00,$00;$06D078 |
+    db $00,$F0,$F0,$68,$68,$FC,$04,$F4;$06D080 |
+    db $84,$B4,$94,$64,$64,$00,$00,$00;$06D088 |
+    db $00,$F0,$F0,$68,$98,$04,$0C,$84;$06D090 |
+    db $0C,$94,$CC,$E4,$DC,$07,$05,$07;$06D098 |
+    db $07,$0A,$0C,$15,$18,$19,$10,$18;$06D0A0 |
+    db $10,$0A,$0C,$3F,$3F,$05,$05,$07;$06D0A8 |
+    db $07,$0F,$08,$1E,$10,$1E,$10,$1F;$06D0B0 |
+    db $10,$0F,$08,$3F,$3F,$FF,$73,$FF;$06D0B8 |
+    db $F3,$FF,$7F,$BF,$1F,$8B,$07,$01;$06D0C0 |
+    db $00,$88,$70,$FF,$FF,$73,$53,$F3;$06D0C8 |
+    db $D3,$FF,$7F,$7F,$1F,$7F,$03,$FF;$06D0D0 |
+    db $00,$FF,$20,$FF,$FF,$FF,$9F,$FE;$06D0D8 |
+    db $9E,$FE,$9E,$FE,$BE,$ED,$6C,$75;$06D0E0 |
+    db $F4,$00,$1A,$03,$0E,$9F,$9F,$9E;$06D0E8 |
+    db $91,$9E,$91,$BE,$91,$6C,$33,$F4;$06D0F0 |
+    db $7B,$FA,$0F,$FE,$0C,$F8,$E8,$EC;$06D0F8 |
+    db $64,$EC,$64,$D4,$54,$B4,$74,$7C;$06D100 |
+    db $94,$EC,$2C,$F4,$7C,$E8,$F8,$64;$06D108 |
+    db $FC,$64,$FC,$54,$EC,$74,$CC,$94;$06D110 |
+    db $8C,$2C,$1C,$74,$1C,$19,$17,$19;$06D118 |
+    db $1F,$10,$17,$7F,$7F,$8D,$E0,$B8;$06D120 |
+    db $C0,$8E,$F0,$03,$7C,$16,$14,$1E;$06D128 |
+    db $14,$17,$1F,$7F,$7F,$F3,$C0,$FF;$06D130 |
+    db $80,$FF,$80,$7F,$40,$86,$F9,$82;$06D138 |
+    db $FF,$01,$FF,$11,$11,$11,$DB,$23;$06D140 |
+    db $1B,$07,$0F,$87,$03,$00,$00,$01;$06D148 |
+    db $00,$FE,$01,$EE,$D1,$E4,$7B,$FC;$06D150 |
+    db $1B,$FC,$07,$FE,$03,$30,$E8,$34;$06D158 |
+    db $E8,$93,$44,$18,$37,$0F,$27,$0C;$06D160 |
+    db $B9,$86,$B0,$EB,$E8,$6F,$48,$EF;$06D168 |
+    db $C8,$C7,$68,$F7,$24,$E7,$33,$59;$06D170 |
+    db $B3,$50,$B9,$18,$FC,$23,$1F,$63;$06D178 |
+    db $1F,$C7,$3F,$1F,$FE,$F3,$E3,$CE;$06D180 |
+    db $CF,$71,$FC,$87,$F0,$FF,$07,$FF;$06D188 |
+    db $07,$FF,$0F,$FE,$1F,$E3,$FC,$3F;$06D190 |
+    db $FF,$8C,$FE,$F0,$78,$FF,$C7,$FF;$06D198 |
+    db $87,$FD,$85,$BB,$09,$F6,$32,$1C;$06D1A0 |
+    db $E4,$EC,$24,$B0,$B8,$C7,$81,$87;$06D1A8 |
+    db $C1,$85,$C3,$09,$C7,$32,$0E,$E4;$06D1B0 |
+    db $FC,$24,$1C,$B8,$78,$00,$00,$80;$06D1B8 |
+    db $C0,$A0,$B0,$68,$E8,$6C,$7C,$EC;$06D1C0 |
+    db $6E,$FA,$1A,$FC,$0D,$00,$00,$C0;$06D1C8 |
+    db $C0,$70,$F0,$98,$F8,$74,$FC,$6E;$06D1D0 |
+    db $1E,$1A,$06,$0D,$83,$00,$00,$00;$06D1D8 |
+    db $00,$00,$00,$00,$00,$00,$00,$00;$06D1E0 |
+    db $00,$00,$00,$00,$00,$00,$00,$00;$06D1E8 |
+    db $00,$00,$00,$00,$00,$00,$00,$00;$06D1F0 |
+    db $00,$00,$00,$00,$00,$00,$00,$00;$06D1F8 |
+    db $00,$00,$00,$00,$00,$00,$00,$00;$06D200 |
+    db $00,$00,$00,$00,$00,$00,$00,$00;$06D208 |
+    db $00,$00,$00,$00,$00,$00,$00,$00;$06D210 |
+    db $00,$00,$00,$00,$00,$03,$02,$03;$06D218 |
+    db $02,$05,$06,$09,$0E,$0F,$0B,$0F;$06D220 |
+    db $09,$07,$07,$07,$05,$03,$02,$03;$06D228 |
+    db $02,$07,$04,$0F,$0A,$0F,$0B,$0D;$06D230 |
+    db $0A,$07,$05,$05,$05,$01,$01,$00;$06D238 |
+    db $01,$00,$00,$8A,$04,$F6,$0F,$FF;$06D240 |
+    db $F0,$FF,$DF,$DF,$5F,$FF,$01,$FF;$06D248 |
+    db $00,$FF,$00,$FF,$00,$FF,$0F,$F0;$06D250 |
+    db $F8,$DF,$F7,$5F,$7F,$CF,$FF,$7F;$06D258 |
+    db $FF,$8F,$6F,$47,$3F,$10,$8C,$C4;$06D260 |
+    db $C3,$F1,$20,$D4,$98,$00,$FF,$80;$06D268 |
+    db $FF,$F0,$7F,$F8,$1F,$FF,$87,$FF;$06D270 |
+    db $43,$3F,$20,$9F,$B0,$AC,$A4,$B8;$06D278 |
+    db $A8,$B0,$90,$30,$10,$70,$10,$F0;$06D280 |
+    db $10,$70,$F0,$D0,$30,$64,$FC,$68;$06D288 |
+    db $F8,$70,$F0,$F0,$F0,$F0,$F0,$F0;$06D290 |
+    db $F0,$F0,$70,$F0,$10,$67,$47,$A7;$06D298 |
+    db $C5,$EE,$85,$D4,$8E,$9D,$CE,$AF;$06D2A0 |
+    db $D3,$4C,$77,$38,$37,$7F,$47,$DF;$06D2A8 |
+    db $85,$DF,$84,$FF,$84,$FF,$8E,$F3;$06D2B0 |
+    db $8B,$77,$52,$37,$34,$C6,$C7,$EC;$06D2B8 |
+    db $EC,$C0,$F1,$C4,$03,$01,$1F,$C4;$06D2C0 |
+    db $FF,$30,$FF,$86,$F9,$FF,$FE,$9F;$06D2C8 |
+    db $FC,$FF,$C1,$3F,$02,$FE,$0C,$F8;$06D2D0 |
+    db $F0,$C0,$00,$00,$00,$27,$18,$8E;$06D2D8 |
+    db $70,$1E,$F1,$9E,$C0,$B9,$EE,$BC;$06D2E0 |
+    db $E0,$B3,$C8,$33,$C8,$F8,$18,$F0;$06D2E8 |
+    db $71,$F1,$23,$43,$24,$6F,$44,$67;$06D2F0 |
+    db $48,$4C,$48,$4C,$48,$A2,$AA,$8F;$06D2F8 |
+    db $7B,$6E,$EF,$1B,$43,$5F,$39,$2F;$06D300 |
+    db $18,$27,$1D,$23,$1F,$B6,$7E,$71;$06D308 |
+    db $FB,$EC,$9F,$C3,$27,$F9,$10,$F8;$06D310 |
+    db $0C,$FD,$06,$FF,$07,$40,$7F,$20;$06D318 |
+    db $3F,$10,$1F,$08,$0F,$04,$07,$03;$06D320 |
+    db $03,$00,$00,$00,$00,$7F,$40,$3F;$06D328 |
+    db $20,$1F,$10,$0F,$08,$07,$06,$03;$06D330 |
+    db $03,$00,$00,$00,$00,$C1,$03,$70;$06D338 |
+    db $81,$18,$E1,$0C,$F1,$04,$F9,$04;$06D340 |
+    db $FB,$C1,$FF,$3E,$3E,$FF,$01,$FF;$06D348 |
+    db $01,$FF,$00,$FF,$00,$FF,$00,$FF;$06D350 |
+    db $80,$FF,$E3,$3E,$3E,$0F,$0A,$7D;$06D358 |
+    db $FD,$82,$FE,$FF,$FF,$80,$80,$80;$06D360 |
+    db $80,$00,$00,$00,$00,$FA,$FC,$85;$06D368 |
+    db $06,$FE,$83,$FF,$FF,$80,$80,$80;$06D370 |
+    db $80,$00,$00,$00,$00,$FE,$62,$FB;$06D378 |
+    db $0B,$FC,$97,$53,$5C,$E7,$F8,$13;$06D380 |
+    db $3C,$0F,$0F,$00,$00,$62,$01,$0B;$06D388 |
+    db $07,$97,$0E,$5F,$B8,$FF,$F0,$3F;$06D390 |
+    db $38,$0F,$0F,$00,$00,$C0,$C0,$20;$06D398 |
+    db $E0,$C0,$30,$D0,$30,$D0,$30,$90;$06D3A0 |
+    db $70,$E0,$E0,$00,$00,$C0,$C0,$E0;$06D3A8 |
+    db $A0,$F0,$30,$F0,$10,$F0,$10,$F0;$06D3B0 |
+    db $30,$E0,$E0,$00,$00,$00,$00,$00;$06D3B8 |
+    db $00,$00,$00,$00,$00,$00,$00,$00;$06D3C0 |
+    db $00,$00,$00,$00,$00,$00,$00,$00;$06D3C8 |
+    db $00,$00,$00,$00,$00,$00,$00,$00;$06D3D0 |
+    db $00,$00,$00,$00,$00,$00,$00,$00;$06D3D8 |
+    db $00,$00,$00,$00,$00,$00,$00,$00;$06D3E0 |
+    db $00,$00,$00,$00,$00,$00,$00,$00;$06D3E8 |
+    db $00,$00,$00,$00,$00,$00,$00,$00;$06D3F0 |
+    db $00,$00,$00,$00,$00,$00,$00,$00;$06D3F8 |
+    db $00,$00,$00,$00,$00,$00,$00,$00;$06D400 |
+    db $00,$00,$00,$00,$00,$00,$00,$00;$06D408 |
+    db $00,$00,$00,$00,$00,$00,$00,$00;$06D410 |
+    db $00,$00,$00,$00,$00,$00,$00,$00;$06D418 |
+    db $00,$00,$00,$00,$00,$00,$00,$01;$06D420 |
+    db $01,$02,$03,$03,$02,$00,$00,$00;$06D428 |
+    db $00,$00,$00,$00,$00,$00,$00,$01;$06D430 |
+    db $01,$03,$02,$03,$02,$00,$00,$00;$06D438 |
+    db $00,$1C,$1C,$6E,$72,$A3,$C3,$02;$06D440 |
+    db $82,$33,$03,$33,$03,$00,$00,$00;$06D448 |
+    db $00,$1C,$1C,$7E,$62,$FF,$83,$FF;$06D450 |
+    db $03,$CE,$03,$CE,$03,$00,$00,$00;$06D458 |
+    db $00,$00,$00,$FC,$FC,$7B,$7B,$CE;$06D460 |
+    db $FE,$B7,$CF,$B7,$CF,$00,$00,$00;$06D468 |
+    db $00,$00,$00,$FC,$FC,$87,$FF,$01;$06D470 |
+    db $FF,$00,$CF,$00,$CF,$00,$00,$00;$06D478 |
+    db $00,$3C,$3C,$5A,$5A,$BD,$81,$BD;$06D480 |
+    db $81,$BD,$A5,$19,$19,$00,$00,$00;$06D488 |
+    db $00,$3C,$3C,$5A,$66,$81,$C3,$81;$06D490 |
+    db $C3,$A5,$C3,$99,$E7,$03,$02,$1F;$06D498 |
+    db $1E,$21,$33,$4C,$61,$6C,$40,$70;$06D4A0 |
+    db $40,$3C,$23,$1F,$1F,$02,$02,$1E;$06D4A8 |
+    db $1E,$3F,$21,$73,$40,$73,$40,$7F;$06D4B0 |
+    db $40,$3F,$21,$1F,$1F,$DE,$6E,$DF;$06D4B8 |
+    db $6F,$DF,$EF,$FB,$DB,$BB,$7B,$17;$06D4C0 |
+    db $0D,$83,$03,$D2,$E2,$6E,$65,$6F;$06D4C8 |
+    db $64,$EF,$E4,$DB,$CC,$FB,$3C,$FD;$06D4D0 |
+    db $06,$FF,$02,$FE,$C3,$DF,$34,$F9;$06D4D8 |
+    db $C8,$CE,$C6,$EE,$E7,$B6,$97,$7D;$06D4E0 |
+    db $17,$E9,$2B,$DB,$4B,$F4,$18,$CE;$06D4E8 |
+    db $FE,$C5,$FF,$E4,$DF,$94,$CF,$14;$06D4F0 |
+    db $8F,$2C,$1F,$4C,$3F,$E0,$60,$D0;$06D4F8 |
+    db $10,$F8,$A8,$78,$38,$BC,$B4,$94;$06D500 |
+    db $94,$AC,$8C,$AE,$8A,$60,$20,$10;$06D508 |
+    db $30,$A8,$18,$B8,$88,$74,$CC,$54;$06D510 |
+    db $EC,$6C,$F4,$6A,$F6,$7F,$3F,$F9;$06D518 |
+    db $F8,$F9,$F8,$F9,$F8,$F3,$F1,$E7;$06D520 |
+    db $E7,$9B,$98,$EF,$60,$3F,$FF,$F8;$06D528 |
+    db $07,$F8,$07,$F8,$07,$F1,$0F,$E7;$06D530 |
+    db $1E,$98,$7C,$60,$F0,$F8,$C8,$CC;$06D538 |
+    db $C4,$EC,$E4,$B4,$94,$7C,$14,$E8;$06D540 |
+    db $28,$D8,$48,$84,$B4,$C8,$F8,$C4;$06D548 |
+    db $FC,$E4,$DC,$94,$CC,$14,$8C,$28;$06D550 |
+    db $18,$48,$38,$BC,$7C,$36,$20,$30;$06D558 |
+    db $20,$68,$70,$8F,$F0,$A0,$DF,$97;$06D560 |
+    db $CF,$4C,$44,$42,$64,$39,$20,$3F;$06D568 |
+    db $20,$7F,$60,$FF,$90,$FF,$88,$FF;$06D570 |
+    db $87,$7F,$47,$7F,$47,$4F,$20,$5F;$06D578 |
+    db $30,$DF,$20,$9F,$40,$3F,$E1,$BE;$06D580 |
+    db $E0,$BE,$A0,$7E,$E3,$E0,$10,$F0;$06D588 |
+    db $00,$E0,$00,$C0,$20,$E1,$40,$E0;$06D590 |
+    db $C1,$A0,$C1,$E3,$81,$7F,$FF,$7F;$06D598 |
+    db $FF,$7D,$FD,$7D,$FD,$78,$F8,$70;$06D5A0 |
+    db $70,$02,$00,$06,$00,$80,$FF,$80;$06D5A8 |
+    db $FF,$82,$FF,$82,$FF,$87,$FF,$8F;$06D5B0 |
+    db $FF,$FF,$FF,$FF,$FF,$FE,$FE,$FF;$06D5B8 |
+    db $FF,$FD,$FD,$FF,$FF,$FB,$FA,$F5;$06D5C0 |
+    db $F4,$67,$64,$0F,$08,$01,$FF,$01;$06D5C8 |
+    db $FF,$03,$FF,$03,$FE,$06,$FE,$0C;$06D5D0 |
+    db $FE,$9C,$FC,$F8,$F8,$F4,$94,$F8;$06D5D8 |
+    db $98,$E8,$28,$F8,$38,$D8,$58,$E4;$06D5E0 |
+    db $7C,$AE,$B2,$D5,$E3,$94,$8C,$98;$06D5E8 |
+    db $08,$28,$18,$38,$18,$58,$38,$7C;$06D5F0 |
+    db $34,$BE,$62,$FF,$41,$00,$00,$00;$06D5F8 |
+    db $00,$00,$00,$E0,$E0,$98,$18,$FC;$06D600 |
+    db $FC,$FE,$C6,$FA,$CA,$00,$00,$00;$06D608 |
+    db $00,$00,$00,$E0,$E0,$F8,$78,$3C;$06D610 |
+    db $E4,$46,$C2,$CA,$86,$04,$06,$06;$06D618 |
+    db $04,$06,$04,$05,$06,$06,$07,$03;$06D620 |
+    db $03,$03,$03,$03,$03,$07,$04,$07;$06D628 |
+    db $04,$07,$04,$07,$04,$07,$06,$03;$06D630 |
+    db $03,$03,$03,$03,$03,$03,$03,$07;$06D638 |
+    db $03,$04,$03,$20,$01,$F0,$E0,$F4;$06D640 |
+    db $E8,$FE,$C7,$DF,$EF,$FE,$03,$FE;$06D648 |
+    db $03,$FF,$01,$FF,$00,$FF,$E0,$EF;$06D650 |
+    db $10,$C7,$CE,$EF,$E7,$CF,$FF,$FF;$06D658 |
+    db $FF,$FF,$FF,$3E,$BE,$00,$E0,$43;$06D660 |
+    db $3C,$8B,$07,$D0,$E0,$00,$FF,$00;$06D668 |
+    db $FF,$00,$FF,$C1,$FF,$FF,$7F,$FF;$06D670 |
+    db $1F,$FF,$03,$FF,$C0,$C3,$C1,$A6;$06D678 |
+    db $A2,$BC,$9C,$30,$10,$70,$10,$F0;$06D680 |
+    db $10,$F0,$F0,$D0,$30,$41,$FF,$62;$06D688 |
+    db $FE,$7C,$FC,$F0,$F0,$F0,$F0,$F0;$06D690 |
+    db $F0,$F0,$F0,$F0,$10,$08,$0E,$18;$06D698 |
+    db $17,$16,$18,$18,$1F,$0C,$18,$12;$06D6A0 |
+    db $1C,$08,$30,$36,$20,$0F,$0B,$1F;$06D6A8 |
+    db $10,$19,$10,$1F,$18,$1F,$18,$1F;$06D6B0 |
+    db $10,$3F,$20,$39,$20,$4F,$45,$2F;$06D6B8 |
+    db $1F,$BF,$78,$70,$FF,$6E,$FF,$3E;$06D6C0 |
+    db $60,$4E,$20,$4F,$21,$FD,$C7,$FF;$06D6C8 |
+    db $0E,$F8,$38,$FF,$FF,$FF,$F1,$E0;$06D6D0 |
+    db $31,$E0,$11,$E1,$10,$87,$B7,$97;$06D6D8 |
+    db $57,$6C,$74,$9B,$CB,$1C,$1C,$8F;$06D6E0 |
+    db $9E,$C5,$CC,$E1,$E1,$BC,$7F,$6C;$06D6E8 |
+    db $FF,$8F,$F7,$37,$CF,$E3,$1F,$61;$06D6F0 |
+    db $9E,$33,$CC,$1E,$E1,$36,$02,$36;$06D6F8 |
+    db $02,$76,$02,$7C,$04,$FC,$F4,$98;$06D700 |
+    db $18,$FC,$FC,$FE,$C6,$F2,$FE,$F2;$06D708 |
+    db $FE,$F2,$FE,$F4,$FC,$F4,$FC,$F8;$06D710 |
+    db $78,$3C,$E4,$46,$C2,$FE,$C2,$F4;$06D718 |
+    db $13,$A2,$9B,$11,$9F,$07,$5F,$0F;$06D720 |
+    db $7F,$5F,$FF,$5F,$FF,$C2,$81,$13;$06D728 |
+    db $0F,$9C,$7F,$E0,$FF,$A0,$DF,$80;$06D730 |
+    db $FF,$80,$FF,$80,$FF,$94,$54,$6C;$06D738 |
+    db $74,$9B,$CB,$1C,$1C,$8F,$9E,$C5;$06D740 |
+    db $CC,$E1,$E1,$F3,$FB,$6C,$FC,$8C;$06D748 |
+    db $F4,$37,$CF,$E3,$1F,$61,$9E,$33;$06D750 |
+    db $CC,$1E,$E1,$04,$FB,$D9,$8D,$61;$06D758 |
+    db $49,$20,$38,$14,$18,$08,$0F,$02;$06D760 |
+    db $07,$01,$01,$00,$00,$FD,$8E,$79;$06D768 |
+    db $4E,$38,$2F,$18,$1F,$0F,$0F,$07;$06D770 |
+    db $06,$01,$01,$00,$00,$F0,$F4,$FF;$06D778 |
+    db $F4,$0F,$0B,$1D,$0D,$10,$F0,$10;$06D780 |
+    db $30,$E0,$E0,$00,$00,$F7,$0F,$F7;$06D788 |
+    db $0F,$0F,$FF,$0D,$FD,$F0,$F0,$F0;$06D790 |
+    db $10,$E0,$E0,$00,$00,$F8,$00,$F3;$06D798 |
+    db $01,$FE,$E6,$DB,$BA,$FF,$F0,$7F;$06D7A0 |
+    db $63,$3B,$3B,$1C,$1C,$FF,$FF,$FF;$06D7A8 |
+    db $FF,$FE,$FF,$BA,$7C,$F0,$80,$63;$06D7B0 |
+    db $40,$3B,$27,$1C,$1C,$FC,$65,$FA;$06D7B8 |
+    db $CB,$FC,$9F,$EC,$2F,$F3,$F3,$C0;$06D7C0 |
+    db $C0,$00,$00,$00,$00,$E5,$C3,$CB;$06D7C8 |
+    db $86,$9F,$06,$2F,$1C,$F3,$33,$C0;$06D7D0 |
+    db $C0,$00,$00,$00,$00,$8A,$06,$86;$06D7D8 |
+    db $02,$83,$01,$63,$81,$1D,$E3,$C2;$06D7E0 |
+    db $FE,$3C,$3C,$00,$00,$FE,$02,$FE;$06D7E8 |
+    db $02,$FF,$01,$FF,$01,$FF,$01,$FE;$06D7F0 |
+    db $C2,$3C,$3C,$00,$00,$9C,$9C,$3E;$06D7F8 |
+    db $12,$7B,$21,$E1,$C1,$23,$C1,$EF;$06D800 |
+    db $F1,$79,$6F,$F6,$46,$9C,$7C,$1E;$06D808 |
+    db $F2,$37,$E1,$FF,$C1,$FF,$01,$FF;$06D810 |
+    db $E1,$6F,$99,$46,$8E        ;$06D818 |
 
 CODE_JL_06D81D:
     JSR.W CODE_FN_06E768          ;$06D81D |
     STZ.W P2_Frame_Gameplay       ;$06D820 |
     LDA.W P1_Frame_Gameplay       ;$06D823 |
     STA.W P2_LastXDirectionalInput;$06D826 |
-    STZ.B IdentifySNES            ;$06D829 |
-    STZ.B DSP_P                   ;$06D82B |
+    STZ.B WorkRAM_Start           ;$06D829 |
+    STZ.B CompressedDataAddr      ;$06D82B |
     STZ.B $1A                     ;$06D82D |
     LDA.W $7493                   ;$06D82F |
     CMP.W #$000C                  ;$06D832 |
@@ -7218,7 +8046,7 @@ CODE_06D84E:
     BEQ CODE_06D867               ;$06D851 |
     LDA.W #$0002                  ;$06D853 |
     JSR.W CODE_FN_06E2D0          ;$06D856 |
-    LDY.B DSP_ENVX                ;$06D859 |
+    LDY.B $08                     ;$06D859 |
     BMI CODE_06D867               ;$06D85B |
     LDA.W Obj_XPosition,Y         ;$06D85D |
     STA.B SNES_WaitForCommand_waitForMessage;$06D860 |
@@ -7243,29 +8071,29 @@ DATA8_06D877:
     BRA CODE_06D867               ;$06D883 |
     STZ.W $3642                   ;$06D885 |
     STZ.W P1_Frame_Gameplay       ;$06D888 |
-    LDA.B DSP_P                   ;$06D88B |
+    LDA.B CompressedDataAddr      ;$06D88B |
     BNE CODE_06D8AE               ;$06D88D |
-    LDA.B IdentifySNES            ;$06D88F |
+    LDA.B WorkRAM_Start           ;$06D88F |
     AND.W #$0300                  ;$06D891 |
     CMP.W #$0300                  ;$06D894 |
     BEQ CODE_06D8A3               ;$06D897 |
-    LDA.B IdentifySNES            ;$06D899 |
+    LDA.B WorkRAM_Start           ;$06D899 |
     AND.W #$0C00                  ;$06D89B |
     CMP.W #$0C00                  ;$06D89E |
     BNE CODE_06D8A5               ;$06D8A1 |
 
 CODE_06D8A3:
-    STZ.B IdentifySNES            ;$06D8A3 |
+    STZ.B WorkRAM_Start           ;$06D8A3 |
 
 CODE_06D8A5:
-    LDA.B IdentifySNES            ;$06D8A5 |
+    LDA.B WorkRAM_Start           ;$06D8A5 |
     BEQ CODE_06D8BD               ;$06D8A7 |
     STA.W P1_Frame_Gameplay       ;$06D8A9 |
     BRA CODE_06D8BD               ;$06D8AC |
 
 CODE_06D8AE:
     LSR A                         ;$06D8AE |
-    LDX.B IdentifySNES            ;$06D8AF |
+    LDX.B WorkRAM_Start           ;$06D8AF |
     STX.W P1_Frame_Gameplay       ;$06D8B1 |
     DEC A                         ;$06D8B4 |
     BNE CODE_06D8BA               ;$06D8B5 |
@@ -7322,7 +8150,7 @@ CODE_06D903:
     LDA.W #$0800                  ;$06D916 |
 
 CODE_06D919:
-    TSB.B IdentifySNES            ;$06D919 |
+    TSB.B WorkRAM_Start           ;$06D919 |
     BRA CODE_06D923               ;$06D91B |
 
 CODE_06D91D:
@@ -7340,15 +8168,20 @@ CODE_06D926:
     DEC.W $7ACB                   ;$06D930 |
     REP #$20                      ;$06D933 |
     LDA.W #$0400                  ;$06D935 |
-    TSB.B IdentifySNES            ;$06D938 |
+    TSB.B WorkRAM_Start           ;$06D938 |
     BRA CODE_JP_06D98E            ;$06D93A |
 
 CODE_06D93C:
     LDA.W $7AC5                   ;$06D93C |
     CMP.W #$0003                  ;$06D93F |
     BNE CODE_06D953               ;$06D942 |
-    db $AD,$99,$74,$C9,$06,$00,$D0,$1F;$06D944 |
-    db $CD,$95,$74,$D0,$22,$80,$3B;$06D94C |
+    LDA.W $7499                   ;$06D944 |
+    CMP.W #$0006                  ;$06D947 |
+    BNE CODE_06D96B               ;$06D94A |
+    CMP.W $7495                   ;$06D94C |
+    BNE CODE_JP_06D973            ;$06D94F |
+    BRA CODE_JP_06D98E            ;$06D951 |
+
 
 CODE_06D953:
     STZ.B $28                     ;$06D953 |
@@ -7362,7 +8195,12 @@ CODE_06D953:
     TXA                           ;$06D965 |
     AND.W #$0001                  ;$06D966 |
     BNE CODE_06D983               ;$06D969 |
-    db $A9,$03,$00,$A2,$02,$00,$80,$16;$06D96B |
+
+CODE_06D96B:
+    LDA.W #$0003                  ;$06D96B |
+    LDX.W #$0002                  ;$06D96E |
+    BRA CODE_06D989               ;$06D971 |
+
 
 CODE_JP_06D973:
     LDX.W #$0000                  ;$06D973 |
@@ -7380,7 +8218,7 @@ CODE_06D983:
 
 CODE_06D989:
     STA.W $7AC5                   ;$06D989 |
-    STX.B DSP_P                   ;$06D98C |
+    STX.B CompressedDataAddr      ;$06D98C |
 
 CODE_JP_06D98E:
     INC.B $1A                     ;$06D98E |
@@ -7396,12 +8234,12 @@ CODE_FN_06D991:
     JMP.W CODE_JP_06DA30          ;$06D9A1 |
 
 CODE_06D9A4:
-    STZ.B DSP_SRCN                ;$06D9A4 |
+    STZ.B $04                     ;$06D9A4 |
     LDA.W $698A                   ;$06D9A6 |
     SEC                           ;$06D9A9 |
     SBC.B SNES_WaitForCommand_waitForMessage;$06D9AA |
     BPL CODE_06D9B0               ;$06D9AC |
-    DEC.B DSP_SRCN                ;$06D9AE |
+    DEC.B $04                     ;$06D9AE |
 
 CODE_06D9B0:
     BPL CODE_06D9B6               ;$06D9B0 |
@@ -7476,7 +8314,7 @@ CODE_06DA21:
 
 CODE_06DA24:
     LDA.W #$0100                  ;$06DA24 |
-    LDY.B DSP_SRCN                ;$06DA27 |
+    LDY.B $04                     ;$06DA27 |
     BMI CODE_06DA43               ;$06DA29 |
     LDA.W #$0200                  ;$06DA2B |
     BRA CODE_06DA43               ;$06DA2E |
@@ -7495,7 +8333,7 @@ CODE_06DA3D:
     LDA.W #$0000                  ;$06DA40 |
 
 CODE_06DA43:
-    TSB.B IdentifySNES            ;$06DA43 |
+    TSB.B WorkRAM_Start           ;$06DA43 |
     TXA                           ;$06DA45 |
     TSB.B $28                     ;$06DA46 |
     STX.W $7AC7                   ;$06DA48 |
@@ -7530,7 +8368,7 @@ CODE_06DA71:
     CMP.W #$0030                  ;$06DA83 |
     BNE CODE_06DA96               ;$06DA86 |
     LDA.W #$0400                  ;$06DA88 |
-    TSB.B IdentifySNES            ;$06DA8B |
+    TSB.B WorkRAM_Start           ;$06DA8B |
     SEP #$20                      ;$06DA8D |
     LDA.B #$0A                    ;$06DA8F |
     STA.W $7ACB                   ;$06DA91 |
@@ -7566,7 +8404,7 @@ CODE_06DAAB:
     LDA.W #$0800                  ;$06DAD5 |
 
 CODE_06DAD8:
-    TSB.B IdentifySNES            ;$06DAD8 |
+    TSB.B WorkRAM_Start           ;$06DAD8 |
 
 CODE_06DADA:
     LDA.W Helper_Ability          ;$06DADA |
@@ -7593,7 +8431,7 @@ CODE_06DAF4:
     LDA.W #$0400                  ;$06DB00 |
 
 CODE_06DB03:
-    TSB.B IdentifySNES            ;$06DB03 |
+    TSB.B WorkRAM_Start           ;$06DB03 |
 
 CODE_06DB05:
     RTS                           ;$06DB05 |
@@ -7637,10 +8475,10 @@ CODE_06DB34:
 CODE_06DB43:
     LDX.W #$0000                  ;$06DB43 |
     LDA.W #$0000                  ;$06DB46 |
-    ORA.B IdentifySNES            ;$06DB49 |
+    ORA.B WorkRAM_Start           ;$06DB49 |
 
 CODE_06DB4B:
-    STA.B IdentifySNES            ;$06DB4B |
+    STA.B WorkRAM_Start           ;$06DB4B |
     STX.B $28                     ;$06DB4D |
     STX.W $7AC9                   ;$06DB4F |
 
@@ -7654,7 +8492,7 @@ CODE_06DB52:
     JMP.W CODE_JP_06DC0F          ;$06DB60 |
 
 CODE_06DB63:
-    LDA.B DSP_P                   ;$06DB63 |
+    LDA.B CompressedDataAddr      ;$06DB63 |
     BNE CODE_JP_06DBB7            ;$06DB65 |
     LDA.W $6A04                   ;$06DB67 |
     SEC                           ;$06DB6A |
@@ -7971,7 +8809,7 @@ CODE_06DD83:
     LDX.W #$0000                  ;$06DDA7 |
 
 CODE_JP_06DDAA:
-    STX.B IdentifySNES            ;$06DDAA |
+    STX.B WorkRAM_Start           ;$06DDAA |
 
 CODE_JP_06DDAC:
     LDA.W #$0005                  ;$06DDAC |
@@ -7993,7 +8831,7 @@ CODE_06DDCB:
     LDA.W $7AD1                   ;$06DDCB |
     BEQ CODE_06DE08               ;$06DDCE |
     LDA.W #$0020                  ;$06DDD0 |
-    TSB.B IdentifySNES            ;$06DDD3 |
+    TSB.B WorkRAM_Start           ;$06DDD3 |
     LDA.W $7AC3                   ;$06DDD5 |
     AND.W #$0008                  ;$06DDD8 |
     BEQ CODE_06DDF8               ;$06DDDB |
@@ -8004,7 +8842,7 @@ CODE_06DDCB:
 CODE_06DDE5:
     LDA.W #$0008                  ;$06DDE5 |
     TRB.W $7AC3                   ;$06DDE8 |
-    STZ.B IdentifySNES            ;$06DDEB |
+    STZ.B WorkRAM_Start           ;$06DDEB |
     LDA.W P1_Frame_Gameplay       ;$06DDED |
     AND.W #$FFEF                  ;$06DDF0 |
     STA.W P1_Frame_Gameplay       ;$06DDF3 |
@@ -8035,7 +8873,7 @@ CODE_06DE08:
 CODE_06DE28:
     LDA.W #$0001                  ;$06DE28 |
     JSR.W CODE_FN_06E2D0          ;$06DE2B |
-    LDX.B DSP_ENVX                ;$06DE2E |
+    LDX.B $08                     ;$06DE2E |
     BMI CODE_JP_06DE68            ;$06DE30 |
     LDA.W Obj_XPosition,X         ;$06DE32 |
     SEC                           ;$06DE35 |
@@ -8097,7 +8935,7 @@ CODE_06DE7B:
     JMP.W CODE_JP_06E17E          ;$06DEA5 |
 
 CODE_06DEA8:
-    STZ.B IdentifySNES            ;$06DEA8 |
+    STZ.B WorkRAM_Start           ;$06DEA8 |
     LDA.W $7ACF                   ;$06DEAA |
     AND.W #$6000                  ;$06DEAD |
     BEQ CODE_06DECF               ;$06DEB0 |
@@ -8110,7 +8948,7 @@ CODE_06DEA8:
     LDX.W #$8000                  ;$06DEC2 |
 
 CODE_06DEC5:
-    STX.B IdentifySNES            ;$06DEC5 |
+    STX.B WorkRAM_Start           ;$06DEC5 |
     BRA CODE_JP_06DE68            ;$06DEC7 |
 
 CODE_06DEC9:
@@ -8139,7 +8977,7 @@ CODE_06DEEC:
 CODE_06DEF2:
     LDA.W #$0000                  ;$06DEF2 |
     JSR.W CODE_FN_06E2D0          ;$06DEF5 |
-    LDY.B DSP_ENVX                ;$06DEF8 |
+    LDY.B $08                     ;$06DEF8 |
     BPL CODE_06DEFF               ;$06DEFA |
 
 CODE_06DEFC:
@@ -8160,7 +8998,7 @@ CODE_06DEFF:
 CODE_06DF1C:
     LDA.W $7ACF                   ;$06DF1C |
     AND.W #$00FF                  ;$06DF1F |
-    CMP.B DSP_ENVX                ;$06DF22 |
+    CMP.B $08                     ;$06DF22 |
     BEQ CODE_06DF29               ;$06DF24 |
     STY.W $7ACF                   ;$06DF26 |
 
@@ -8173,7 +9011,8 @@ CODE_06DF29:
     LDX.W Helper_Ability          ;$06DF36 |
     CPX.W #$000A                  ;$06DF39 |
     BNE CODE_06DF42               ;$06DF3C |
-    db $38,$E9,$30,$00            ;$06DF3E |
+    SEC                           ;$06DF3E |
+    SBC.W #$0030                  ;$06DF3F |
 
 CODE_06DF42:
     SEC                           ;$06DF42 |
@@ -8196,9 +9035,15 @@ CODE_06DF57:
     LDX.W Helper_Ability          ;$06DF5C |
     CPX.W #$000A                  ;$06DF5F |
     BNE CODE_06DF76               ;$06DF62 |
-    db $38,$E9,$30,$00,$48,$38,$ED,$60;$06DF64 |
-    db $73,$C9,$A8,$00,$68,$90,$03,$B9;$06DF6C |
-    db $00,$6A                    ;$06DF74 |
+    SEC                           ;$06DF64 |
+    SBC.W #$0030                  ;$06DF65 |
+    PHA                           ;$06DF68 |
+    SEC                           ;$06DF69 |
+    SBC.W Screen_EntityPosY       ;$06DF6A |
+    CMP.W #$00A8                  ;$06DF6D |
+    PLA                           ;$06DF70 |
+    BCC CODE_06DF76               ;$06DF71 |
+    LDA.W Obj_YPosition,Y         ;$06DF73 |
 
 CODE_06DF76:
     SEC                           ;$06DF76 |
@@ -8228,7 +9073,7 @@ CODE_06DF91:
 CODE_06DF9A:
     CMP.W #$0007                  ;$06DF9A |
     BCC CODE_06DF8D               ;$06DF9D |
-    LDA.W Obj_Table623C,Y         ;$06DF9F |
+    LDA.W Obj_Category,Y          ;$06DF9F |
     CMP.W #$0009                  ;$06DFA2 |
     BNE CODE_06DFBA               ;$06DFA5 |
     LDA.W Obj_VAR0,Y              ;$06DFA7 |
@@ -8268,7 +9113,7 @@ CODE_06DFD9:
     LDA.W #$0200                  ;$06DFE5 |
 
 CODE_06DFE8:
-    TSB.B IdentifySNES            ;$06DFE8 |
+    TSB.B WorkRAM_Start           ;$06DFE8 |
 
 CODE_06DFEA:
     LDA.B $24                     ;$06DFEA |
@@ -8288,7 +9133,8 @@ CODE_06DFF2:
     BNE CODE_06E010               ;$06E006 |
     CPX.W #$0018                  ;$06E008 |
     BCS CODE_06E010               ;$06E00B |
-    db $4C,$2E,$E1                ;$06E00D |
+    JMP.W CODE_JP_06E12E          ;$06E00D |
+
 
 CODE_06E010:
     CPX.W #$0030                  ;$06E010 |
@@ -8348,7 +9194,7 @@ CODE_06E072:
     JSR.W CODE_FN_06E1D6          ;$06E07A |
 
 CODE_06E07D:
-    STZ.B DSP_P                   ;$06E07D |
+    STZ.B CompressedDataAddr      ;$06E07D |
     LDA.W #$8000                  ;$06E07F |
     TRB.W $7ACF                   ;$06E082 |
     LDA.B $20                     ;$06E085 |
@@ -8364,7 +9210,7 @@ CODE_06E07D:
 CODE_06E09C:
     LDA.W #$8000                  ;$06E09C |
     TSB.W P2_Frame_Gameplay       ;$06E09F |
-    TSB.B IdentifySNES            ;$06E0A2 |
+    TSB.B WorkRAM_Start           ;$06E0A2 |
     LDA.W #$0004                  ;$06E0A4 |
     STA.W $7ACD                   ;$06E0A7 |
     LDA.W #$2000                  ;$06E0AA |
@@ -8397,8 +9243,11 @@ CODE_06E0D4:
     LDX.W Helper_Ability          ;$06E0DB |
     CPX.W #$000A                  ;$06E0DE |
     BNE CODE_JP_06E126            ;$06E0E1 |
-    db $C9,$0C,$00,$B0,$46,$A9,$1E,$00;$06E0E3 |
-    db $80,$30                    ;$06E0EB |
+    CMP.W #$000C                  ;$06E0E3 |
+    BCS CODE_JP_06E12E            ;$06E0E6 |
+    LDA.W #$001E                  ;$06E0E8 |
+    BRA CODE_06E11D               ;$06E0EB |
+
 
 CODE_06E0ED:
     LDA.W Helper_Ability          ;$06E0ED |
@@ -8463,9 +9312,15 @@ CODE_06E154:
     LDX.W Helper_Ability          ;$06E159 |
     CPX.W #$000A                  ;$06E15C |
     BNE CODE_06E173               ;$06E15F |
-    db $38,$E9,$30,$00,$48,$38,$ED,$60;$06E161 |
-    db $73,$C9,$A8,$00,$68,$90,$03,$B9;$06E169 |
-    db $00,$6A                    ;$06E171 |
+    SEC                           ;$06E161 |
+    SBC.W #$0030                  ;$06E162 |
+    PHA                           ;$06E165 |
+    SEC                           ;$06E166 |
+    SBC.W Screen_EntityPosY       ;$06E167 |
+    CMP.W #$00A8                  ;$06E16A |
+    PLA                           ;$06E16D |
+    BCC CODE_06E173               ;$06E16E |
+    LDA.W Obj_YPosition,Y         ;$06E170 |
 
 CODE_06E173:
     STA.B $16                     ;$06E173 |
@@ -8531,17 +9386,22 @@ CODE_FN_06E1D6:
     LDA.W Helper_Ability          ;$06E1D6 |
     CMP.W #$000A                  ;$06E1D9 |
     BNE CODE_06E1EC               ;$06E1DC |
-    db $AD,$95,$74,$C9,$30,$00,$D0,$06;$06E1DE |
-    db $A9,$00,$40,$0C,$96,$36    ;$06E1E6 |
+    LDA.W $7495                   ;$06E1DE |
+    CMP.W #$0030                  ;$06E1E1 |
+    BNE CODE_06E1EC               ;$06E1E4 |
+    LDA.W #$4000                  ;$06E1E6 |
+    TSB.W P2_Frame_Gameplay       ;$06E1E9 |
 
 CODE_06E1EC:
     RTS                           ;$06E1EC |
 
 CODE_FN_06E1ED:
-    JMP.W (DATA8_06E1F0,X)        ;$06E1ED |
+    JMP.W (PTR16_06E1F0,X)        ;$06E1ED |
+PTR16_06E1F0:
+    dw CODE_06E1F4                ;$06E1F0 |
+    dw CODE_06E211                ;$06E1F2 |
 
-DATA8_06E1F0:
-    db $F4,$E1,$11,$E2            ;$06E1F0 |
+CODE_06E1F4:
     LDA.W $698A                   ;$06E1F4 |
     CMP.B SNES_WaitForCommand_waitForMessage;$06E1F7 |
     PHP                           ;$06E1F9 |
@@ -8558,6 +9418,8 @@ CODE_06E20C:
     PLP                           ;$06E20C |
     BPL CODE_06E22F               ;$06E20D |
     BRA CODE_06E22C               ;$06E20F |
+
+CODE_06E211:
     LDA.W $6A04                   ;$06E211 |
     CMP.B $16                     ;$06E214 |
     PHP                           ;$06E216 |
@@ -8566,7 +9428,10 @@ CODE_06E20C:
     BEQ CODE_06E22E               ;$06E21D |
     CMP.W #$0800                  ;$06E21F |
     BNE CODE_06E229               ;$06E222 |
-    db $28,$30,$05,$80,$06        ;$06E224 |
+    PLP                           ;$06E224 |
+    BMI CODE_06E22C               ;$06E225 |
+    BRA CODE_06E22F               ;$06E227 |
+
 
 CODE_06E229:
     PLP                           ;$06E229 |
@@ -8585,7 +9450,7 @@ CODE_06E22F:
 
 CODE_FN_06E231:
     LDA.W #$0008                  ;$06E231 |
-    LDX.B DSP_SRCN                ;$06E234 |
+    LDX.B $04                     ;$06E234 |
     BPL CODE_06E246               ;$06E236 |
     CLC                           ;$06E238 |
     ADC.W $698A                   ;$06E239 |
@@ -8616,7 +9481,7 @@ CODE_06E25E:
 
 CODE_FN_06E25F:
     LDA.W #$0008                  ;$06E25F |
-    LDX.B DSP_SRCN                ;$06E262 |
+    LDX.B $04                     ;$06E262 |
     BPL CODE_06E270               ;$06E264 |
     CLC                           ;$06E266 |
     ADC.W $698A                   ;$06E267 |
@@ -8656,7 +9521,7 @@ CODE_06E28E:
     SBC.W #$0030                  ;$06E294 |
     TAY                           ;$06E297 |
     LDA.B $28                     ;$06E298 |
-    LDX.B DSP_SRCN                ;$06E29A |
+    LDX.B $04                     ;$06E29A |
     BPL CODE_06E2A5               ;$06E29C |
     CLC                           ;$06E29E |
     ADC.W $698A                   ;$06E29F |
@@ -8705,9 +9570,9 @@ CODE_06E2CB:
 CODE_FN_06E2D0:
     STA.B RAM_CommandWaitLoop     ;$06E2D0 |
     LDA.W #$FFFF                  ;$06E2D2 |
-    STA.B DSP_ENVX                ;$06E2D5 |
-    STA.B $0A                     ;$06E2D7 |
-    STA.B DSP_MVOLL               ;$06E2D9 |
+    STA.B $08                     ;$06E2D5 |
+    STA.B Execute_AlreadyOnSNES   ;$06E2D7 |
+    STA.B $0C                     ;$06E2D9 |
     LDY.W #$0018                  ;$06E2DB |
 
 CODE_JP_06E2DE:
@@ -8715,7 +9580,7 @@ CODE_JP_06E2DE:
     BEQ CODE_06E31C               ;$06E2E0 |
     DEC A                         ;$06E2E2 |
     BEQ CODE_06E30E               ;$06E2E3 |
-    LDA.W Obj_Table623C,Y         ;$06E2E5 |
+    LDA.W Obj_Category,Y          ;$06E2E5 |
     CMP.W #$0009                  ;$06E2E8 |
     BEQ CODE_06E2F0               ;$06E2EB |
     JMP.W CODE_JP_06E46C          ;$06E2ED |
@@ -8725,7 +9590,7 @@ CODE_06E2F0:
     XBA                           ;$06E2F3 |
     AND.W #$00FF                  ;$06E2F4 |
     TAX                           ;$06E2F7 |
-    LDA.L UNREACH_D0426A,X        ;$06E2F8 |
+    LDA.L DATA16_D0426A,X         ;$06E2F8 |
     AND.W #$00FF                  ;$06E2FC |
     BEQ CODE_06E316               ;$06E2FF |
     CMP.W Helper_Ability          ;$06E301 |
@@ -8735,7 +9600,7 @@ CODE_06E2F0:
     JMP.W CODE_JP_06E3DB          ;$06E30B |
 
 CODE_06E30E:
-    LDA.W Obj_Table623C,Y         ;$06E30E |
+    LDA.W Obj_Category,Y          ;$06E30E |
     CMP.W #$000B                  ;$06E311 |
     BEQ CODE_06E319               ;$06E314 |
 
@@ -8746,7 +9611,7 @@ CODE_06E319:
     JMP.W CODE_JP_06E3CA          ;$06E319 |
 
 CODE_06E31C:
-    LDA.W Obj_Table623C,Y         ;$06E31C |
+    LDA.W Obj_Category,Y          ;$06E31C |
     BPL CODE_06E324               ;$06E31F |
     JMP.W CODE_JP_06E46C          ;$06E321 |
 
@@ -8796,7 +9661,7 @@ CODE_06E377:
     XBA                           ;$06E37F |
     AND.W #$00FF                  ;$06E380 |
     TAX                           ;$06E383 |
-    LDA.L UNREACH_D0426A,X        ;$06E384 |
+    LDA.L DATA16_D0426A,X         ;$06E384 |
     AND.W #$00FF                  ;$06E388 |
     BNE CODE_06E3C7               ;$06E38B |
 
@@ -8852,12 +9717,12 @@ CODE_JP_06E3DB:
 CODE_06E3EF:
     LDA.W Obj_XPosition,Y         ;$06E3EF |
     SEC                           ;$06E3F2 |
-    SBC.W $735E                   ;$06E3F3 |
+    SBC.W Screen_EntityPosX       ;$06E3F3 |
     CMP.W #$0100                  ;$06E3F6 |
     BCS CODE_06E3C7               ;$06E3F9 |
     LDA.W Obj_YPosition,Y         ;$06E3FB |
     SEC                           ;$06E3FE |
-    SBC.W $7360                   ;$06E3FF |
+    SBC.W Screen_EntityPosY       ;$06E3FF |
     CMP.W #$0008                  ;$06E402 |
     BCC CODE_06E3C7               ;$06E405 |
     CMP.W #$00A8                  ;$06E407 |
@@ -8874,17 +9739,17 @@ CODE_06E3EF:
     SBC.W $6A04                   ;$06E423 |
     STA.W HW_MA                   ;$06E426 |
     STA.W HW_MB                   ;$06E429 |
-    LDA.B $0A                     ;$06E42C |
+    LDA.B Execute_AlreadyOnSNES   ;$06E42C |
     CMP.W $2308                   ;$06E42E |
     BCC CODE_JP_06E46C            ;$06E431 |
-    LDA.B DSP_MVOLL               ;$06E433 |
+    LDA.B $0C                     ;$06E433 |
     CMP.W HW_MR                   ;$06E435 |
     BCC CODE_JP_06E46C            ;$06E438 |
     BEQ CODE_06E43E               ;$06E43A |
     BRA CODE_06E460               ;$06E43C |
 
 CODE_06E43E:
-    LDX.B DSP_ENVX                ;$06E43E |
+    LDX.B $08                     ;$06E43E |
     LDA.W Obj_XPosition,Y         ;$06E440 |
     SEC                           ;$06E443 |
     SBC.W $698A                   ;$06E444 |
@@ -8906,11 +9771,11 @@ CODE_06E45C:
     BCC CODE_JP_06E46C            ;$06E45E |
 
 CODE_06E460:
-    STY.B DSP_ENVX                ;$06E460 |
+    STY.B $08                     ;$06E460 |
     LDA.W $2308                   ;$06E462 |
-    STA.B $0A                     ;$06E465 |
+    STA.B Execute_AlreadyOnSNES   ;$06E465 |
     LDA.W HW_MR                   ;$06E467 |
-    STA.B DSP_MVOLL               ;$06E46A |
+    STA.B $0C                     ;$06E46A |
 
 CODE_JP_06E46C:
     INY                           ;$06E46C |
@@ -8922,9 +9787,9 @@ CODE_JP_06E46C:
 CODE_06E476:
     LDA.W $7B33                   ;$06E476 |
     BEQ CODE_06E4C1               ;$06E479 |
-    LDA.B $0A                     ;$06E47B |
+    LDA.B Execute_AlreadyOnSNES   ;$06E47B |
     BNE CODE_06E486               ;$06E47D |
-    LDA.B DSP_MVOLL               ;$06E47F |
+    LDA.B $0C                     ;$06E47F |
     CMP.W #$0400                  ;$06E481 |
     BCC CODE_06E4C1               ;$06E484 |
 
@@ -8946,17 +9811,17 @@ CODE_06E498:
 CODE_06E4A2:
     LDA.W Obj_XPosition,Y         ;$06E4A2 |
     SEC                           ;$06E4A5 |
-    SBC.W $735E                   ;$06E4A6 |
+    SBC.W Screen_EntityPosX       ;$06E4A6 |
     CMP.W #$0100                  ;$06E4A9 |
     BCS CODE_06E4C1               ;$06E4AC |
     LDA.W Obj_YPosition,Y         ;$06E4AE |
     SEC                           ;$06E4B1 |
-    SBC.W $7360                   ;$06E4B2 |
+    SBC.W Screen_EntityPosY       ;$06E4B2 |
     CMP.W #$0008                  ;$06E4B5 |
     BCC CODE_06E4C1               ;$06E4B8 |
     CMP.W #$00A8                  ;$06E4BA |
     BCS CODE_06E4C1               ;$06E4BD |
-    STY.B DSP_ENVX                ;$06E4BF |
+    STY.B $08                     ;$06E4BF |
 
 CODE_06E4C1:
     STZ.W $7AD5                   ;$06E4C1 |
@@ -8980,25 +9845,25 @@ CODE_06E4C8:
     SBC.W $6A04                   ;$06E4EA |
     STA.W HW_MA                   ;$06E4ED |
     STA.W HW_MB                   ;$06E4F0 |
-    LDA.B $0A                     ;$06E4F3 |
+    LDA.B Execute_AlreadyOnSNES   ;$06E4F3 |
     CMP.W $2308                   ;$06E4F5 |
     BCC CODE_06E4C8               ;$06E4F8 |
-    LDA.B DSP_MVOLL               ;$06E4FA |
+    LDA.B $0C                     ;$06E4FA |
     CMP.W HW_MR                   ;$06E4FC |
     BCC CODE_06E4C8               ;$06E4FF |
-    STY.B DSP_ENVX                ;$06E501 |
+    STY.B $08                     ;$06E501 |
     LDA.W $699C                   ;$06E503 |
     STA.B $10                     ;$06E506 |
     LDA.W $6A16                   ;$06E508 |
     STA.B $12                     ;$06E50B |
     LDA.W $2308                   ;$06E50D |
-    STA.B $0A                     ;$06E510 |
+    STA.B Execute_AlreadyOnSNES   ;$06E510 |
     LDA.W HW_MR                   ;$06E512 |
-    STA.B DSP_MVOLL               ;$06E515 |
+    STA.B $0C                     ;$06E515 |
     BRA CODE_06E4C8               ;$06E517 |
 
 CODE_06E519:
-    LDA.B DSP_ENVX                ;$06E519 |
+    LDA.B $08                     ;$06E519 |
     CMP.W #$0016                  ;$06E51B |
     BNE CODE_06E52A               ;$06E51E |
     LDA.B $10                     ;$06E520 |
@@ -9074,12 +9939,17 @@ CODE_06E598:
     JSL.L SA1_ExecuteSNES         ;$06E59E |
     RTS                           ;$06E5A2 |
     LDX.W $7AD5                   ;$06E5A3 |
+
+CODE_06E5A6:
     LDA.W $1150,X                 ;$06E5A6 |
     CMP.W #$FFFF                  ;$06E5A9 |
     BEQ CODE_06E5CD               ;$06E5AC |
     CMP.W #$2000                  ;$06E5AE |
     BEQ CODE_06E5B7               ;$06E5B1 |
-    db $E8,$E8,$80,$EF            ;$06E5B3 |
+    INX                           ;$06E5B3 |
+    INX                           ;$06E5B4 |
+    BRA CODE_06E5A6               ;$06E5B5 |
+
 
 CODE_06E5B7:
     LDA.W $1190,X                 ;$06E5B7 |
@@ -9183,8 +10053,16 @@ CODE_FN_06E659:
     LDA.W Obj_VAR0,Y              ;$06E659 |
     CMP.W #$5C00                  ;$06E65C |
     BNE CODE_06E672               ;$06E65F |
-    db $B9,$C4,$6E,$C9,$01,$00,$90,$07;$06E661 |
-    db $C9,$10,$00,$B0,$02,$38,$60;$06E669 |
+    LDA.W Obj_VAR3,Y              ;$06E661 |
+    CMP.W #$0001                  ;$06E664 |
+    BCC CODE_06E670               ;$06E667 |
+    CMP.W #$0010                  ;$06E669 |
+    BCS CODE_06E670               ;$06E66C |
+
+CODE_06E66E:
+    SEC                           ;$06E66E |
+    RTS                           ;$06E66F |
+
 
 CODE_06E670:
     CLC                           ;$06E670 |
@@ -9193,14 +10071,19 @@ CODE_06E670:
 CODE_06E672:
     CMP.W #$5900                  ;$06E672 |
     BNE CODE_06E670               ;$06E675 |
-    db $B9,$C4,$6E,$C9,$00,$00,$90,$F1;$06E677 |
-    db $C9,$0C,$00,$B0,$EC,$80,$E8;$06E67F |
+    LDA.W Obj_VAR3,Y              ;$06E677 |
+    CMP.W #$0000                  ;$06E67A |
+    BCC CODE_06E670               ;$06E67D |
+    CMP.W #$000C                  ;$06E67F |
+    BCS CODE_06E670               ;$06E682 |
+    BRA CODE_06E66E               ;$06E684 |
+
 
 CODE_FN_06E686:
     LDY.W #$0018                  ;$06E686 |
 
 CODE_JP_06E689:
-    LDA.W Obj_Table623C,Y         ;$06E689 |
+    LDA.W Obj_Category,Y          ;$06E689 |
     BMI CODE_06E6B5               ;$06E68C |
     CMP.W #$0009                  ;$06E68E |
     BNE CODE_06E6B5               ;$06E691 |
@@ -9259,7 +10142,7 @@ CODE_06E6E2:
     ADC.W Obj_XPositionFraction,Y ;$06E6EE |
     PLA                           ;$06E6F1 |
     ADC.W Obj_XPosition,Y         ;$06E6F2 |
-    STA.B $0A                     ;$06E6F5 |
+    STA.B Execute_AlreadyOnSNES   ;$06E6F5 |
     LDA.W $6B72                   ;$06E6F7 |
     ASL A                         ;$06E6FA |
     ASL A                         ;$06E6FB |
@@ -9270,10 +10153,10 @@ CODE_06E6E2:
     ADC.W $6A7E                   ;$06E703 |
     PLA                           ;$06E706 |
     ADC.W $698A                   ;$06E707 |
-    STA.B DSP_MVOLL               ;$06E70A |
-    LDA.B $0A                     ;$06E70C |
+    STA.B $0C                     ;$06E70A |
+    LDA.B Execute_AlreadyOnSNES   ;$06E70C |
     SEC                           ;$06E70E |
-    SBC.B DSP_MVOLL               ;$06E70F |
+    SBC.B $0C                     ;$06E70F |
     BPL CODE_06E717               ;$06E711 |
     EOR.W #$FFFF                  ;$06E713 |
     INC A                         ;$06E716 |
@@ -9291,7 +10174,7 @@ CODE_06E717:
     ADC.W Obj_YPositionFraction,Y ;$06E728 |
     PLA                           ;$06E72B |
     ADC.W Obj_YPosition,Y         ;$06E72C |
-    STA.B $0A                     ;$06E72F |
+    STA.B Execute_AlreadyOnSNES   ;$06E72F |
     LDA.W $6BEC                   ;$06E731 |
     ASL A                         ;$06E734 |
     ASL A                         ;$06E735 |
@@ -9302,10 +10185,10 @@ CODE_06E717:
     ADC.W $6AF8                   ;$06E73D |
     PLA                           ;$06E740 |
     ADC.W $6A04                   ;$06E741 |
-    STA.B DSP_MVOLL               ;$06E744 |
-    LDA.B $0A                     ;$06E746 |
+    STA.B $0C                     ;$06E744 |
+    LDA.B Execute_AlreadyOnSNES   ;$06E746 |
     SEC                           ;$06E748 |
-    SBC.B DSP_MVOLL               ;$06E749 |
+    SBC.B $0C                     ;$06E749 |
     TAX                           ;$06E74B |
     BPL CODE_06E752               ;$06E74C |
     EOR.W #$FFFF                  ;$06E74E |
@@ -9523,6 +10406,8 @@ CODE_06E8B3:
 CODE_06E8B4:
     CLC                           ;$06E8B4 |
     RTS                           ;$06E8B5 |
+
+CODE_06E8B6:
     JSL.L MoveCurrentScriptToSCPU ;$06E8B6 |
     JSL.L CODE_FL_00E091          ;$06E8BA |
     LDA.W $7B2D                   ;$06E8BE |
@@ -9534,7 +10419,7 @@ CODE_06E8C6:
     STA.W Obj_ZLayer,Y            ;$06E8C9 |
     LDA.W #$0164                  ;$06E8CC |
     LDX.W #$00CE                  ;$06E8CF |
-    JSL.L CODE_FL_00E1CC          ;$06E8D2 |
+    JSL.L SetObjSpriteMap          ;$06E8D2 |
     LDA.W #$AB78                  ;$06E8D6 |
     STA.W Obj_DrawCallback,Y      ;$06E8D9 |
     STZ.W $77A2                   ;$06E8DC |
@@ -9680,7 +10565,7 @@ CODE_06EA2A:
     LSR A                         ;$06EA5A |
     LSR A                         ;$06EA5B |
     BNE CODE_06EA5F               ;$06EA5C |
-    db $1A                        ;$06EA5E |
+    INC A                         ;$06EA5E |
 
 CODE_06EA5F:
     XBA                           ;$06EA5F |
@@ -9697,7 +10582,7 @@ CODE_06EA5F:
     LDA.W #$0004                  ;$06EA7F |
     STA.B $2A                     ;$06EA82 |
     LDA.W #$000C                  ;$06EA84 |
-    STA.B DSP_EVOLL               ;$06EA87 |
+    STA.B $2C                     ;$06EA87 |
     LDA.W #$0018                  ;$06EA89 |
     LDX.W Obj_VAR1,Y              ;$06EA8C |
     BPL CODE_06EA94               ;$06EA8F |
@@ -9728,7 +10613,7 @@ CODE_06EA94:
     LSR A                         ;$06EAD0 |
     LSR A                         ;$06EAD1 |
     BNE CODE_06EAD5               ;$06EAD2 |
-    db $1A                        ;$06EAD4 |
+    INC A                         ;$06EAD4 |
 
 CODE_06EAD5:
     XBA                           ;$06EAD5 |
@@ -9738,7 +10623,7 @@ CODE_06EAD5:
     LSR A                         ;$06EAE0 |
     LSR A                         ;$06EAE1 |
     BNE CODE_06EAE5               ;$06EAE2 |
-    db $1A                        ;$06EAE4 |
+    INC A                         ;$06EAE4 |
 
 CODE_06EAE5:
     XBA                           ;$06EAE5 |
@@ -9782,22 +10667,43 @@ CODE_06EB0C:
 CODE_06EB51:
     JSL.L CODE_FL_00E091          ;$06EB51 |
     BRA CODE_06EB51               ;$06EB55 |
-    db $A9,$05,$00,$99,$A6,$77,$22,$65;$06EB57 |
-    db $E4,$00,$A9,$2C,$00,$22,$F7,$E1;$06EB5F |
-    db $00,$22,$91,$E0,$00,$80,$FA,$A9;$06EB67 |
-    db $06,$00,$99,$A6,$77,$22,$65,$E4;$06EB6F |
-    db $00,$A9,$28,$1E,$22,$2A,$E2,$00;$06EB77 |
-    db $4C,$67,$E9,$48,$22,$7A,$E2,$D3;$06EB7F |
-    db $18,$79,$92,$68,$99,$92,$68,$68;$06EB87 |
-    db $EB,$22,$7A,$E2,$D3,$18,$79,$0C;$06EB8F |
-    db $69,$99,$0C,$69,$60        ;$06EB97 |
+    LDA.W #$0005                  ;$06EB57 |
+    STA.W $77A6,Y                 ;$06EB5A |
+    JSL.L CODE_FL_00E465          ;$06EB5D |
+    LDA.W #$002C                  ;$06EB61 |
+    JSL.L CODE_FL_00E1F7          ;$06EB64 |
+
+CODE_06EB68:
+    JSL.L CODE_FL_00E091          ;$06EB68 |
+    BRA CODE_06EB68               ;$06EB6C |
+
+    LDA.W #$0006                  ;$06EB6E |
+    STA.W $77A6,Y                 ;$06EB71 |
+    JSL.L CODE_FL_00E465          ;$06EB74 |
+    LDA.W #$1E28                  ;$06EB78 |
+    JSL.L CODE_FL_00E22A          ;$06EB7B |
+    JMP.W CODE_JP_06E967          ;$06EB7F |
+
+    PHA                           ;$06EB82 |
+    JSL.L CODE_FL_D3E27A          ;$06EB83 |
+    CLC                           ;$06EB87 |
+    ADC.W Obj_XPositionMirror,Y   ;$06EB88 |
+    STA.W Obj_XPositionMirror,Y   ;$06EB8B |
+    PLA                           ;$06EB8E |
+    XBA                           ;$06EB8F |
+    JSL.L CODE_FL_D3E27A          ;$06EB90 |
+    CLC                           ;$06EB94 |
+    ADC.W Obj_YPositionMirror,Y   ;$06EB95 |
+    STA.W Obj_YPositionMirror,Y   ;$06EB98 |
+    RTS                           ;$06EB9B |
+
 
 CODE_FL_06EB9C:
-    STA.B IdentifySNES            ;$06EB9C |
+    STA.B WorkRAM_Start           ;$06EB9C |
     EOR.W #$FFFF                  ;$06EB9E |
     INC A                         ;$06EBA1 |
-    STA.B DSP_P                   ;$06EBA2 |
-    STX.B DSP_MVOLL               ;$06EBA4 |
+    STA.B CompressedDataAddr      ;$06EBA2 |
+    STX.B $0C                     ;$06EBA4 |
     TXA                           ;$06EBA6 |
     EOR.W #$FFFF                  ;$06EBA7 |
     INC A                         ;$06EBAA |
@@ -9805,75 +10711,75 @@ CODE_FL_06EB9C:
     LDA.W Obj_XPosition,Y         ;$06EBAD |
     CLC                           ;$06EBB0 |
     ADC.W #$1000                  ;$06EBB1 |
-    STA.B DSP_SRCN                ;$06EBB4 |
+    STA.B $04                     ;$06EBB4 |
     LDA.W $779E                   ;$06EBB6 |
     CLC                           ;$06EBB9 |
     ADC.W #$1000                  ;$06EBBA |
     STA.B $06                     ;$06EBBD |
-    LDA.B IdentifySNES            ;$06EBBF |
-    LDX.B DSP_SRCN                ;$06EBC1 |
+    LDA.B WorkRAM_Start           ;$06EBBF |
+    LDX.B $04                     ;$06EBC1 |
     CPX.B $06                     ;$06EBC3 |
     BCC CODE_06EBC9               ;$06EBC5 |
-    LDA.B DSP_P                   ;$06EBC7 |
+    LDA.B CompressedDataAddr      ;$06EBC7 |
 
 CODE_06EBC9:
-    LDX.B DSP_MVOLL               ;$06EBC9 |
+    LDX.B $0C                     ;$06EBC9 |
     CLC                           ;$06EBCB |
     ADC.W Obj_XSpeed,Y            ;$06EBCC |
-    STA.B DSP_ENVX                ;$06EBCF |
+    STA.B $08                     ;$06EBCF |
     BPL CODE_06EBD9               ;$06EBD1 |
     LDX.B RAM_CommandWaitLoop     ;$06EBD3 |
     EOR.W #$FFFF                  ;$06EBD5 |
     INC A                         ;$06EBD8 |
 
 CODE_06EBD9:
-    CMP.B DSP_MVOLL               ;$06EBD9 |
+    CMP.B $0C                     ;$06EBD9 |
     BCC CODE_06EBDF               ;$06EBDB |
-    STX.B DSP_ENVX                ;$06EBDD |
+    STX.B $08                     ;$06EBDD |
 
 CODE_06EBDF:
-    LDA.B DSP_ENVX                ;$06EBDF |
+    LDA.B $08                     ;$06EBDF |
     STA.W Obj_XSpeed,Y            ;$06EBE1 |
     LDA.W Obj_YPosition,Y         ;$06EBE4 |
     CLC                           ;$06EBE7 |
     ADC.W #$1000                  ;$06EBE8 |
-    STA.B DSP_SRCN                ;$06EBEB |
+    STA.B $04                     ;$06EBEB |
     LDA.W $77A0                   ;$06EBED |
     CLC                           ;$06EBF0 |
     ADC.W #$1000                  ;$06EBF1 |
     STA.B $06                     ;$06EBF4 |
-    LDA.B IdentifySNES            ;$06EBF6 |
-    LDX.B DSP_SRCN                ;$06EBF8 |
+    LDA.B WorkRAM_Start           ;$06EBF6 |
+    LDX.B $04                     ;$06EBF8 |
     CPX.B $06                     ;$06EBFA |
     BCC CODE_06EC00               ;$06EBFC |
-    LDA.B DSP_P                   ;$06EBFE |
+    LDA.B CompressedDataAddr      ;$06EBFE |
 
 CODE_06EC00:
-    LDX.B DSP_MVOLL               ;$06EC00 |
+    LDX.B $0C                     ;$06EC00 |
     CLC                           ;$06EC02 |
     ADC.W Obj_YSpeed,Y            ;$06EC03 |
-    STA.B $0A                     ;$06EC06 |
+    STA.B Execute_AlreadyOnSNES   ;$06EC06 |
     BPL CODE_06EC10               ;$06EC08 |
     LDX.B RAM_CommandWaitLoop     ;$06EC0A |
     EOR.W #$FFFF                  ;$06EC0C |
     INC A                         ;$06EC0F |
 
 CODE_06EC10:
-    CMP.B DSP_MVOLL               ;$06EC10 |
+    CMP.B $0C                     ;$06EC10 |
     BCC CODE_06EC16               ;$06EC12 |
-    STX.B $0A                     ;$06EC14 |
+    STX.B Execute_AlreadyOnSNES   ;$06EC14 |
 
 CODE_06EC16:
-    LDA.B $0A                     ;$06EC16 |
+    LDA.B Execute_AlreadyOnSNES   ;$06EC16 |
     STA.W Obj_YSpeed,Y            ;$06EC18 |
     RTL                           ;$06EC1B |
 
 CODE_FL_06EC1C:
-    STA.B IdentifySNES            ;$06EC1C |
+    STA.B WorkRAM_Start           ;$06EC1C |
     EOR.W #$FFFF                  ;$06EC1E |
     INC A                         ;$06EC21 |
-    STA.B DSP_P                   ;$06EC22 |
-    STX.B DSP_MVOLL               ;$06EC24 |
+    STA.B CompressedDataAddr      ;$06EC22 |
+    STX.B $0C                     ;$06EC24 |
     TXA                           ;$06EC26 |
     EOR.W #$FFFF                  ;$06EC27 |
     INC A                         ;$06EC2A |
@@ -9881,77 +10787,77 @@ CODE_FL_06EC1C:
     LDA.W Obj_XPosition,Y         ;$06EC2D |
     CLC                           ;$06EC30 |
     ADC.W #$1000                  ;$06EC31 |
-    STA.B DSP_SRCN                ;$06EC34 |
+    STA.B $04                     ;$06EC34 |
     LDA.W $779E                   ;$06EC36 |
     CLC                           ;$06EC39 |
     ADC.W #$1000                  ;$06EC3A |
     STA.B $06                     ;$06EC3D |
-    LDA.B IdentifySNES            ;$06EC3F |
-    LDX.B DSP_SRCN                ;$06EC41 |
+    LDA.B WorkRAM_Start           ;$06EC3F |
+    LDX.B $04                     ;$06EC41 |
     CPX.B $06                     ;$06EC43 |
     BCC CODE_06EC49               ;$06EC45 |
-    LDA.B DSP_P                   ;$06EC47 |
+    LDA.B CompressedDataAddr      ;$06EC47 |
 
 CODE_06EC49:
-    LDX.B DSP_MVOLL               ;$06EC49 |
+    LDX.B $0C                     ;$06EC49 |
     CLC                           ;$06EC4B |
     ADC.W Obj_XSpeed,Y            ;$06EC4C |
-    STA.B DSP_ENVX                ;$06EC4F |
+    STA.B $08                     ;$06EC4F |
     BPL CODE_06EC59               ;$06EC51 |
     LDX.B RAM_CommandWaitLoop     ;$06EC53 |
     EOR.W #$FFFF                  ;$06EC55 |
     INC A                         ;$06EC58 |
 
 CODE_06EC59:
-    CMP.B DSP_MVOLL               ;$06EC59 |
+    CMP.B $0C                     ;$06EC59 |
     BCC CODE_06EC5F               ;$06EC5B |
-    STX.B DSP_ENVX                ;$06EC5D |
+    STX.B $08                     ;$06EC5D |
 
 CODE_06EC5F:
-    LDA.B DSP_ENVX                ;$06EC5F |
+    LDA.B $08                     ;$06EC5F |
     STA.W Obj_XSpeed,Y            ;$06EC61 |
-    ASL.B DSP_P                   ;$06EC64 |
+    ASL.B CompressedDataAddr      ;$06EC64 |
     ASL.B RAM_CommandWaitLoop     ;$06EC66 |
     LDA.W Obj_YPosition,Y         ;$06EC68 |
     CLC                           ;$06EC6B |
     ADC.W #$1000                  ;$06EC6C |
-    STA.B DSP_SRCN                ;$06EC6F |
+    STA.B $04                     ;$06EC6F |
     LDA.W $77A0                   ;$06EC71 |
     CLC                           ;$06EC74 |
     ADC.W #$1000                  ;$06EC75 |
     STA.B $06                     ;$06EC78 |
-    LDA.B IdentifySNES            ;$06EC7A |
-    LDX.B DSP_SRCN                ;$06EC7C |
+    LDA.B WorkRAM_Start           ;$06EC7A |
+    LDX.B $04                     ;$06EC7C |
     CPX.B $06                     ;$06EC7E |
     BCC CODE_06EC84               ;$06EC80 |
-    LDA.B DSP_P                   ;$06EC82 |
+    LDA.B CompressedDataAddr      ;$06EC82 |
 
 CODE_06EC84:
-    LDX.B DSP_MVOLL               ;$06EC84 |
+    LDX.B $0C                     ;$06EC84 |
     CLC                           ;$06EC86 |
     ADC.W Obj_YSpeed,Y            ;$06EC87 |
-    STA.B $0A                     ;$06EC8A |
+    STA.B Execute_AlreadyOnSNES   ;$06EC8A |
     BPL CODE_06EC94               ;$06EC8C |
     LDX.B RAM_CommandWaitLoop     ;$06EC8E |
     EOR.W #$FFFF                  ;$06EC90 |
     INC A                         ;$06EC93 |
 
 CODE_06EC94:
-    CMP.B DSP_MVOLL               ;$06EC94 |
+    CMP.B $0C                     ;$06EC94 |
     BCC CODE_06EC9A               ;$06EC96 |
-    STX.B $0A                     ;$06EC98 |
+    STX.B Execute_AlreadyOnSNES   ;$06EC98 |
 
 CODE_06EC9A:
-    LDA.B $0A                     ;$06EC9A |
+    LDA.B Execute_AlreadyOnSNES   ;$06EC9A |
     STA.W Obj_YSpeed,Y            ;$06EC9C |
     RTL                           ;$06EC9F |
 
 CODE_FL_06ECA0:
-    STA.B IdentifySNES            ;$06ECA0 |
+    STA.B WorkRAM_Start           ;$06ECA0 |
     EOR.W #$FFFF                  ;$06ECA2 |
     INC A                         ;$06ECA5 |
-    STA.B DSP_P                   ;$06ECA6 |
-    STX.B DSP_MVOLL               ;$06ECA8 |
+    STA.B CompressedDataAddr      ;$06ECA6 |
+    STX.B $0C                     ;$06ECA8 |
     TXA                           ;$06ECAA |
     EOR.W #$FFFF                  ;$06ECAB |
     INC A                         ;$06ECAE |
@@ -9969,34 +10875,34 @@ CODE_FL_06ECA0:
     ADC.W Obj_XPosition,Y         ;$06ECC2 |
     CLC                           ;$06ECC5 |
     ADC.W #$1000                  ;$06ECC6 |
-    STA.B DSP_SRCN                ;$06ECC9 |
+    STA.B $04                     ;$06ECC9 |
     LDA.W $779E                   ;$06ECCB |
     CLC                           ;$06ECCE |
     ADC.W #$1000                  ;$06ECCF |
     STA.B $06                     ;$06ECD2 |
-    LDA.B IdentifySNES            ;$06ECD4 |
-    LDX.B DSP_SRCN                ;$06ECD6 |
+    LDA.B WorkRAM_Start           ;$06ECD4 |
+    LDX.B $04                     ;$06ECD6 |
     CPX.B $06                     ;$06ECD8 |
     BCC CODE_06ECDE               ;$06ECDA |
-    LDA.B DSP_P                   ;$06ECDC |
+    LDA.B CompressedDataAddr      ;$06ECDC |
 
 CODE_06ECDE:
-    LDX.B DSP_MVOLL               ;$06ECDE |
+    LDX.B $0C                     ;$06ECDE |
     CLC                           ;$06ECE0 |
     ADC.W Obj_XSpeed,Y            ;$06ECE1 |
-    STA.B DSP_ENVX                ;$06ECE4 |
+    STA.B $08                     ;$06ECE4 |
     BPL CODE_06ECEE               ;$06ECE6 |
     LDX.B RAM_CommandWaitLoop     ;$06ECE8 |
     EOR.W #$FFFF                  ;$06ECEA |
     INC A                         ;$06ECED |
 
 CODE_06ECEE:
-    CMP.B DSP_MVOLL               ;$06ECEE |
+    CMP.B $0C                     ;$06ECEE |
     BCC CODE_06ECF4               ;$06ECF0 |
-    STX.B DSP_ENVX                ;$06ECF2 |
+    STX.B $08                     ;$06ECF2 |
 
 CODE_06ECF4:
-    LDA.B DSP_ENVX                ;$06ECF4 |
+    LDA.B $08                     ;$06ECF4 |
     STA.W Obj_XSpeed,Y            ;$06ECF6 |
     RTL                           ;$06ECF9 |
     LDA.W $1849                   ;$06ECFA |
@@ -10013,13 +10919,18 @@ CODE_06ED0D:
     BCS CODE_06ED0D               ;$06ED0D |
     ASL A                         ;$06ED0F |
     TAX                           ;$06ED10 |
-    JMP.W (DATA8_06ED14,X)        ;$06ED11 |
+    JMP.W (PTR16_06ED14,X)        ;$06ED11 |
+PTR16_06ED14:
+    dw CODE_06ED24                ;$06ED14 |
+    dw CODE_06EE45                ;$06ED16 |
+    dw CODE_06EEE5                ;$06ED18 |
+    dw CODE_06EEE2                ;$06ED1A |
+    dw CODE_06EFCB                ;$06ED1C |
+    dw CODE_06EFE2                ;$06ED1E |
+    dw CODE_06EFE5                ;$06ED20 |
+    dw CODE_06EE30                ;$06ED22 |
 
-DATA8_06ED14:
-    db $24,$ED,$45,$EE,$E5,$EE,$E2,$EE;$06ED14 |
-    db $CB,$EF                    ;$06ED1C |
-    db $E2,$EF,$E5,$EF            ;$06ED1E |
-    db $30,$EE                    ;$06ED22 |
+CODE_06ED24:
     JSR.W CODE_FN_06EFE8          ;$06ED24 |
     JSR.W CODE_FN_06F00D          ;$06ED27 |
     LDA.W #$0004                  ;$06ED2A |
@@ -10059,7 +10970,7 @@ CODE_06ED5F:
     CMP.W #$0078                  ;$06ED75 |
     BNE CODE_06ED89               ;$06ED78 |
     LDY.W #$0002                  ;$06ED7A |
-    STY.B DSP_EON                 ;$06ED7D |
+    STY.B $4D                     ;$06ED7D |
     LDA.W #$9DBE                  ;$06ED7F |
     LDX.W #$0001                  ;$06ED82 |
     JSL.L SA1_ExecuteSNES         ;$06ED85 |
@@ -10154,6 +11065,8 @@ CODE_06EE20:
 CODE_06EE2C:
     JSR.W CODE_FN_06F225          ;$06EE2C |
     PLY                           ;$06EE2F |
+
+CODE_06EE30:
     JSL.L CODE_FL_D416FC          ;$06EE30 |
     RTL                           ;$06EE34 |
 
@@ -10164,6 +11077,8 @@ CODE_JP_06EE35:
     STZ.W Obj_ScriptTimer,X       ;$06EE3C |
     LDA.W #$0003                  ;$06EE3F |
     JMP.W CODE_JP_06EDA3          ;$06EE42 |
+
+CODE_06EE45:
     JSR.W CODE_FN_06EFE8          ;$06EE45 |
     LDA.W $1841                   ;$06EE48 |
     CMP.W #$0300                  ;$06EE4B |
@@ -10241,7 +11156,11 @@ CODE_06EED2:
 
 CODE_06EEDF:
     JMP.W CODE_JP_06EDA6          ;$06EEDF |
+
+CODE_06EEE2:
     JMP.W CODE_JP_06EDA6          ;$06EEE2 |
+
+CODE_06EEE5:
     LDA.W #$000B                  ;$06EEE5 |
     LDX.W #$F92C                  ;$06EEE8 |
     LDY.W #$0006                  ;$06EEEB |
@@ -10363,6 +11282,8 @@ CODE_06EFC7:
 CODE_06EFC9:
     SEC                           ;$06EFC9 |
     RTS                           ;$06EFCA |
+
+CODE_06EFCB:
     PHY                           ;$06EFCB |
     LDX.W $699C                   ;$06EFCC |
     LDY.W $6A16                   ;$06EFCF |
@@ -10374,19 +11295,26 @@ CODE_06EFC9:
 
 CODE_06EFDF:
     JMP.W CODE_JP_06ED8F          ;$06EFDF |
-    db $4C,$C7,$ED,$4C,$C7,$ED    ;$06EFE2 |
+
+CODE_06EFE2:
+    JMP.W CODE_JP_06EDC7          ;$06EFE2 |
+
+
+CODE_06EFE5:
+    JMP.W CODE_JP_06EDC7          ;$06EFE5 |
+
 
 CODE_FN_06EFE8:
     LDA.W Obj_XPosition,Y         ;$06EFE8 |
     CLC                           ;$06EFEB |
     ADC.W #$0200                  ;$06EFEC |
-    STA.B IdentifySNES            ;$06EFEF |
+    STA.B WorkRAM_Start           ;$06EFEF |
     LDA.W $779E                   ;$06EFF1 |
     CLC                           ;$06EFF4 |
     ADC.W #$0200                  ;$06EFF5 |
     SEC                           ;$06EFF8 |
-    SBC.B IdentifySNES            ;$06EFF9 |
-    STA.B IdentifySNES            ;$06EFFB |
+    SBC.B WorkRAM_Start           ;$06EFF9 |
+    STA.B WorkRAM_Start           ;$06EFFB |
     BCS CODE_06F006               ;$06EFFD |
     LDA.W #$C000                  ;$06EFFF |
     STA.W Obj_VAR1,Y              ;$06F002 |
@@ -10489,7 +11417,7 @@ CODE_06F084:
     LDA.W #$0030                  ;$06F098 |
     LDX.W Obj_VAR1,Y              ;$06F09B |
     BPL CODE_06F0A3               ;$06F09E |
-    db $A9,$D0,$FF                ;$06F0A0 |
+    LDA.W #$FFD0                  ;$06F0A0 |
 
 CODE_06F0A3:
     CLC                           ;$06F0A3 |
@@ -10541,7 +11469,8 @@ CODE_FN_06F0E5:
     SEC                           ;$06F0F0 |
     SBC.W $699C                   ;$06F0F1 |
     BPL CODE_06F0FA               ;$06F0F4 |
-    db $49,$FF,$FF,$1A            ;$06F0F6 |
+    EOR.W #$FFFF                  ;$06F0F6 |
+    INC A                         ;$06F0F9 |
 
 CODE_06F0FA:
     CMP.W #$0018                  ;$06F0FA |
@@ -10623,10 +11552,12 @@ CODE_06F176:
     LDY.W #$0018                  ;$06F17B |
 
 CODE_06F17E:
-    LDA.W Obj_Table623C,Y         ;$06F17E |
+    LDA.W Obj_Category,Y          ;$06F17E |
     CMP.W #$000C                  ;$06F181 |
     BNE CODE_06F18E               ;$06F184 |
-    db $B9,$56,$6D,$DD,$A8,$09,$F0,$AA;$06F186 |
+    LDA.W Obj_VAR0,Y              ;$06F186 |
+    CMP.W ObjectSpawnList_Type,X  ;$06F189 |
+    BEQ CODE_06F138               ;$06F18C |
 
 CODE_06F18E:
     INY                           ;$06F18E |
@@ -10666,7 +11597,7 @@ CODE_06F1AA:
     LDX.W #$0018                  ;$06F1D3 |
 
 CODE_06F1D6:
-    LDA.W Obj_Table623C,X         ;$06F1D6 |
+    LDA.W Obj_Category,X          ;$06F1D6 |
     BMI CODE_06F1E3               ;$06F1D9 |
     LDA.W Obj_VAR0,X              ;$06F1DB |
     CMP.W ObjectSpawnList_Type,Y  ;$06F1DE |
@@ -10679,8 +11610,9 @@ CODE_06F1E3:
     BCC CODE_06F1D6               ;$06F1E8 |
     JMP.W CODE_JP_06F1FB          ;$06F1EA |
 
+
 CODE_06F1ED:
-    LDA.W #$A6EC                  ;$06F1ED |
+    LDA.W #EndScript                  ;$06F1ED |
     STA.W Obj_TickLoopCallback,X  ;$06F1F0 |
     JSL.L RemoveTickCallback_L    ;$06F1F3 |
     JSL.L DestroyObject_L         ;$06F1F7 |
@@ -10726,12 +11658,12 @@ CODE_06F23F:
     BCC CODE_06F262               ;$06F245 |
     LDA.W ObjectSpawnList_XPos,X  ;$06F247 |
     SEC                           ;$06F24A |
-    SBC.W $735E                   ;$06F24B |
+    SBC.W Screen_EntityPosX       ;$06F24B |
     CMP.W #$0100                  ;$06F24E |
     BCS CODE_06F25F               ;$06F251 |
     LDA.W ObjectSpawnList_YPos,X  ;$06F253 |
     SEC                           ;$06F256 |
-    SBC.W $7360                   ;$06F257 |
+    SBC.W Screen_EntityPosY       ;$06F257 |
     CMP.W #$00A8                  ;$06F25A |
     BCC CODE_06F262               ;$06F25D |
 
@@ -11182,39 +12114,35 @@ DATA8_06F545:
     db $00,$90,$00,$68,$00,$B8,$02,$00;$06F68D |
     db $60,$00,$D0,$02,$30,$00,$D8,$00;$06F695 |
     db $00,$00,$00,$F0,$12,$00,$00,$C0;$06F69D |
-    db $00,$FF,$00,$00,$00,$20,$0D;$06F6A5 |
-    db $00,$00,$50,$01            ;$06F6AC |
-    db $00,$20,$0D,$00,$0F,$F0,$00;$06F6B0 |
-    db $50,$01                    ;$06F6B7 |
-    db $02,$80,$0D,$00,$0F,$A8,$00,$F0;$06F6B9 |
-    db $00,$00,$80,$0D,$00,$0F    ;$06F6C1 |
-    db $78,$00,$A8,$00            ;$06F6C7 |
-    db $00,$00,$0F,$50,$19        ;$06F6CB |
-    db $00,$00,$50,$01            ;$06F6D0 |
-    db $FF,$00                    ;$06F6D4 |
-    db $30,$03,$A0,$05,$00,$00,$F0,$00;$06F6D6 |
-    db $00,$A0,$05,$B8,$08,$18,$00,$78;$06F6DE |
-    db $00,$03,$10,$08,$40,$08,$18,$00;$06F6E6 |
-    db $68,$01,$00,$10,$08,$C0,$09,$F0;$06F6EE |
-    db $00,$98,$01,$01,$90,$09,$D8,$09;$06F6F6 |
-    db $30,$00,$80,$01,$00,$D8,$09,$60;$06F6FE |
-    db $0C,$00,$00,$F0,$00,$03,$E8,$0B;$06F706 |
-    db $18,$0C,$F0,$00,$10,$02,$02,$38;$06F70E |
-    db $07,$E8,$0B,$C8,$01,$D0,$02,$01;$06F716 |
-    db $38,$07,$80,$07,$C0,$00,$A0,$02;$06F71E |
-    db $02,$A8,$06,$80,$07,$C0,$00,$20;$06F726 |
-    db $01,$03,$A8,$06,$F0,$06,$D8,$00;$06F72E |
-    db $B8,$02,$02,$A0,$05,$A8,$06,$98;$06F736 |
-    db $01,$B8,$02,$02,$08,$04,$A0,$05;$06F73E |
-    db $10,$02,$B8,$02,$01,$08,$04,$58;$06F746 |
-    db $05,$68,$01,$10,$02,$02,$78,$03;$06F74E |
-    db $00,$06,$20,$01,$68,$01,$02,$C8;$06F756 |
-    db $01,$78,$03,$20,$01,$98,$01,$00;$06F75E |
-    db $C8,$01,$60,$03,$98,$01,$10,$02;$06F766 |
-    db $02,$78,$00,$48,$03,$10,$02,$B8;$06F76E |
-    db $02,$01,$60,$00,$68,$01,$30,$00;$06F776 |
-    db $10,$02,$00,$68,$01,$D0,$02,$30;$06F77E |
-    db $00,$D8,$00,$FF            ;$06F786 |
+    db $00,$FF,$00,$00,$00,$20,$0D,$00;$06F6A5 |
+    db $00,$50,$01,$00,$20,$0D,$00,$0F;$06F6AD |
+    db $F0,$00,$50,$01,$02,$80,$0D,$00;$06F6B5 |
+    db $0F,$A8,$00,$F0,$00,$00,$80,$0D;$06F6BD |
+    db $00,$0F,$78,$00,$A8,$00,$00,$00;$06F6C5 |
+    db $0F,$50,$19,$00,$00,$50,$01,$FF;$06F6CD |
+    db $00,$30,$03,$A0,$05,$00,$00,$F0;$06F6D5 |
+    db $00,$00,$A0,$05,$B8,$08,$18,$00;$06F6DD |
+    db $78,$00,$03,$10,$08,$40,$08,$18;$06F6E5 |
+    db $00,$68,$01,$00,$10,$08,$C0,$09;$06F6ED |
+    db $F0,$00,$98,$01,$01,$90,$09,$D8;$06F6F5 |
+    db $09,$30,$00,$80,$01,$00,$D8,$09;$06F6FD |
+    db $60,$0C,$00,$00,$F0,$00,$03,$E8;$06F705 |
+    db $0B,$18,$0C,$F0,$00,$10,$02,$02;$06F70D |
+    db $38,$07,$E8,$0B,$C8,$01,$D0,$02;$06F715 |
+    db $01,$38,$07,$80,$07,$C0,$00,$A0;$06F71D |
+    db $02,$02,$A8,$06,$80,$07,$C0,$00;$06F725 |
+    db $20,$01,$03,$A8,$06,$F0,$06,$D8;$06F72D |
+    db $00,$B8,$02,$02,$A0,$05,$A8,$06;$06F735 |
+    db $98,$01,$B8,$02,$02,$08,$04,$A0;$06F73D |
+    db $05,$10,$02,$B8,$02,$01,$08,$04;$06F745 |
+    db $58,$05,$68,$01,$10,$02,$02,$78;$06F74D |
+    db $03,$00,$06,$20,$01,$68,$01,$02;$06F755 |
+    db $C8,$01,$78,$03,$20,$01,$98,$01;$06F75D |
+    db $00,$C8,$01,$60,$03,$98,$01,$10;$06F765 |
+    db $02,$02,$78,$00,$48,$03,$10,$02;$06F76D |
+    db $B8,$02,$01,$60,$00,$68,$01,$30;$06F775 |
+    db $00,$10,$02,$00,$68,$01,$D0,$02;$06F77D |
+    db $30,$00,$D8,$00,$FF        ;$06F785 |
 
 CODE_FL_06F78A:
     STX.W $7792                   ;$06F78A |
@@ -11226,7 +12154,7 @@ CODE_FL_06F78A:
     LDX.W #$0169                  ;$06F79B |
     DEC A                         ;$06F79E |
     BEQ CODE_JP_06F7A4            ;$06F79F |
-    db $A2,$97,$01                ;$06F7A1 |
+    LDX.W #$0197                  ;$06F7A1 |
 
 CODE_JP_06F7A4:
     LDA.L DATA8_06F53E,X          ;$06F7A4 |
@@ -11246,32 +12174,40 @@ CODE_06F7B3:
 CODE_06F7C4:
     LDA.W $7794                   ;$06F7C4 |
     BPL CODE_06F7D1               ;$06F7C7 |
-    db $BF,$43,$F5,$06,$F0,$43,$80,$0E;$06F7C9 |
+    LDA.L DATA8_06F543,X          ;$06F7C9 |
+    BEQ CODE_06F812               ;$06F7CD |
+    BRA CODE_06F7DF               ;$06F7CF |
+
 
 CODE_06F7D1:
     CMP.L DATA8_06F543,X          ;$06F7D1 |
     BCC CODE_06F7DF               ;$06F7D5 |
     CMP.L DATA8_06F545,X          ;$06F7D7 |
     BCC CODE_06F812               ;$06F7DB |
-    db $F0,$33                    ;$06F7DD |
+    BEQ CODE_06F812               ;$06F7DD |
 
 CODE_06F7DF:
     LDA.L DATA8_06F53E,X          ;$06F7DF |
     AND.W #$00FF                  ;$06F7E3 |
     BEQ CODE_06F7F9               ;$06F7E6 |
     DEC A                         ;$06F7E8 |
-    BEQ UNREACH_06F7EE            ;$06F7E9 |
+    BEQ CODE_06F7EE               ;$06F7E9 |
     DEC A                         ;$06F7EB |
     BEQ CODE_06F7F9               ;$06F7EC |
 
-UNREACH_06F7EE:
-    db $BF,$45,$F5,$06,$38,$FF,$43,$F5;$06F7EE |
-    db $06,$80,$09                ;$06F7F6 |
+CODE_06F7EE:
+    LDA.L DATA8_06F545,X          ;$06F7EE |
+    SEC                           ;$06F7F2 |
+    SBC.L DATA8_06F543,X          ;$06F7F3 |
+    BRA CODE_06F802               ;$06F7F7 |
+
 
 CODE_06F7F9:
     LDA.L DATA8_06F541,X          ;$06F7F9 |
     SEC                           ;$06F7FD |
     SBC.L DATA8_06F53F,X          ;$06F7FE |
+
+CODE_06F802:
     CLC                           ;$06F802 |
     ADC.W $779A                   ;$06F803 |
     STA.W $779A                   ;$06F806 |
@@ -11286,11 +12222,14 @@ CODE_06F812:
     AND.W #$00FF                  ;$06F816 |
     BEQ CODE_06F82B               ;$06F819 |
     DEC A                         ;$06F81B |
-    BEQ UNREACH_06F835            ;$06F81C |
+    BEQ CODE_06F835               ;$06F81C |
     DEC A                         ;$06F81E |
     BEQ CODE_06F83F               ;$06F81F |
-    db $AD,$94,$77,$38,$FF,$43,$F5,$06;$06F821 |
-    db $80,$1C                    ;$06F829 |
+    LDA.W $7794                   ;$06F821 |
+    SEC                           ;$06F824 |
+    SBC.L DATA8_06F543,X          ;$06F825 |
+    BRA CODE_06F847               ;$06F829 |
+
 
 CODE_06F82B:
     LDA.W $7792                   ;$06F82B |
@@ -11298,9 +12237,12 @@ CODE_06F82B:
     SBC.L DATA8_06F53F,X          ;$06F82F |
     BRA CODE_06F847               ;$06F833 |
 
-UNREACH_06F835:
-    db $BF,$45,$F5,$06,$38,$ED,$94,$77;$06F835 |
-    db $80,$08                    ;$06F83D |
+CODE_06F835:
+    LDA.L DATA8_06F545,X          ;$06F835 |
+    SEC                           ;$06F839 |
+    SBC.W $7794                   ;$06F83A |
+    BRA CODE_06F847               ;$06F83D |
+
 
 CODE_06F83F:
     LDA.L DATA8_06F541,X          ;$06F83F |
@@ -11315,6 +12257,7 @@ CODE_06F847:
 CODE_JP_06F84E:
     LDA.W $779A                   ;$06F84E |
     RTL                           ;$06F851 |
+
 
 CODE_FL_06F852:
     LDX.W Kirby_X_Pos             ;$06F852 |
@@ -11337,10 +12280,14 @@ CODE_FL_06F873:
     BRA CODE_06F858               ;$06F879 |
 
 CODE_FL_06F87B:
-    BIT.W IdentifySNES            ;$06F87B |
+    BIT.W WorkRAM_Start           ;$06F87B |
     BMI CODE_06F88E               ;$06F87E |
-    db $85,$49,$A9,$8C,$F8,$A2,$06,$00;$06F880 |
-    db $5C,$64,$8C,$00,$A5,$49    ;$06F888 |
+    STA.B $49                     ;$06F880 |
+    LDA.W #$F88C                  ;$06F882 |
+    LDX.W #$0006                  ;$06F885 |
+    JML.L SNES_ExecuteSA1         ;$06F888 |
+
+    LDA.B $49                     ;$06F88C |
 
 CODE_06F88E:
     STA.B $70                     ;$06F88E |
@@ -11349,7 +12296,7 @@ CODE_06F88E:
     LDA.W $32E6                   ;$06F895 |
     STA.B $66                     ;$06F898 |
     STZ.B $6A                     ;$06F89A |
-    STZ.B DSP_FLG                 ;$06F89C |
+    STZ.B $6C                     ;$06F89C |
     LDY.W #$0020                  ;$06F89E |
     STY.B $72                     ;$06F8A1 |
 
@@ -11357,16 +12304,16 @@ CODE_06F8A3:
     ASL.B $64                     ;$06F8A3 |
     ROL.B $66                     ;$06F8A5 |
     ROL.B $6A                     ;$06F8A7 |
-    ROL.B DSP_FLG                 ;$06F8A9 |
+    ROL.B $6C                     ;$06F8A9 |
     SEC                           ;$06F8AB |
     LDA.B $6A                     ;$06F8AC |
     SBC.B $70                     ;$06F8AE |
     TAY                           ;$06F8B0 |
-    LDA.B DSP_FLG                 ;$06F8B1 |
+    LDA.B $6C                     ;$06F8B1 |
     SBC.W #$0000                  ;$06F8B3 |
     BCC CODE_06F8BE               ;$06F8B6 |
     STY.B $6A                     ;$06F8B8 |
-    STA.B DSP_FLG                 ;$06F8BA |
+    STA.B $6C                     ;$06F8BA |
     INC.B $64                     ;$06F8BC |
 
 CODE_06F8BE:
@@ -11378,6 +12325,7 @@ CODE_06F8BE:
     STA.W $32E6                   ;$06F8C9 |
     RTL                           ;$06F8CC |
 
+
 CODE_FN_06F8CD:
     LDA.W $77A6                   ;$06F8CD |
     CMP.W #$0005                  ;$06F8D0 |
@@ -11386,13 +12334,15 @@ CODE_06F8D3:
     BCS CODE_06F8D3               ;$06F8D3 |
     ASL A                         ;$06F8D5 |
     TAX                           ;$06F8D6 |
-    JMP.W (DATA8_06F8DA,X)        ;$06F8D7 |
+    JMP.W (PTR16_06F8DA,X)        ;$06F8D7 |
+PTR16_06F8DA:
+    dw CODE_06F8E4                ;$06F8DA |
+    dw CODE_06F911                ;$06F8DC |
+    dw CODE_06F91A                ;$06F8DE |
+    dw CODE_06F923                ;$06F8E0 |
+    dw CODE_06F8E4                ;$06F8E2 |
 
-DATA8_06F8DA:
-    db $E4,$F8                    ;$06F8DA |
-    db $11,$F9                    ;$06F8DC |
-    db $1A,$F9                    ;$06F8DE |
-    db $23,$F9,$E4,$F8            ;$06F8E0 |
+CODE_06F8E4:
     LDA.W Kirby_X_Pos             ;$06F8E4 |
     SEC                           ;$06F8E7 |
     SBC.W $699C                   ;$06F8E8 |
@@ -11420,21 +12370,33 @@ CODE_06F900:
     BCC CODE_06F8FC               ;$06F90C |
     DEX                           ;$06F90E |
     BRA CODE_06F8FC               ;$06F90F |
-    db $AD,$16,$6A,$38,$ED,$02,$6A,$80;$06F911 |
-    db $D1                        ;$06F919 |
+
+CODE_06F911:
+    LDA.W $6A16                   ;$06F911 |
+    SEC                           ;$06F914 |
+    SBC.W Kirby_Y_Pos             ;$06F915 |
+    BRA CODE_06F8EB               ;$06F918 |
+
+
+CODE_06F91A:
     LDA.W $699C                   ;$06F91A |
     SEC                           ;$06F91D |
     SBC.W Kirby_X_Pos             ;$06F91E |
     BRA CODE_06F8EB               ;$06F921 |
-    db $AD,$02,$6A,$38,$ED,$16,$6A,$80;$06F923 |
-    db $BF                        ;$06F92B |
-    db $18,$12                    ;$06F92C |
-    db $10,$02,$62,$00,$08,$00,$0C,$00;$06F92E |
-    db $00,$0C,$0C,$02,$61,$00,$0A,$00;$06F936 |
-    db $00,$0B,$0B,$00,$00,$00,$06,$00;$06F93E |
-    db $00,$1C,$00,$0E,$10,$40,$00,$00;$06F946 |
-    db $00,$00,$00,$0C,$0C,$00,$00,$00;$06F94E |
-    db $04,$00,$00                ;$06F956 |
+
+CODE_06F923:
+    LDA.W Kirby_Y_Pos             ;$06F923 |
+    SEC                           ;$06F926 |
+    SBC.W $6A16                   ;$06F927 |
+    BRA CODE_06F8EB               ;$06F92A |
+
+    dw $1218,$0210,$0062,$0008    ;$06F92C |
+    dw $000C,$0C00,$020C,$0061    ;$06F934 |
+    dw $000A,$0B00,$000B,$0000    ;$06F93C |
+    dw $0006,$1C00,$0E00,$4010    ;$06F944 |
+    dw $0000,$0000,$0C00,$000C    ;$06F94C |
+    dw $0000,$0004                ;$06F954 |
+    db $00                        ;$06F958 |
 
 CODE_JP_06F959:
     JSR.W CODE_FN_06FA88          ;$06F959 |
@@ -11454,7 +12416,7 @@ CODE_JP_06F959:
     STA.W Obj_ZLayer,Y            ;$06F985 |
     LDA.W #$9AEA                  ;$06F988 |
     LDX.W #$00C5                  ;$06F98B |
-    JSL.L CODE_FL_00E1CC          ;$06F98E |
+    JSL.L SetObjSpriteMap          ;$06F98E |
     LDA.W #$AB78                  ;$06F992 |
     STA.W Obj_DrawCallback,Y      ;$06F995 |
     LDA.W $1853                   ;$06F998 |
@@ -11521,9 +12483,10 @@ CODE_JP_06FA3E:
     LDA.W #$0018                  ;$06FA4C |
     STA.W Obj_Pose,Y              ;$06FA4F |
     LDA.W Obj_VAR6,Y              ;$06FA52 |
-    STA.B IdentifySNES            ;$06FA55 |
-    JMP.W ($3700)                 ;$06FA57 |
-    db $5C,$B2,$E6,$00            ;$06FA5A |
+    STA.B WorkRAM_Start           ;$06FA55 |
+    JMP.W (Scratch0)              ;$06FA57 |
+    JML.L DestroyUsedObject       ;$06FA5A |
+
     LDA.W $1857                   ;$06FA5E |
     BMI CODE_06FA87               ;$06FA61 |
     INC.W $1857                   ;$06FA63 |
@@ -11588,11 +12551,11 @@ CODE_06FAC1:
     BEQ CODE_06FAEB               ;$06FAD5 |
     SEC                           ;$06FAD7 |
     SBC.W #$000E                  ;$06FAD8 |
-    STA.B IdentifySNES            ;$06FADB |
+    STA.B WorkRAM_Start           ;$06FADB |
     LDA.L DATA8_06FAF7,X          ;$06FADD |
     STA.W $1853                   ;$06FAE1 |
     CLC                           ;$06FAE4 |
-    ADC.B IdentifySNES            ;$06FAE5 |
+    ADC.B WorkRAM_Start           ;$06FAE5 |
     STA.W $1855                   ;$06FAE7 |
     RTS                           ;$06FAEA |
 
@@ -11604,8 +12567,7 @@ DATA8_06FAEF:
     db $4B,$69,$72,$62,$79,$53,$44,$58;$06FAEF |
 
 DATA8_06FAF7:
-    db $5A,$1D,$A6,$3A            ;$06FAF7 |
-    db $F2,$57                    ;$06FAFB |
+    db $5A,$1D,$A6,$3A,$F2,$57    ;$06FAF7 |
 
 CODE_FN_06FAFD:
     LDA.W $1857                   ;$06FAFD |
@@ -11617,22 +12579,22 @@ CODE_FN_06FAFD:
     SBC.W $184D                   ;$06FB08 |
     STX.W $184D                   ;$06FB0B |
     AND.W #$00FF                  ;$06FB0E |
-    STA.B IdentifySNES            ;$06FB11 |
+    STA.B WorkRAM_Start           ;$06FB11 |
     LDA.W Kirby_Y_Pos             ;$06FB13 |
     TAX                           ;$06FB16 |
     SEC                           ;$06FB17 |
     SBC.W $184F                   ;$06FB18 |
     STX.W $184F                   ;$06FB1B |
     AND.W #$00FF                  ;$06FB1E |
-    STA.B DSP_P                   ;$06FB21 |
+    STA.B CompressedDataAddr      ;$06FB21 |
     LDX.W $1851                   ;$06FB23 |
     CPX.W #$1D5A                  ;$06FB26 |
     BCS CODE_06FB40               ;$06FB29 |
     SEP #$20                      ;$06FB2B |
-    LDA.B IdentifySNES            ;$06FB2D |
+    LDA.B WorkRAM_Start           ;$06FB2D |
     STA.L $7F8800,X               ;$06FB2F |
     INX                           ;$06FB33 |
-    LDA.B DSP_P                   ;$06FB34 |
+    LDA.B CompressedDataAddr      ;$06FB34 |
     STA.L $7F8800,X               ;$06FB36 |
     INX                           ;$06FB3A |
     STX.W $1851                   ;$06FB3B |
